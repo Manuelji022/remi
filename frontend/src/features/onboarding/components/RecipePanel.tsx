@@ -1,6 +1,5 @@
 import { useId, useState } from 'react'
 import { Button, Icon, Sheet } from '#/components/primitives'
-import { recipeSlotLabel } from '#/features/recipes/recipe'
 import type { Recipe } from '#/features/recipes/recipe'
 import { useI18n } from '#/shared/i18n'
 import { countLabel, countRecipes } from '../recipe-summary'
@@ -122,10 +121,15 @@ function RecipeRows({
             data-new={isNew || undefined}
             key={recipe.id}
           >
-            <span
-              className={`recipe-row-slot recipe-row-slot-${recipeSlotLabel(recipe)}`}
-            >
-              {t(`slots.${recipeSlotLabel(recipe)}`)}
+            <span className="recipe-row-slots">
+              {recipe.slots.map((slot) => (
+                <span
+                  className={`recipe-row-slot recipe-row-slot-${slot}`}
+                  key={slot}
+                >
+                  {t(`slots.${slot}`)}
+                </span>
+              ))}
             </span>
             <span className="recipe-row-copy">
               <span className="recipe-row-name">{recipe.name}</span>

@@ -65,6 +65,7 @@ await scenario('Enter saves a recipe and refocuses the empty name field', async 
   await check(`${posts}[0].name === 'Lentil stew' && ${posts}[0].slots.join() === 'lunch,dinner' && ${posts}[0].ingredients.length === 0`, 'the typed recipe is sent')
   await check(`!${continueButton}.disabled`, 'one recipe enables Continue')
   await check(`document.querySelector('aside').innerText.includes('1 recipe · 1 lunch · 1 dinner') && document.querySelector('aside').innerText.includes('Just added')`, 'the list counts and marks it')
+  await check(`[...document.querySelectorAll('aside .recipe-row-slot')].map(tag => tag.textContent + ':' + getComputedStyle(tag).backgroundColor).join() === 'Lunch:rgb(166, 229, 190),Dinner:rgb(203, 184, 255)'`, 'a recipe for both meals shows a mint Lunch tag and a lilac Dinner tag')
 })
 
 await scenario('an empty name does not save on Enter', async () => {
@@ -93,6 +94,7 @@ await scenario('Continue shows the counted recipes, and Add more goes back', asy
   await finish()
   await check(`document.body.innerText.includes('5 recipes: 1 lunch and 5 dinners') && document.body.innerText.includes('Well done, Ana!')`, 'the summary counts')
   await check(`document.querySelectorAll('ul[aria-label="Your recipes"] li').length === 5`, 'one chip per recipe')
+  await check(`[...document.querySelectorAll('ul[aria-label="Your recipes"] li')].find(chip => chip.textContent.startsWith('Lentil stew')) && getComputedStyle([...document.querySelectorAll('ul[aria-label="Your recipes"] li')].find(chip => chip.textContent.startsWith('Lentil stew')), '::before').backgroundImage.includes('gradient')`, 'a recipe for both meals gets the split dot')
   await check(`!document.querySelector('header a[href$="weekly-menu-planner"]')`, 'nothing left to put off')
   await run('find', 'role', 'button', 'click', '--name', 'Add more recipes')
   await wait(`location.search === '?step=recipes' && ${nameField} !== null`)

@@ -126,7 +126,8 @@
   }
 
   .intro-chip-lunch::before,
-  .intro-chip-dinner::before {
+  .intro-chip-dinner::before,
+  .intro-chip-both::before {
     content: '';
     flex: none;
     inline-size: var(--size-check);
@@ -137,6 +138,14 @@
 
   .intro-chip-dinner::before {
     background: var(--color-lilac-300);
+  }
+
+  .intro-chip-both::before {
+    background: linear-gradient(
+      135deg,
+      var(--color-mint-300) 50%,
+      var(--color-lilac-300) 50%
+    );
   }
 
   .intro > .intro-sheet > .intro-actions {
@@ -246,7 +255,8 @@
     }
 
     .intro-chip-lunch::before,
-    .intro-chip-dinner::before {
+    .intro-chip-dinner::before,
+    .intro-chip-both::before {
       inline-size: var(--spacing-6);
       block-size: var(--spacing-6);
     }

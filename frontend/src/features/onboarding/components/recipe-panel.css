@@ -114,9 +114,14 @@
     rotate: -1deg;
   }
 
-  .recipe-row-slot {
+  .recipe-row-slots {
     display: grid;
     flex: none;
+    gap: var(--spacing-1);
+  }
+
+  .recipe-row-slot {
+    display: grid;
     place-items: center;
     min-inline-size: 64px;
     block-size: 26px;
@@ -130,8 +135,9 @@
     background: var(--color-mint-300);
   }
 
-  .recipe-row-slot-both {
-    background: var(--color-bg-page);
+  /* Both meals stack two shorter tags in the same 64px lane. */
+  .recipe-row-slot:not(:only-child) {
+    block-size: 22px;
   }
 
   .recipe-row-slot-dinner {

@@ -11,6 +11,8 @@
 - Continue is enabled with no recipes, or stays disabled after the first one.
 - Enter does not save, saves an empty name, or loses focus from the name field.
 - The list does not count lunches and dinners, or the tip never leaves.
+- A recipe for both meals shows one grey tag instead of a Lunch and a Dinner
+  tag, or its chip on the done step loses the split dot.
 - On phone the ingredients start open, or the saved list cannot be reached.
 - A page overflows sideways at 390 wide.
 - Spanish shows English copy, or a link drops the locale.
