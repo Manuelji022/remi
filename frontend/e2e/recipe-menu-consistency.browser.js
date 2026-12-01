@@ -139,6 +139,7 @@ await check(
   'both meal choices are saved and displayed as one recipe',
 )
 await run(['find', 'role', 'button', 'click', '--name', 'Edit Entered recipe', '--exact'])
+await run(['wait', '--fn', `document.querySelector('dialog[open] input[name=recipeName]')?.value === 'Entered recipe' && [...document.querySelectorAll('dialog[open] .recipe-slot-input')].every(input => input.checked)`])
 await run(['find', 'role', 'checkbox', 'click', '--name', 'Lunch'])
 await run(['find', 'role', 'button', 'click', '--name', 'Save changes', '--exact'])
 await run(['wait', '--fn', `window.recipeConsistency.posts.find(post=>post.kind==='recipe-update')?.data.slots.join() === 'dinner' && !document.querySelector('input[name=recipeName]')`])
