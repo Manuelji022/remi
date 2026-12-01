@@ -428,6 +428,10 @@ export const messages = {
     // landing: nav
     'landing.navLogin': 'Log in',
     'landing.navStart': 'Start for free',
+    'landing.navSections': 'Sections',
+    'landing.navHowItWorks': 'How it works',
+    'landing.navWhatYouGet': 'What you get',
+    'landing.navFaq': 'Questions',
     // landing: hero
     'landing.heroEyebrow': 'Your week’s menu in 2 minutes',
     'landing.heroTitle': 'What’s for dinner? Already sorted.',
@@ -978,6 +982,10 @@ export const messages = {
     // landing: nav
     'landing.navLogin': 'Entrar',
     'landing.navStart': 'Empezar gratis',
+    'landing.navSections': 'Secciones',
+    'landing.navHowItWorks': 'Cómo funciona',
+    'landing.navWhatYouGet': 'Qué incluye',
+    'landing.navFaq': 'Preguntas',
     // landing: hero
     'landing.heroEyebrow': 'Tu menú de la semana, en 2 minutos',
     'landing.heroTitle': '¿Qué comemos hoy? Ya está pensado.',

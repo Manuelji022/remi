@@ -8,6 +8,12 @@ import { hasAuthLayout } from '#/features/auth/auth-layout-paths'
 import { isOnboardingPath } from '#/features/onboarding/onboarding-path'
 import { isLandingPath } from '#/features/landing/landing-path'
 
+const landingSections = [
+  { href: '#how-it-works', label: 'landing.navHowItWorks' },
+  { href: '#what-you-get', label: 'landing.navWhatYouGet' },
+  { href: '#faq', label: 'landing.navFaq' },
+] as const
+
 export function Header() {
   const { t } = useI18n()
   const { pathname } = useLocation()
@@ -29,6 +35,18 @@ export function Header() {
         >
           remi
         </LocalizedLink>
+        {isLanding ? (
+          <nav
+            aria-label={t('landing.navSections')}
+            className="header-sections"
+          >
+            {landingSections.map(({ href, label }) => (
+              <a className="header-section-link" href={href} key={href}>
+                {t(label)}
+              </a>
+            ))}
+          </nav>
+        ) : null}
         <div aria-busy={isSessionPending} className="header-auth">
           {isSessionPending ? null : session ? (
             <Menu
