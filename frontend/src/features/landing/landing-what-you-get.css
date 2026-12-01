@@ -1,0 +1,167 @@
+/* What you get: heading column beside five rows, each with a tilted colour
+   tile. Paper: Landing page / What you get. The two columns wrap on their own
+   when the board is too narrow for both, so phone and tablet stack. */
+@layer components {
+  .landing-features {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--spacing-8);
+    padding: var(--spacing-10) var(--spacing-6);
+  }
+
+  .landing-features-intro {
+    display: flex;
+    flex: 0 1 25rem;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+
+  .landing-features-eyebrow {
+    color: var(--color-text-brand);
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-callout);
+  }
+
+  .landing-features-title,
+  .landing-features-name {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-extrabold);
+    /* Paper wraps these greedily; balancing breaks the lines elsewhere. */
+    text-wrap: initial;
+  }
+
+  .landing-features-title {
+    font-size: 40px;
+    letter-spacing: -0.03em;
+    line-height: 42px;
+  }
+
+  .landing-features-lede {
+    color: var(--color-text-secondary);
+    line-height: 24px;
+  }
+
+  .landing-features-list {
+    flex: 1 1 18rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .landing-features-row {
+    display: flex;
+    align-items: start;
+    gap: var(--spacing-4);
+    padding-block: var(--spacing-6);
+    border-block-end: 1px solid var(--color-gray-200);
+  }
+
+  .landing-features-row:first-child {
+    padding-block-start: 0;
+  }
+
+  .landing-features-row:last-child {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+
+  .landing-features-tile {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 12px;
+    background: var(--tile-bg);
+    color: var(--color-ink);
+    rotate: var(--tile-tilt);
+  }
+
+  .landing-features-tile[data-tone='tomato'] {
+    --tile-bg: var(--color-tomato-500);
+    --tile-tilt: -4deg;
+  }
+
+  .landing-features-tile[data-tone='mint'] {
+    --tile-bg: var(--color-mint-300);
+    --tile-tilt: 3deg;
+  }
+
+  .landing-features-tile[data-tone='lilac'] {
+    --tile-bg: var(--color-lilac-300);
+    --tile-tilt: -2deg;
+  }
+
+  .landing-features-tile[data-tone='butter'] {
+    --tile-bg: var(--color-butter-400);
+    --tile-tilt: 4deg;
+  }
+
+  .landing-features-tile[data-tone='gray'] {
+    --tile-bg: var(--color-gray-100);
+    --tile-tilt: -3deg;
+  }
+
+  .landing-features-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1-5);
+  }
+
+  .landing-features-name {
+    color: var(--color-ink);
+    font-size: 20px;
+    letter-spacing: var(--tracking-title);
+    line-height: 24px;
+  }
+
+  .landing-features-body {
+    color: var(--color-text-secondary);
+    font-size: var(--text-callout);
+    line-height: 22px;
+  }
+
+  @media (min-width: 40rem) {
+    .landing-features {
+      gap: var(--spacing-16);
+      padding: 80px var(--spacing-16);
+    }
+
+    .landing-features-title {
+      font-size: 56px;
+      line-height: 58px;
+    }
+
+    .landing-features-lede {
+      font-size: var(--text-headline);
+      line-height: 26px;
+    }
+
+    /* Narrower than this beside the heading, the list drops under it. */
+    .landing-features-list {
+      flex-basis: 27.5rem;
+    }
+
+    .landing-features-row {
+      gap: var(--spacing-6);
+    }
+
+    .landing-features-tile {
+      inline-size: 52px;
+      block-size: 52px;
+      border-radius: var(--radius-inner);
+    }
+
+    .landing-features-name {
+      font-size: var(--text-title);
+      line-height: var(--leading-title);
+    }
+
+    .landing-features-body {
+      font-size: var(--text-body);
+      line-height: 24px;
+    }
+  }
+}

@@ -102,7 +102,8 @@ own section to this list and to `landing.browser.js`.
 - The second sentence is not tomato, or the two sentences run together with no
   space.
 - The headline is not 72/76 on desktop or 40/44 on phone, the text is not
-  centred, or the desktop paragraph is wider than 520.
+  centred, the desktop paragraph is wider than 520, or the phone headline gets
+  less than Paper's 342 (the tomato sentence then breaks in two).
 - Either section makes the page scroll sideways at 390.
 
 ## Repeatable browser harness

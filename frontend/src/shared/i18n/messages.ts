@@ -507,6 +507,31 @@ export const messages = {
     'landing.howUnitPiece': 'pc',
     'landing.howUnitCans': 'cans',
     'landing.howCopied': 'List copied',
+    // landing: what you get
+    'landing.featuresEyebrow': 'What you get',
+    'landing.featuresTitle': 'Everything you used to stick on the fridge.',
+    'landing.featuresLede':
+      'The notes, the list and the “so what’s for dinner?”, finally in one place.',
+    'landing.featuresMenuTitle': 'Weekly menu',
+    'landing.featuresMenuBody':
+      'Lunches and dinners made from your own dishes. Remi aims for variety and tries not to repeat the week before.',
+    'landing.featuresListTitle': 'Shopping list',
+    'landing.featuresListBody':
+      'The ingredients for the week’s dishes in one list. When two dishes share one, the amounts add up. Tick it off at the shop.',
+    'landing.featuresSwapTitle': 'Swap a dish',
+    'landing.featuresSwapBody':
+      'Not feeling that one? Before you save the week, swap it for another of your recipes without moving the rest.',
+    'landing.featuresScheduleTitle': 'Your quirks, respected',
+    'landing.featuresScheduleBody':
+      'Eating out this Tuesday, only dinner at home on Thursday? Mark it day by day and Remi only fills the meals you need.',
+    'landing.featuresDevicesTitle': 'On your phone and computer',
+    'landing.featuresDevicesBody':
+      'Plan on the sofa on Sunday, check the list at the shop. With your account, your recipes and saved menus are on both.',
+    // landing: statement
+    'landing.statementLead': 'The cooking is still yours.',
+    'landing.statementPop': 'Deciding what to cook isn’t.',
+    'landing.statementCopy':
+      'Remi doesn’t tell you what to eat: it puts what you already like in order, so the daily question stops weighing on you.',
   },
   es: {
     'planner.holdToUnlock': 'Mantén pulsado para desbloquear',
@@ -1012,6 +1037,31 @@ export const messages = {
     'landing.howUnitPiece': 'ud',
     'landing.howUnitCans': 'latas',
     'landing.howCopied': 'Lista copiada',
+    // landing: what you get
+    'landing.featuresEyebrow': 'Qué incluye',
+    'landing.featuresTitle': 'Todo lo que pegabas en la nevera.',
+    'landing.featuresLede':
+      'Las notas, la lista y el «¿y hoy qué?», por fin en un solo sitio.',
+    'landing.featuresMenuTitle': 'Menú semanal',
+    'landing.featuresMenuBody':
+      'Comidas y cenas con tus propios platos. Remi busca variedad y procura no repetir lo de la semana anterior.',
+    'landing.featuresListTitle': 'Lista de la compra',
+    'landing.featuresListBody':
+      'Los ingredientes de los platos de la semana, en una sola lista. Si dos platos comparten uno, las cantidades se suman. En el súper la vas tachando.',
+    'landing.featuresSwapTitle': 'Cambia un plato',
+    'landing.featuresSwapBody':
+      '¿Ese plato no te apetece? Antes de guardar la semana, lo cambias por otra de tus recetas sin mover el resto.',
+    'landing.featuresScheduleTitle': 'Tus manías, respetadas',
+    'landing.featuresScheduleBody':
+      '¿Este martes comes fuera y el jueves solo cenas en casa? Lo marcas día a día y Remi solo rellena las comidas que necesitas.',
+    'landing.featuresDevicesTitle': 'En el móvil y en el ordenador',
+    'landing.featuresDevicesBody':
+      'Planeas el domingo en el sofá y consultas la lista en el súper. Con tu cuenta, tus recetas y menús guardados están en los dos.',
+    // landing: statement
+    'landing.statementLead': 'Cocinar sigue siendo cosa tuya.',
+    'landing.statementPop': 'Pensar qué, ya no.',
+    'landing.statementCopy':
+      'Remi no te dice qué comer: ordena lo que ya te gusta para que la pregunta de cada día deje de pesar.',
   },
 } as const
 

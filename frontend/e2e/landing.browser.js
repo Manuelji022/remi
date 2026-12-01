@@ -46,6 +46,25 @@ const copy = {
         ['Your shopping list, already written', 'Remi adds up'],
       ],
     },
+    whatYouGet: {
+      intro: [
+        'What you get',
+        'Everything you used to stick on the fridge.',
+        'The notes, the list and the “so what’s for dinner?”, finally in one place.',
+      ],
+      rows: [
+        ['Weekly menu', 'tries not to repeat the week before'],
+        ['Shopping list', 'the amounts add up'],
+        ['Swap a dish', 'Before you save the week'],
+        ['Your quirks, respected', 'only fills the meals you need'],
+        ['On your phone and computer', 'With your account'],
+      ],
+    },
+    statement: {
+      line: 'The cooking is still yours. Deciding what to cook isn’t.',
+      pop: 'Deciding what to cook isn’t.',
+      copy: 'Remi doesn’t tell you what to eat',
+    },
   },
   es: {
     nav: { login: 'Entrar', start: 'Empezar gratis', signup: 'Registrarse' },
@@ -73,6 +92,25 @@ const copy = {
         ['Remi reparte tu semana', 'Comidas y cenas'],
         ['La compra, ya apuntada', 'Remi suma'],
       ],
+    },
+    whatYouGet: {
+      intro: [
+        'Qué incluye',
+        'Todo lo que pegabas en la nevera.',
+        'Las notas, la lista y el «¿y hoy qué?», por fin en un solo sitio.',
+      ],
+      rows: [
+        ['Menú semanal', 'procura no repetir lo de la semana anterior'],
+        ['Lista de la compra', 'las cantidades se suman'],
+        ['Cambia un plato', 'Antes de guardar la semana'],
+        ['Tus manías, respetadas', 'solo rellena las comidas que necesitas'],
+        ['En el móvil y en el ordenador', 'Con tu cuenta'],
+      ],
+    },
+    statement: {
+      line: 'Cocinar sigue siendo cosa tuya. Pensar qué, ya no.',
+      pop: 'Pensar qué, ya no.',
+      copy: 'Remi no te dice qué comer',
     },
   },
 }
@@ -269,6 +307,86 @@ const sections = [
         check(
           `document.documentElement.scrollWidth <= innerWidth`,
           'no horizontal scroll',
+        ),
+      ]
+    },
+  },
+  {
+    name: 'what you get',
+    checks: ({ locale, phone }) => {
+      const { whatYouGet } = copy[locale]
+      const root = 'section#what-you-get'
+      const all = (selector) =>
+        `[...document.querySelectorAll(${JSON.stringify(`${root} ${selector}`)})]`
+      const size = (selector) =>
+        `(style => style.fontSize + '/' + style.lineHeight)(getComputedStyle(${$(selector)}))`
+      return [
+        check(
+          `${$(root)}?.previousElementSibling && ${$(root)}.nextElementSibling?.classList.contains('landing-statement') && Boolean(${$('.landing-tagline')}.compareDocumentPosition(${$(root)}) & Node.DOCUMENT_POSITION_FOLLOWING)`,
+          '#what-you-get sits after the tagline, before the statement',
+        ),
+        check(
+          `['.landing-features-eyebrow', '.landing-features-title', '.landing-features-lede'].map(name => document.querySelector(name)?.textContent.trim()).join('|') === ${JSON.stringify(whatYouGet.intro.join('|'))}`,
+          'eyebrow, heading and intro',
+        ),
+        check(
+          `(rows => rows.length === 5 && ${JSON.stringify(whatYouGet.rows)}.every(([name, claim], i) => rows[i].querySelector('h3')?.textContent.trim() === name && rows[i].querySelector('p').textContent.includes(claim)))(${all('ul > li')})`,
+          'five rows, in order, with their titles and claims',
+        ),
+        check(
+          `${$(root)}.getAttribute('aria-labelledby') === ${$(`${root} h2`)}.id`,
+          'section is named by its h2',
+        ),
+        check(
+          `${all('svg')}.length === 5 && ${all('svg')}.every(icon => icon.getAttribute('aria-hidden') === 'true' && icon.getAttribute('focusable') !== 'true' && getComputedStyle(icon).width === '24px') && !${$(root)}.querySelector('a, button, input, [tabindex]')`,
+          'five decorative 24px icons, nothing focusable',
+        ),
+        check(
+          `(tiles => new Set(tiles.map(tile => getComputedStyle(tile).backgroundColor)).size === 5 && tiles.map(tile => getComputedStyle(tile).rotate).join() === '-4deg,3deg,-2deg,4deg,-3deg' && tiles.every(tile => tile.offsetWidth === ${phone ? 44 : 52} && tile.offsetHeight === ${phone ? 44 : 52}))(${all('.landing-features-tile')})`,
+          `five coloured, tilted ${phone ? 44 : 52}px tiles`,
+        ),
+        check(
+          `${all('li')}.map(row => getComputedStyle(row).borderBottomWidth).join() === '1px,1px,1px,1px,0px'`,
+          'hairlines between rows, none after the last',
+        ),
+        check(
+          `${size('.landing-features-title')} === '${phone ? '40px/42px' : '56px/58px'}' && ${size('.landing-features-name')} === '${phone ? '20px/24px' : '24px/28px'}' && ${size('.landing-features-body')} === '${phone ? '15px/22px' : '16px/24px'}'`,
+          'heading, row title and description type sizes',
+        ),
+        phone
+          ? check(
+              `${rect(root)}.width === 374 && ${rect('.landing-features-list')}.top >= ${rect('.landing-features-intro')}.bottom`,
+              'phone: 374 board, rows under the heading',
+            )
+          : check(
+              `${rect(root)}.width === 1200 && ${rect('.landing-features-intro')}.width === 400 && ${rect('.landing-features-list')}.left - ${rect('.landing-features-intro')}.right === 64 && ${rect('.landing-features-list')}.top === ${rect('.landing-features-intro')}.top`,
+              'desktop: 1200 board, 400 heading column, 64 gap, rows beside it',
+            ),
+      ]
+    },
+  },
+  {
+    name: 'statement',
+    checks: ({ locale, phone }) => {
+      const { statement } = copy[locale]
+      const line = '.landing-statement-line'
+      const style = (selector) => `getComputedStyle(${$(selector)})`
+      return [
+        check(
+          `${text(line)}.replace(/\\s+/g, ' ') === ${JSON.stringify(statement.line)} && ${text('.landing-statement-copy')}.startsWith(${JSON.stringify(statement.copy)})`,
+          'both sentences, spaced, and the paragraph',
+        ),
+        check(
+          `${$(line)}.tagName === 'P' && !${$('.landing-statement')}.querySelector('h1, h2, h3')`,
+          'the statement is not a heading',
+        ),
+        check(
+          `${text('.landing-statement-pop')} === ${JSON.stringify(statement.pop)} && ${style('.landing-statement-pop')}.color !== ${style(line)}.color`,
+          'second sentence in the accent colour',
+        ),
+        check(
+          `${style(line)}.fontSize === '${phone ? '40px' : '72px'}' && Math.round(parseFloat(${style(line)}.lineHeight)) === ${phone ? 44 : 76} && ${style('.landing-statement')}.textAlign === 'center' && ${phone ? `${rect(line)}.width === 342` : `${rect('.landing-statement-copy')}.width <= 520`}`,
+          'centred, at the drawn sizes',
         ),
       ]
     },

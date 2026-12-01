@@ -1,6 +1,8 @@
 import { LandingHero } from './LandingHero'
 import { LandingHowItWorks } from './LandingHowItWorks'
+import { LandingStatement } from './LandingStatement'
 import { LandingTagline } from './LandingTagline'
+import { LandingWhatYouGet } from './LandingWhatYouGet'
 import './landing.css'
 
 /**
@@ -13,6 +15,8 @@ export function LandingPage() {
       <LandingHero />
       <LandingTagline />
       <LandingHowItWorks />
+      <LandingWhatYouGet />
+      <LandingStatement />
     </main>
   )
 }
