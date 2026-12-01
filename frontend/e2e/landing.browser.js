@@ -316,7 +316,7 @@ const sections = [
     checks: ({ locale, phone }) => {
       const { whatYouGet } = copy[locale]
       const root = 'section#what-you-get'
-      const all = (selector) =>
+      const within = (selector) =>
         `[...document.querySelectorAll(${JSON.stringify(`${root} ${selector}`)})]`
       const size = (selector) =>
         `(style => style.fontSize + '/' + style.lineHeight)(getComputedStyle(${$(selector)}))`
@@ -330,7 +330,7 @@ const sections = [
           'eyebrow, heading and intro',
         ),
         check(
-          `(rows => rows.length === 5 && ${JSON.stringify(whatYouGet.rows)}.every(([name, claim], i) => rows[i].querySelector('h3')?.textContent.trim() === name && rows[i].querySelector('p').textContent.includes(claim)))(${all('ul > li')})`,
+          `(rows => rows.length === 5 && ${JSON.stringify(whatYouGet.rows)}.every(([name, claim], i) => rows[i].querySelector('h3')?.textContent.trim() === name && rows[i].querySelector('p').textContent.includes(claim)))(${within('ul > li')})`,
           'five rows, in order, with their titles and claims',
         ),
         check(
@@ -338,15 +338,15 @@ const sections = [
           'section is named by its h2',
         ),
         check(
-          `${all('svg')}.length === 5 && ${all('svg')}.every(icon => icon.getAttribute('aria-hidden') === 'true' && icon.getAttribute('focusable') !== 'true' && getComputedStyle(icon).width === '24px') && !${$(root)}.querySelector('a, button, input, [tabindex]')`,
+          `${within('svg')}.length === 5 && ${within('svg')}.every(icon => icon.getAttribute('aria-hidden') === 'true' && icon.getAttribute('focusable') !== 'true' && getComputedStyle(icon).width === '24px') && !${$(root)}.querySelector('a, button, input, [tabindex]')`,
           'five decorative 24px icons, nothing focusable',
         ),
         check(
-          `(tiles => new Set(tiles.map(tile => getComputedStyle(tile).backgroundColor)).size === 5 && tiles.map(tile => getComputedStyle(tile).rotate).join() === '-4deg,3deg,-2deg,4deg,-3deg' && tiles.every(tile => tile.offsetWidth === ${phone ? 44 : 52} && tile.offsetHeight === ${phone ? 44 : 52}))(${all('.landing-features-tile')})`,
+          `(tiles => new Set(tiles.map(tile => getComputedStyle(tile).backgroundColor)).size === 5 && tiles.map(tile => getComputedStyle(tile).rotate).join() === '-4deg,3deg,-2deg,4deg,-3deg' && tiles.every(tile => tile.offsetWidth === ${phone ? 44 : 52} && tile.offsetHeight === ${phone ? 44 : 52}))(${within('.landing-features-tile')})`,
           `five coloured, tilted ${phone ? 44 : 52}px tiles`,
         ),
         check(
-          `${all('li')}.map(row => getComputedStyle(row).borderBottomWidth).join() === '1px,1px,1px,1px,0px'`,
+          `${within('li')}.map(row => getComputedStyle(row).borderBottomWidth).join() === '1px,1px,1px,1px,0px'`,
           'hairlines between rows, none after the last',
         ),
         check(
