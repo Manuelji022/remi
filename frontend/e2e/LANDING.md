@@ -46,6 +46,34 @@ own section to this list and to `landing.browser.js`.
   stacked one per line, or the dots still show.
 - The dots are read aloud by screen readers.
 
+## How it works
+
+- The "See how it works" link is missing at 1280 and up, shows on narrower
+  screens, is untranslated, or does not land on `#how-it-works`.
+- The section is missing, sits before the tagline, or has no accessible name.
+- The eyebrow, title, intro, a step heading or a step text is missing,
+  untranslated, or shows a raw `landing.*` key, in either locale.
+- The steps are not one ordered list of three, in the order add, plan, shop,
+  each with its own `<h3>` under the section's `<h2>`.
+- The visual "1 2 3" circles are read aloud on top of the list numbering.
+- A visual is read by screen readers (not `aria-hidden`), or holds something
+  focusable: the drawn buttons and checkboxes must not look operable to
+  assistive tech.
+- On desktop the head does not split in two columns, text and visual are not
+  side by side, or step 2 does not put its visual on the left.
+- On phone the visual does not come first, the visual heights differ from
+  350 / 430 / 380, or step 1 shows more than its two chips.
+- Step 2 does not show all seven days: one row on desktop, 4 + 3 on phone.
+- A day note's word overflows its white slot (English words are longer, and
+  the notes narrow to 72 on phone).
+- A note, chip, pill, toast or sticker is cut off by its panel, or two of
+  step 2's pill, notes and toast overlap. Only the shopping ticket bleeds off,
+  and only at the bottom.
+- The section overflows sideways at 390 wide.
+- On narrower phones (375, and 320 for reflow) the week stops breaking 4 + 3,
+  and the extra row slides under the pill and the toast.
+- "See how it works" leaves the section title under the sticky header.
+
 ## Repeatable browser harness
 
 The fixture (`landing.init.js`) answers `/api/auth/get-session` signed out, or
@@ -67,6 +95,7 @@ agent-browser --session remi-landing close
 
 Results: `e2e/artifacts/landing-results.json`; screenshots:
 `e2e/artifacts/landing/{desktop,phone}-{en,es}.png`.
+The how-it-works checks run again on 375 and 320 wide phones.
 
 Limits: the signed-in state is stubbed in the browser, so the server-rendered
 first paint is always the signed-out one. Not covered: real phones, screen

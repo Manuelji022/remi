@@ -1,0 +1,640 @@
+/* How it works. Paper: Landing page / How it works. Phone and tablet put each
+   step's visual above its text and keep Paper's phone drawing centred in the
+   panel; from 80rem (the full 1200 lane) the steps become the desktop rows.
+   Sizes and tilts without a token are written out, as drawn. */
+@layer components {
+  .landing-how {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    padding-block-end: 72px;
+    /* The anchor clears the sticky header (56, then 88 from 64rem). */
+    scroll-margin-block-start: 5rem;
+  }
+
+  .landing-how-head,
+  .landing-how-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+  }
+
+  .landing-how-head {
+    padding: 0 var(--spacing-4) var(--spacing-4);
+  }
+
+  .landing-how-eyebrow {
+    color: var(--color-text-brand);
+    font-size: 14px;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-caption);
+  }
+
+  .landing-how-title {
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    font-weight: var(--font-weight-extrabold);
+    letter-spacing: -0.03em;
+    line-height: var(--leading-display);
+    white-space: pre-line;
+  }
+
+  .landing-how-intro,
+  .landing-how-step-body {
+    color: var(--color-text-secondary);
+    line-height: 24px;
+  }
+
+  .landing-how-steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Reversed: the text comes first in the page, the visual first on screen. */
+  .landing-how-step {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 28px;
+    padding: var(--spacing-3) var(--spacing-3) var(--spacing-8);
+  }
+
+  .landing-how-text {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-inline: var(--spacing-3);
+  }
+
+  .landing-how-number {
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-control);
+    block-size: var(--size-control);
+    border-radius: var(--radius-pill);
+    background: var(--color-mint-300);
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  .landing-how-step:nth-child(2) .landing-how-number {
+    background: var(--color-lilac-300);
+  }
+
+  .landing-how-step:nth-child(3) .landing-how-number {
+    background: var(--color-butter-400);
+  }
+
+  .landing-how-step-title {
+    font-family: var(--font-display);
+    font-size: var(--text-large-title);
+    font-weight: var(--font-weight-extrabold);
+    letter-spacing: var(--tracking-display);
+    line-height: 34px;
+    text-wrap: initial;
+  }
+
+  .landing-how-visual {
+    position: relative;
+    overflow: clip;
+    block-size: var(--visual-size, 350px);
+    border-radius: 20px;
+    background: var(--color-bg-page);
+  }
+
+  .landing-how-step:nth-child(2) {
+    --visual-size: 430px;
+  }
+
+  .landing-how-step:nth-child(3) {
+    --visual-size: 380px;
+  }
+
+  /* Step 1: saved dishes, and the one being typed. */
+  .landing-how-chips {
+    position: absolute;
+    inset-block-start: var(--spacing-5);
+    inset-inline-start: max(var(--spacing-4), 50% - 159px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+    inline-size: min(318px, 100% - 2 * var(--spacing-4));
+  }
+
+  .landing-how-chip {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    block-size: var(--spacing-10);
+    padding-inline: var(--spacing-4) 18px;
+    border: 1px solid var(--color-gray-200);
+    border-radius: var(--radius-pill);
+    background: var(--color-white);
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-semibold);
+    rotate: -2deg;
+  }
+
+  .landing-how-chip::before {
+    content: '';
+    inline-size: var(--spacing-2);
+    block-size: var(--spacing-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-mint-300);
+  }
+
+  .landing-how-chip[data-tone='lilac']::before {
+    background: var(--color-lilac-300);
+  }
+
+  .landing-how-chip:nth-child(2) {
+    rotate: 1.5deg;
+  }
+
+  .landing-how-chip:nth-child(3) {
+    rotate: -1deg;
+  }
+
+  .landing-how-chip:nth-child(4) {
+    rotate: 2deg;
+  }
+
+  .landing-how-chip:nth-child(5) {
+    rotate: -1.5deg;
+  }
+
+  .landing-how-chip:nth-child(n + 3) {
+    display: none;
+  }
+
+  .landing-how-dish {
+    inset-block-start: 130px;
+    inset-inline-start: max(var(--spacing-4), 50% - 157px);
+    inline-size: min(310px, 100% - 2 * var(--spacing-4));
+    rotate: -2deg;
+    box-shadow: 0 18px 36px -8px
+      color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+
+  .landing-how-dish .day-note-head {
+    padding: var(--spacing-3) var(--spacing-3) var(--spacing-2);
+  }
+
+  .landing-how-dish .day-note-title {
+    font-size: 36px;
+    line-height: 38px;
+  }
+
+  .landing-how-dish .day-note-tape {
+    inset-inline-start: 150px;
+    rotate: -3deg;
+  }
+
+  .landing-how-field {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-0-5);
+    block-size: var(--size-control-xl);
+    padding-inline: var(--spacing-4);
+    border-radius: var(--radius-inner);
+    background: var(--color-white);
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  .landing-how-caret {
+    inline-size: 2px;
+    block-size: 26px;
+    background: var(--color-tomato-500);
+  }
+
+  .landing-how-meals {
+    display: flex;
+    gap: var(--spacing-1-5);
+    padding: var(--spacing-1) var(--spacing-1) var(--spacing-0-5);
+  }
+
+  .landing-how-meals > span {
+    display: flex;
+    align-items: center;
+    block-size: var(--size-control-sm);
+    padding-inline: 14px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-white) 70%, transparent);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .landing-how-meals > [data-selected] {
+    background: var(--color-ink);
+    color: var(--color-white);
+  }
+
+  /* Step 2: the week, 4 + 3 until the panel fits all seven in a row. The
+     342 cap is what makes it break after Thursday at any panel width. */
+  .landing-how-week {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    align-items: center;
+    gap: var(--spacing-3) var(--spacing-1-5);
+    max-inline-size: 342px;
+    block-size: 100%;
+    margin-inline: auto;
+    /* Four notes need 306: a 375 phone has no room for wider sides. */
+    padding-inline: var(--spacing-1);
+  }
+
+  .landing-how-day {
+    position: relative;
+    gap: var(--spacing-1-5);
+    inline-size: 72px;
+    /* 4 at the sides, not 6: "Ensalada" has to fit a 72 note. */
+    padding: var(--spacing-1-5) var(--spacing-1);
+    border-radius: 16px;
+    transform-origin: center;
+    rotate: -3deg;
+  }
+
+  .landing-how-day .day-note-head {
+    padding: var(--spacing-1-5) var(--spacing-1) var(--spacing-0-5);
+  }
+
+  .landing-how-day .day-note-title {
+    font-size: 20px;
+    line-height: 22px;
+  }
+
+  .landing-how-day:nth-child(2) {
+    margin-block-start: var(--spacing-6);
+    rotate: 2deg;
+  }
+
+  .landing-how-day:nth-child(3) {
+    rotate: -1.5deg;
+  }
+
+  .landing-how-day:nth-child(4) {
+    rotate: 3deg;
+    box-shadow: 0 12px 24px -8px
+      color-mix(in srgb, var(--color-ink) 15%, transparent);
+  }
+
+  .landing-how-day:nth-child(5) {
+    margin-block-start: var(--spacing-5);
+    rotate: -2deg;
+  }
+
+  .landing-how-day:nth-child(6) {
+    rotate: 2.5deg;
+  }
+
+  .landing-how-day:nth-child(7) {
+    margin-block-start: calc(-1 * var(--spacing-4));
+  }
+
+  .landing-how-meal {
+    /* 1.5px border space on every slot, so marked ones keep the size. */
+    padding: 6.5px 3.5px;
+    border: 1.5px solid var(--color-white);
+    border-radius: 9px;
+    background: var(--color-white);
+    font-size: 12px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 15px;
+    white-space: nowrap;
+  }
+
+  .landing-how-meal[data-mark] {
+    background: none;
+  }
+
+  .landing-how-meal[data-mark='out'] {
+    border-color: color-mix(in srgb, var(--color-ink) 30%, transparent);
+    color: var(--color-gray-700);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .landing-how-meal[data-mark='open'] {
+    border: 1.5px dashed var(--color-ink);
+  }
+
+  .landing-how-plan,
+  .landing-how-toast {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    border-radius: var(--radius-pill);
+    background: var(--color-ink);
+    color: var(--color-white);
+    white-space: nowrap;
+  }
+
+  .landing-how-plan {
+    inset-block-start: var(--spacing-4);
+    inset-inline-start: var(--spacing-4);
+    gap: 10px;
+    block-size: var(--size-control-lg);
+    padding-inline: var(--spacing-5);
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .landing-how-toast {
+    inset-block-end: var(--spacing-4);
+    inset-inline-end: var(--spacing-4);
+    gap: 14px;
+    block-size: var(--size-control);
+    padding-inline: 18px var(--spacing-2);
+    font-size: 14px;
+    font-weight: var(--font-weight-medium);
+  }
+
+  .landing-how-toast > span {
+    display: flex;
+    align-items: center;
+    block-size: 30px;
+    padding-inline: var(--spacing-3);
+    border-radius: var(--radius-pill);
+    background: var(--color-gray-800);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Step 3: the shopping ticket, bleeding off the bottom of its panel. */
+  .landing-how-ticket {
+    position: absolute;
+    inset-block-start: var(--spacing-16);
+    inset-inline-start: max(var(--spacing-4), 50% - 149px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    /* The tilt adds some 17 to the right of a narrow ticket. */
+    inline-size: min(296px, 100% - var(--spacing-10));
+    padding: var(--spacing-6) var(--spacing-6) 28px;
+    border-radius: 20px 20px 0 0;
+    background: var(--color-white);
+    box-shadow: 0 18px 36px -8px
+      color-mix(in srgb, var(--color-ink) 12%, transparent);
+    rotate: -2.5deg;
+    transform-origin: 0 0;
+  }
+
+  .landing-how-ticket-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: var(--font-weight-extrabold);
+    letter-spacing: var(--tracking-title);
+    line-height: 30px;
+  }
+
+  .landing-how-ticket-head > :last-child {
+    color: var(--color-basil-700);
+    font-family: var(--font-text);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-normal);
+    line-height: var(--leading-caption);
+  }
+
+  .landing-how-progress {
+    flex: none;
+    block-size: var(--spacing-1-5);
+    border-radius: var(--radius-pill);
+    /* 3 of 7. */
+    background:
+      linear-gradient(var(--color-basil-500) 0 0) 0 / 43% 100% no-repeat,
+      var(--color-gray-100);
+  }
+
+  .landing-how-ticket ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .landing-how-ticket li {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    block-size: var(--size-control);
+  }
+
+  .landing-how-check {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--size-check);
+    block-size: var(--size-check);
+    border: 2px solid var(--color-gray-300);
+    border-radius: 6px;
+  }
+
+  .landing-how-item {
+    flex: 1;
+    font-weight: var(--font-weight-medium);
+  }
+
+  .landing-how-amount {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  .landing-how-amount small {
+    font-family: var(--font-text);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .landing-how-ticket [data-done] {
+    color: var(--color-text-dimmed);
+  }
+
+  .landing-how-ticket [data-done] .landing-how-check {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+
+  .landing-how-ticket [data-done] .landing-how-item {
+    text-decoration: line-through;
+  }
+
+  .landing-how-copied {
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline-end: max(var(--spacing-4), 50% - 159px);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    block-size: var(--spacing-10);
+    padding-inline: 14px var(--spacing-4);
+    border-radius: var(--radius-pill);
+    background: var(--color-mint-300);
+    font-size: 14px;
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+    rotate: 6deg;
+    transform-origin: 0 0;
+  }
+
+  /* Under 360 even that is too tight, so the whole week shrinks. */
+  @media (max-width: 22.4375rem) {
+    .landing-how-week {
+      zoom: 0.85;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .landing-how-step {
+      gap: var(--spacing-8);
+      padding: var(--spacing-6) var(--spacing-6) var(--spacing-10);
+    }
+
+    .landing-how-visual {
+      border-radius: var(--radius-surface);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .landing-how {
+      scroll-margin-block-start: 7rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .landing-how {
+      gap: 56px;
+      padding-block-end: 120px;
+    }
+
+    .landing-how-head {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 var(--spacing-16);
+    }
+
+    .landing-how-heading {
+      gap: var(--spacing-4);
+      inline-size: 620px;
+    }
+
+    .landing-how-eyebrow {
+      font-size: var(--text-callout);
+      line-height: var(--leading-callout);
+    }
+
+    .landing-how-title {
+      font-size: 64px;
+      line-height: 64px;
+    }
+
+    .landing-how-intro {
+      inline-size: 360px;
+      padding-block-end: var(--spacing-1-5);
+    }
+
+    .landing-how-intro,
+    .landing-how-step-body {
+      font-size: var(--text-headline);
+      line-height: 26px;
+    }
+
+    .landing-how-steps {
+      gap: 56px;
+    }
+
+    .landing-how-step {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--spacing-12);
+      padding: var(--spacing-12);
+    }
+
+    .landing-how-step:nth-child(2) {
+      flex-direction: row-reverse;
+    }
+
+    .landing-how-text {
+      flex: none;
+      gap: var(--spacing-5);
+      inline-size: 420px;
+      padding-inline: var(--spacing-4) 0;
+    }
+
+    .landing-how-step-title {
+      font-size: var(--text-display);
+      line-height: 46px;
+    }
+
+    .landing-how-visual {
+      flex: 1;
+      block-size: 400px;
+    }
+
+    .landing-how-chips {
+      inset-block-start: var(--spacing-8);
+      inset-inline-start: var(--spacing-12);
+      gap: 10px;
+      inline-size: 520px;
+    }
+
+    .landing-how-chip:nth-child(n + 3) {
+      display: flex;
+    }
+
+    .landing-how-dish {
+      inset-block-start: 176px;
+      inset-inline-start: 110px;
+      inline-size: 400px;
+    }
+
+    .landing-how-week {
+      flex-wrap: nowrap;
+      gap: var(--spacing-1-5);
+      max-inline-size: none;
+      padding: var(--spacing-6) var(--spacing-4) 0;
+    }
+
+    .landing-how-day {
+      flex: none;
+      inline-size: 78px;
+      padding-inline: var(--spacing-1-5);
+    }
+
+    .landing-how-meal {
+      padding-inline: 4.5px;
+    }
+
+    .landing-how-plan {
+      inset-block-start: var(--spacing-8);
+      inset-inline-start: var(--spacing-8);
+    }
+
+    .landing-how-toast {
+      inset-block-end: var(--spacing-8);
+      inset-inline-end: var(--spacing-8);
+    }
+
+    .landing-how-ticket {
+      inset-block-start: 44px;
+      inset-inline-start: 112px;
+      inline-size: 340px;
+    }
+
+    .landing-how-copied {
+      inset-block-start: 140px;
+      inset-inline-end: var(--spacing-6);
+    }
+  }
+}
