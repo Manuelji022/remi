@@ -20,7 +20,13 @@ const settled = wait(
 
 const copy = {
   en: {
-    nav: { login: 'Log in', start: 'Start for free', signup: 'Sign up' },
+    nav: {
+      login: 'Log in',
+      start: 'Start for free',
+      signup: 'Sign up',
+      sectionsLabel: 'Sections',
+      sections: ['How it works', 'What you get', 'Questions'],
+    },
     hero: {
       eyebrow: 'Your week’s menu in 2 minutes',
       title: 'What’s for dinner? Already sorted.',
@@ -89,7 +95,13 @@ const copy = {
     },
   },
   es: {
-    nav: { login: 'Entrar', start: 'Empezar gratis', signup: 'Registrarse' },
+    nav: {
+      login: 'Entrar',
+      start: 'Empezar gratis',
+      signup: 'Registrarse',
+      sectionsLabel: 'Secciones',
+      sections: ['Cómo funciona', 'Qué incluye', 'Preguntas'],
+    },
     hero: {
       eyebrow: 'Tu menú de la semana, en 2 minutos',
       title: '¿Qué comemos hoy? Ya está pensado.',
@@ -199,7 +211,7 @@ const sections = [
   },
   {
     name: 'header',
-    checks: ({ locale }) => {
+    checks: ({ locale, phone }) => {
       const { nav } = copy[locale]
       return [
         check(
@@ -214,6 +226,20 @@ const sections = [
           `${shown('.header-login')} && ${shown('.header-signup')}`,
           'both header buttons show',
         ),
+        check(
+          `(nav => nav?.getAttribute('aria-label') === ${JSON.stringify(nav.sectionsLabel)} && [...document.querySelectorAll('.site-header nav.header-sections a')].map(link => link.textContent.trim() + '>' + link.getAttribute('href')).join('|') === ${JSON.stringify(nav.sections.map((label, i) => `${label}>#${['how-it-works', 'what-you-get', 'faq'][i]}`).join('|'))})(${$('.site-header nav.header-sections')})`,
+          'section links: named nav, translated, in-page hrefs',
+        ),
+        check(
+          `[...document.querySelectorAll('.site-header nav.header-sections a')].every(link => document.getElementById(link.getAttribute('href').slice(1))?.matches('main#main > section'))`,
+          'every section link has a target section',
+        ),
+        phone
+          ? check(`!${shown('.header-sections')}`, 'phone: no section links')
+          : check(
+              `${shown('.header-sections')} && (() => { const header = ${rect('.site-header')}.bottom, results = ['how-it-works', 'what-you-get', 'faq'].map(id => { const target = document.getElementById(id); target.scrollIntoView(); return target.getBoundingClientRect().top >= header }); scrollTo(0, 0); return results.every(Boolean) })()`,
+              'desktop: links show and each jump clears the sticky header',
+            ),
       ]
     },
   },
@@ -632,7 +658,7 @@ await scenario(
   [
     wait(`${$('.header-auth')}?.getAttribute('aria-busy') === 'false'`),
     check(
-      `!${$('.site-header[data-landing]')} && ${text('.header-signup')} === '${copy.es.nav.signup}'`,
+      `!${$('.site-header[data-landing]')} && !${$('.header-sections')} && ${text('.header-signup')} === '${copy.es.nav.signup}'`,
       'planner header is the usual one',
     ),
   ],

@@ -116,6 +116,29 @@
     color: var(--color-pop);
   }
 
+  /* Section links: desktop only, centred between wordmark and buttons. On
+     phone the two buttons already fill the bar. */
+  .header-sections {
+    display: none;
+  }
+
+  .header-section-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--size-hit);
+    padding-inline: var(--spacing-3);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-secondary);
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-callout);
+    text-decoration: none;
+  }
+
+  .header-section-link:hover {
+    color: var(--color-text-primary);
+  }
+
   .site-header[data-landing] .header-signup,
   .site-header[data-landing] .header-auth[aria-busy='true']::after {
     display: inline-flex;
@@ -150,6 +173,11 @@
       block-size: var(--size-control);
       font-size: 18px;
       line-height: 20px;
+    }
+
+    .header-sections {
+      display: flex;
+      gap: var(--spacing-1);
     }
 
     .site-header[data-landing] .header-login.button {

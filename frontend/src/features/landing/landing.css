@@ -16,7 +16,14 @@
 
   .landing-section {
     inline-size: min(75rem, 100% - 2 * var(--landing-gutter));
-    margin-inline: auto;
+    margin-inline: auto; /* Section links land below the sticky header (56, then 88 from 64rem). */
+    scroll-margin-block-start: 5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .landing-section {
+      scroll-margin-block-start: 7rem;
+    }
   }
 
   /* The white board a section is drawn on. Phone uses 28, a step under the

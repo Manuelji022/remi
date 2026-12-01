@@ -8,8 +8,6 @@
     flex-direction: column;
     gap: var(--spacing-4);
     padding-block-end: 72px;
-    /* The anchor clears the sticky header (56, then 88 from 64rem). */
-    scroll-margin-block-start: 5rem;
   }
 
   .landing-how-head,
@@ -502,12 +500,6 @@
 
     .landing-how-visual {
       border-radius: var(--radius-surface);
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .landing-how {
-      scroll-margin-block-start: 7rem;
     }
   }
 
