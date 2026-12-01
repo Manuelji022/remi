@@ -195,6 +195,14 @@
     }
 
     if (recipeInput) {
+      if (recipeInput.id) {
+        fixture.posts.push({ kind: 'recipe-update', data: recipeInput })
+        const recipe = { ...recipeInput, ingredients: [] }
+        fixture.recipes = fixture.recipes.map((item) =>
+          item.id === recipe.id ? recipe : item,
+        )
+        return json(recipe)
+      }
       fixture.posts.push({ kind: 'recipe-create', data: recipeInput })
       await pause('create')
       const recipe = {

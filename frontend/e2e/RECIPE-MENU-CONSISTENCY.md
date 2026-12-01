@@ -31,4 +31,6 @@ The dual-meal checks record [catalog interactions](artifacts/recipe-meal-slots-c
 
 From `frontend/`, run `pnpm e2e:real-stack e2e/real-stack/recipe-meal-slots.scenario.js` to verify creating a recipe and using it for both meals in the generated menu against a disposable Postgres database.
 
+Run `pnpm e2e:real-stack e2e/real-stack/recipe-catalog-edit.scenario.js` to verify editing a recipe from My Recipes and reloading its updated meal choices. The [real Postgres editing results](artifacts/real-stack-recipe-catalog-edit-results.json) record the outcome.
+
 The script asserts these cases at the browser boundary and records the observed request/mutation summary in [`artifacts/recipe-menu-consistency.json`](artifacts/recipe-menu-consistency.json). The [`recipe-menu-consistency.png`](artifacts/recipe-menu-consistency.png) screenshot captures the immediate-persistence explanation. Authentication and server-function responses are synthetic; use the separate database/email journey in `FRONTEND-TODO.md` to verify real persistence.

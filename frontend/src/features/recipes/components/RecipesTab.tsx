@@ -24,13 +24,19 @@ export function RecipesTab({
   const { data: session, isPending } = authClient.useSession()
   const sessionPending = isPending
   const userId = session?.user.id
-  const { recipes, actionFailed, isAddingRecipe, addRecipe, deleteRecipe } =
-    useRecipeCatalog({
-      userId,
-      legacyPending,
-      onRecipeMutation,
-      onRecipeMutationPendingChange,
-    })
+  const {
+    recipes,
+    actionFailed,
+    isAddingRecipe,
+    addRecipe,
+    deleteRecipe,
+    editRecipe,
+  } = useRecipeCatalog({
+    userId,
+    legacyPending,
+    onRecipeMutation,
+    onRecipeMutationPendingChange,
+  })
 
   return (
     <section
@@ -53,6 +59,7 @@ export function RecipesTab({
         isAddingRecipe={isAddingRecipe}
         onAddRecipe={addRecipe}
         onDeleteRecipe={deleteRecipe}
+        onEditRecipe={editRecipe}
         recipes={recipes}
         sessionPending={sessionPending}
         userId={userId}
@@ -66,6 +73,7 @@ interface RecipeCatalogContentProps {
   isAddingRecipe: boolean
   onAddRecipe: (input: RecipeInput) => Promise<void>
   onDeleteRecipe: (recipeId: string) => Promise<void>
+  onEditRecipe: (recipeId: string, input: RecipeInput) => Promise<void>
   recipes: Recipe[] | null
   sessionPending: boolean
   userId: string | undefined
@@ -76,6 +84,7 @@ function RecipeCatalogContent({
   isAddingRecipe,
   onAddRecipe,
   onDeleteRecipe,
+  onEditRecipe,
   recipes,
   sessionPending,
   userId,
@@ -110,6 +119,7 @@ function RecipeCatalogContent({
       isAddingRecipe={isAddingRecipe}
       onAddRecipe={onAddRecipe}
       onDeleteRecipe={onDeleteRecipe}
+      onEditRecipe={onEditRecipe}
       recipes={recipes}
     />
   )
@@ -120,6 +130,7 @@ interface RecipeCatalogListProps {
   isAddingRecipe: boolean
   onAddRecipe: (input: RecipeInput) => Promise<void>
   onDeleteRecipe: (recipeId: string) => Promise<void>
+  onEditRecipe: (recipeId: string, input: RecipeInput) => Promise<void>
   recipes: Recipe[]
 }
 
@@ -128,10 +139,11 @@ function RecipeCatalogList({
   isAddingRecipe,
   onAddRecipe,
   onDeleteRecipe,
+  onEditRecipe,
   recipes,
 }: RecipeCatalogListProps) {
   const { t } = useI18n()
-  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [form, setForm] = useState<'add' | Recipe | null>(null)
 
   return (
     <>
@@ -142,15 +154,20 @@ function RecipeCatalogList({
         block
         variant="secondary"
         leadingIcon="add"
-        onClick={() => setIsFormOpen(true)}
+        onClick={() => setForm('add')}
       >
         {t('preferences.addRecipe')}
       </Button>
-      {isFormOpen && (
+      {form && (
         <RecipeSheet
           isSaving={isAddingRecipe}
-          onSave={onAddRecipe}
-          onClose={() => setIsFormOpen(false)}
+          onSave={
+            form === 'add'
+              ? onAddRecipe
+              : (input) => onEditRecipe(form.id, input)
+          }
+          onClose={() => setForm(null)}
+          recipe={form === 'add' ? undefined : form}
         />
       )}
       {recipes.length === 0 ? (
@@ -166,6 +183,7 @@ function RecipeCatalogList({
             <RecipeCard
               key={recipe.id}
               recipe={recipe}
+              onEdit={() => setForm(recipe)}
               onDelete={() => {
                 void onDeleteRecipe(recipe.id)
               }}

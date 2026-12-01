@@ -313,6 +313,7 @@ export const messages = {
     'preferences.recipesLoading': 'Loading recipes...',
     'preferences.recipesError': 'Could not update your recipes. Try again.',
     'preferences.noRecipeIngredients': 'No ingredients added yet.',
+    'preferences.editRecipe': 'Edit {name}',
     'preferences.deleteRecipe': 'Delete {name}',
     'preferences.save': 'Save preferences',
     'preferences.saving': 'Saving preferences...',
@@ -868,6 +869,7 @@ export const messages = {
     'preferences.recipesError':
       'No se pudieron actualizar tus recetas. Inténtalo de nuevo.',
     'preferences.noRecipeIngredients': 'Todavía no hay ingredientes añadidos.',
+    'preferences.editRecipe': 'Editar {name}',
     'preferences.deleteRecipe': 'Eliminar {name}',
     'preferences.save': 'Guardar preferencias',
     'preferences.saving': 'Guardando preferencias...',
