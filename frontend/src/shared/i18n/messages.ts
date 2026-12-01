@@ -117,28 +117,6 @@ export const messages = {
     'footer.legal': '© {year} Remi · One less thing to think about.',
     'footer.legalCompact':
       '© {year} Remi · Good food, one less thing to think about.',
-    'home.kicker': 'A little planning. A calmer week.',
-    'home.title': 'Your week, on the menu.',
-    'home.copy':
-      'Bring your favorite recipes, plan lunch and dinner around your days, and shop from one simple list.',
-    'home.start': 'Plan your weekly menu',
-    'home.note': 'Lunch, dinner, and a little less to think about.',
-    'home.example': 'Example menu',
-    'home.previewCopy': 'A small taste of a more organized week.',
-    'home.exampleLunch': 'Lemon chickpea pasta',
-    'home.exampleDinner': 'Roasted vegetable bowl',
-    'home.previewFooter': 'Your recipes. Your routine. Your menu.',
-    'home.featuresTitle': 'From “what’s for dinner?” to sorted.',
-    'home.featuresCopy': 'Keep the everyday details in one place.',
-    'home.scheduleTitle': 'A menu that fits your week',
-    'home.scheduleCopy':
-      'Mark office days and meals out, then plan the lunches and dinners you’ll have at home.',
-    'home.recipesTitle': 'Make room for your favorites',
-    'home.recipesCopy':
-      'Save your recipes and their ingredients to inspire future weekly menus.',
-    'home.shoppingTitle': 'One list for the week',
-    'home.shoppingCopy':
-      'Find the ingredients from your weekly menu together in a single shopping list.',
     'nav.weeklyMenu': 'Weekly menu',
     'nav.home': 'Remi, home',
     'nav.account': 'Account menu',
@@ -447,6 +425,30 @@ export const messages = {
     'units.tsp': 'tsp',
     'units.can': 'can',
     'units.pack': 'pack',
+    // landing: nav
+    'landing.navLogin': 'Log in',
+    'landing.navStart': 'Start for free',
+    // landing: hero
+    'landing.heroEyebrow': 'Your week’s menu in 2 minutes',
+    'landing.heroTitle': 'What’s for dinner? Already sorted.',
+    'landing.heroCopy':
+      'Jot down the dishes you already cook. Remi spreads them across your week and hands you the shopping list, done.',
+    'landing.heroCta': 'Plan my week',
+    'landing.heroFree': 'Free · no card needed',
+    'landing.heroNoteThu': 'Thu 4',
+    'landing.heroNoteFri': 'Fri 5',
+    'landing.heroNoteSat': 'Sat 6',
+    'landing.heroNoteSun': 'Sun 7',
+    'landing.heroMealCarbonara': 'Pasta carbonara',
+    'landing.heroMealCurry': 'Chickpea curry',
+    'landing.heroMealPaella': 'Veggie paella',
+    'landing.heroMealRemiPicks': 'Remi’s pick',
+    'landing.heroMealShakshuka': 'Shakshuka',
+    // landing: tagline
+    'landing.taglineCaption': 'Three verbs, one week sorted',
+    'landing.taglinePlan': 'plan',
+    'landing.taglineCook': 'cook',
+    'landing.taglineEnjoy': 'enjoy',
   },
   es: {
     'planner.holdToUnlock': 'Mantén pulsado para desbloquear',
@@ -560,28 +562,6 @@ export const messages = {
     'footer.legal': '© {year} Remi · Una cosa menos en la que pensar.',
     'footer.legalCompact':
       '© {year} Remi · Buena comida, una cosa menos en la que pensar.',
-    'home.kicker': 'Un poco de organización. Una semana más tranquila.',
-    'home.title': 'Tu semana, en el menú.',
-    'home.copy':
-      'Añade tus recetas favoritas, organiza comidas y cenas según tus días y haz la compra con una sola lista.',
-    'home.start': 'Planifica tu menú semanal',
-    'home.note': 'Comidas, cenas y una cosa menos en la que pensar.',
-    'home.example': 'Menú de ejemplo',
-    'home.previewCopy': 'Una muestra de una semana más organizada.',
-    'home.exampleLunch': 'Pasta de garbanzos al limón',
-    'home.exampleDinner': 'Bol de verduras asadas',
-    'home.previewFooter': 'Tus recetas. Tu rutina. Tu menú.',
-    'home.featuresTitle': 'De «¿qué cenamos?» a tenerlo resuelto.',
-    'home.featuresCopy': 'Los detalles del día a día, en un solo lugar.',
-    'home.scheduleTitle': 'Un menú que se adapta a tu semana',
-    'home.scheduleCopy':
-      'Marca los días de oficina y las comidas fuera, y organiza las comidas y cenas que harás en casa.',
-    'home.recipesTitle': 'Haz sitio a tus favoritas',
-    'home.recipesCopy':
-      'Guarda tus recetas y sus ingredientes para inspirar futuros menús semanales.',
-    'home.shoppingTitle': 'Una lista para toda la semana',
-    'home.shoppingCopy':
-      'Encuentra los ingredientes de tu menú semanal reunidos en una sola lista de la compra.',
     'nav.weeklyMenu': 'Menú semanal',
     'nav.home': 'Remi, inicio',
     'nav.account': 'Menú de la cuenta',
@@ -892,6 +872,30 @@ export const messages = {
     'units.tsp': 'cucharadita',
     'units.can': 'lata',
     'units.pack': 'paquete',
+    // landing: nav
+    'landing.navLogin': 'Entrar',
+    'landing.navStart': 'Empezar gratis',
+    // landing: hero
+    'landing.heroEyebrow': 'Tu menú de la semana, en 2 minutos',
+    'landing.heroTitle': '¿Qué comemos hoy? Ya está pensado.',
+    'landing.heroCopy':
+      'Apunta los platos que ya cocinas. Remi los reparte en tu semana y te deja la lista de la compra hecha.',
+    'landing.heroCta': 'Planear mi semana',
+    'landing.heroFree': 'Gratis · sin tarjeta',
+    'landing.heroNoteThu': 'Jue 4',
+    'landing.heroNoteFri': 'Vie 5',
+    'landing.heroNoteSat': 'Sáb 6',
+    'landing.heroNoteSun': 'Dom 7',
+    'landing.heroMealCarbonara': 'Pasta carbonara',
+    'landing.heroMealCurry': 'Curry de garbanzos',
+    'landing.heroMealPaella': 'Paella de verduras',
+    'landing.heroMealRemiPicks': 'Que elija Remi',
+    'landing.heroMealShakshuka': 'Shakshuka',
+    // landing: tagline
+    'landing.taglineCaption': 'Tres verbos, una semana resuelta',
+    'landing.taglinePlan': 'planea',
+    'landing.taglineCook': 'cocina',
+    'landing.taglineEnjoy': 'disfruta',
   },
 } as const
 

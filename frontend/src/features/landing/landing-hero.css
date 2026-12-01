@@ -1,0 +1,219 @@
+/* Landing hero. Paper: Landing page / Hero. Phone and tablet stack the copy
+   over a three-note cluster; from 80rem (where the board reaches its full
+   1200) the notes hang on the right of a 760 board, as drawn. */
+@layer components {
+  .landing-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+  }
+
+  .landing-hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 36px var(--spacing-6) 0;
+  }
+
+  .landing-hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    color: var(--color-text-brand);
+    font-size: 14px;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-caption);
+  }
+
+  .landing-hero-eyebrow::before {
+    content: '';
+    flex: none;
+    inline-size: var(--spacing-2);
+    block-size: var(--spacing-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-tomato-500);
+  }
+
+  .landing-hero-title {
+    font-family: var(--font-display);
+    font-size: 50px;
+    font-weight: var(--font-weight-extrabold);
+    letter-spacing: -0.03em;
+    line-height: 50px;
+    text-wrap: initial;
+  }
+
+  .landing-hero-lede {
+    max-inline-size: 520px;
+    color: var(--color-text-secondary);
+    font-size: var(--text-headline);
+    line-height: 25px;
+  }
+
+  .landing-hero-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-3);
+    padding-block-start: var(--spacing-1-5);
+  }
+
+  .landing-hero-cta.button {
+    --button-size: 56px;
+    --button-pad: 28px;
+    --button-text: var(--text-headline);
+    --button-gap: 10px;
+
+    inline-size: 100%;
+  }
+
+  .landing-hero-free {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1-5);
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    line-height: var(--leading-caption);
+  }
+
+  .landing-hero-free .icon {
+    color: var(--color-basil-700);
+  }
+
+  /* Notes cluster: Paper's 374 by 392 phone frame, centred, so a narrower
+     board clips both sides evenly. */
+  .landing-hero-notes {
+    position: relative;
+    flex: none;
+    align-self: center;
+    inline-size: 374px;
+    block-size: 392px;
+  }
+
+  .landing-hero-fri {
+    inset-block-start: 44px;
+    inset-inline-start: var(--spacing-4);
+    inline-size: 164px;
+    rotate: -6deg;
+  }
+
+  .landing-hero-sun {
+    inset-block-start: 28px;
+    inset-inline-start: 196px;
+    inline-size: 168px;
+    rotate: 6deg;
+  }
+
+  .landing-hero-sun .day-note-slot[data-open],
+  .landing-hero-sat {
+    display: none;
+  }
+
+  .landing-hero-thu {
+    inset-block-start: 216px;
+    inset-inline-start: 44px;
+    inline-size: 276px;
+    rotate: -3deg;
+  }
+
+  @media (min-width: 40rem) {
+    .landing-hero-copy {
+      gap: var(--spacing-6);
+      padding: var(--spacing-12) var(--spacing-12) 0;
+    }
+
+    .landing-hero-eyebrow {
+      font-size: var(--text-callout);
+      line-height: var(--leading-callout);
+    }
+
+    .landing-hero-title {
+      max-inline-size: 720px;
+      font-size: 72px;
+      line-height: 72px;
+    }
+
+    .landing-hero-lede {
+      font-size: 19px;
+      line-height: 28px;
+    }
+
+    .landing-hero-lede,
+    .landing-hero-actions {
+      margin-block-start: var(--spacing-1);
+    }
+
+    .landing-hero-actions {
+      flex-direction: row;
+      gap: var(--spacing-5);
+      padding: 0;
+    }
+
+    .landing-hero-cta.button {
+      inline-size: auto;
+    }
+
+    .landing-hero-free {
+      font-size: var(--text-callout);
+      line-height: var(--leading-callout);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .landing-hero {
+      block-size: 760px;
+    }
+
+    .landing-hero-copy {
+      inline-size: 720px;
+      padding: 72px 0 0 var(--spacing-16);
+    }
+
+    .landing-hero-title {
+      font-size: 92px;
+      line-height: 88px;
+    }
+
+    /* Board coordinates, as placed in Paper. */
+    .landing-hero-notes {
+      position: absolute;
+      inset: 0;
+      /* Absolute boxes honour align-self too: stretch, not the phone centre. */
+      align-self: stretch;
+      inline-size: auto;
+      block-size: auto;
+    }
+
+    .landing-hero-fri {
+      inset-block-start: 84px;
+      inset-inline-start: 728px;
+      inline-size: 204px;
+    }
+
+    .landing-hero-sun {
+      inset-block-start: 168px;
+      inset-inline-start: 950px;
+      inline-size: 224px;
+      rotate: 7deg;
+    }
+
+    .landing-hero-sun .day-note-slot[data-open] {
+      display: flex;
+    }
+
+    .landing-hero-thu {
+      inset-block-start: 410px;
+      inset-inline-start: 736px;
+      inline-size: 290px;
+    }
+
+    .landing-hero-sat {
+      display: flex;
+      inset-block-start: 580px;
+      inset-inline-start: 1004px;
+      inline-size: 180px;
+      rotate: 6deg;
+    }
+  }
+}

@@ -344,7 +344,7 @@ await scenario('route navigation protects a preview stashed by schedule editing'
     if (!${dialog} || ${preview}) throw new Error('schedule edit state was not preserved')
     button('Discard generated preview')
     await waitFor('home route', () => location.pathname === '/')
-    link('Plan your weekly menu')
+    link('Plan my week')
     await waitFor('planner route', () => location.pathname.endsWith('/weekly-menu-planner'))
     await waitFor('clean state', () => !${preview} && !${dialog} && !document.querySelector('dialog[aria-labelledby="ai-preview-discard-title"]'))
   `),

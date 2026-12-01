@@ -1,0 +1,175 @@
+/* Landing page, shared pieces. Paper: Landing page (desktop 1440, phone 390).
+   Sections sit in a 1200 lane; boards are white sheets on the page grey.
+   Sizes without a token (Paper's display sizes, note widths) are written out. */
+@layer components {
+  .landing {
+    --landing-gutter: var(--spacing-2);
+
+    /* Full bleed: sections set their own lane, so drop the base <main> one. */
+    max-inline-size: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    /* Rotated notes may poke past a section; never past the page. */
+    overflow-x: clip;
+  }
+
+  .landing-section {
+    inline-size: min(75rem, 100% - 2 * var(--landing-gutter));
+    margin-inline: auto;
+  }
+
+  /* The white board a section is drawn on. Phone uses 28, a step under the
+     sheet radius, because the board is only 8 from the screen edge. */
+  .landing-sheet {
+    border-radius: 28px;
+    background: var(--color-bg-surface);
+  }
+
+  @media (min-width: 40rem) {
+    .landing {
+      --landing-gutter: var(--spacing-6);
+    }
+
+    .landing-sheet {
+      border-radius: var(--radius-sheet);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .landing {
+      --landing-gutter: var(--spacing-10);
+    }
+  }
+
+  /* Day note: coloured paper, condensed day, white meal slots. The section
+     sets width, position and tilt (rotated from the top-left corner, as in
+     Paper). Zero specificity, so a section can hide or move a note whatever
+     order the stylesheets load in. */
+  :where(.day-note) {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    padding: var(--spacing-3);
+    border-radius: var(--radius-surface);
+    background: var(--note-bg);
+    color: var(--color-ink);
+    transform-origin: 0 0;
+  }
+
+  .day-note[data-tone='tomato'] {
+    --note-bg: var(--color-tomato-500);
+  }
+
+  .day-note[data-tone='lilac'] {
+    --note-bg: var(--color-lilac-300);
+  }
+
+  .day-note[data-tone='butter'] {
+    --note-bg: var(--color-butter-400);
+  }
+
+  .day-note[data-tone='mint'] {
+    --note-bg: var(--color-mint-300);
+  }
+
+  .day-note-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-0-5);
+    padding: 10px 10px var(--spacing-1-5);
+  }
+
+  .day-note-title {
+    font-family: var(--font-display);
+    font-size: var(--text-large-title);
+    font-weight: var(--font-weight-extrabold);
+    font-variation-settings: 'wdth' 75;
+    line-height: 32px;
+    white-space: nowrap;
+  }
+
+  .day-note-subtitle,
+  .day-note-slot-label {
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .day-note-subtitle {
+    font-weight: var(--font-weight-medium);
+  }
+
+  .day-note-slot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-0-5);
+    padding: var(--spacing-3) 14px;
+    border-radius: var(--radius-inner);
+    background: var(--color-white);
+  }
+
+  .day-note-slot[data-open] {
+    /* 2px dash, padding 1px less so the slot keeps its size. */
+    padding: 11px 13px;
+    border: 2px dashed var(--color-ink);
+    background: none;
+  }
+
+  .day-note-slot-label {
+    color: var(--color-gray-700);
+  }
+
+  .day-note-slot-meal {
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--leading-body);
+  }
+
+  /* Today: bigger day, lifted off the board, tonight's dish in display type. */
+  .day-note[data-featured] {
+    /* No token for the lift yet; same as the planner's today note. */
+    box-shadow: 0 18px 36px -8px
+      color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+
+  .day-note[data-featured] .day-note-head {
+    padding: var(--spacing-3) var(--spacing-3) var(--spacing-2);
+  }
+
+  .day-note[data-featured] .day-note-title {
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+  }
+
+  .day-note[data-featured] .day-note-slot {
+    gap: var(--spacing-1);
+    padding: 14px var(--spacing-4) 18px;
+  }
+
+  .day-note[data-featured] .day-note-slot-label {
+    color: var(--color-ink);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .day-note[data-featured] .day-note-slot-meal {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: var(--font-weight-extrabold);
+    letter-spacing: var(--tracking-title);
+    line-height: 30px;
+  }
+
+  /* Washi tape. Paper: 80 by 24, 3px corners, butter at 85%. */
+  .day-note-tape {
+    position: absolute;
+    inset-block-start: -12px;
+    inset-inline-start: 96px;
+    inline-size: 80px;
+    block-size: 24px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--color-butter-400) 85%, transparent);
+    rotate: 4deg;
+    transform-origin: 0 0;
+  }
+}
