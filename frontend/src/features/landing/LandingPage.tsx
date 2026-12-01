@@ -1,3 +1,5 @@
+import { LandingFaq } from './LandingFaq'
+import { LandingFinalCta } from './LandingFinalCta'
 import { LandingHero } from './LandingHero'
 import { LandingHowItWorks } from './LandingHowItWorks'
 import { LandingStatement } from './LandingStatement'
@@ -17,6 +19,8 @@ export function LandingPage() {
       <LandingHowItWorks />
       <LandingWhatYouGet />
       <LandingStatement />
+      <LandingFaq />
+      <LandingFinalCta />
     </main>
   )
 }

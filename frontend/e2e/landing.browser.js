@@ -65,6 +65,28 @@ const copy = {
       pop: 'Deciding what to cook isn’t.',
       copy: 'Remi doesn’t tell you what to eat',
     },
+    faq: {
+      eyebrow: 'Questions',
+      title: 'What people usually ask',
+      questions: [
+        'How much does it cost?',
+        'What if I’m eating out or have leftovers?',
+        'Can I use it with my partner or family?',
+        'Do I have to find new recipes?',
+      ],
+      answers: [
+        'Nothing. Remi is free',
+        'Mark that day as “Eat out”',
+        'For now, each account is for one person',
+        'No. Remi works with the dishes you already cook. One lunch and one dinner',
+      ],
+    },
+    cta: {
+      title: 'Your first week, in 2\u00a0minutes.',
+      line: 'Free. No card. No diets.',
+      start: 'Start for free',
+      login: 'I already have an account',
+    },
   },
   es: {
     nav: { login: 'Entrar', start: 'Empezar gratis', signup: 'Registrarse' },
@@ -112,6 +134,28 @@ const copy = {
       pop: 'Pensar qué, ya no.',
       copy: 'Remi no te dice qué comer',
     },
+    faq: {
+      eyebrow: 'Preguntas',
+      title: 'Lo que suele preguntarse',
+      questions: [
+        '¿Cuánto cuesta?',
+        '¿Y si un día como fuera o tengo sobras?',
+        '¿Puedo usarlo con mi pareja o mi familia?',
+        '¿Tengo que buscar recetas nuevas?',
+      ],
+      answers: [
+        'Nada. Remi es gratis',
+        'Marca ese día como «Comer fuera»',
+        'De momento, cada cuenta es para una persona',
+        'No. Remi trabaja con los platos que ya cocinas. Para empezar basta con uno de comida',
+      ],
+    },
+    cta: {
+      title: 'Tu primera semana, en 2 minutos.',
+      line: 'Gratis. Sin tarjeta. Sin dietas.',
+      start: 'Empezar gratis',
+      login: 'Ya tengo cuenta',
+    },
   },
 }
 const prefixOf = (locale) => (locale === 'es' ? '/es' : '')
@@ -122,6 +166,14 @@ const visible = (selector) =>
 // Rotated boxes included: the bounding box is what the panel would clip.
 const inside = (selector) =>
   `${visible(selector)}.every(node => { const box = node.getBoundingClientRect(), panel = node.closest('.landing-how-visual').getBoundingClientRect(); return box.left >= panel.left && box.right <= panel.right && box.top >= panel.top && box.bottom <= panel.bottom })`
+const faqItems = `[...document.querySelectorAll('.landing-faq-item')]`
+const faqSummary = (n) => `.landing-faq-item:nth-of-type(${n}) summary`
+// Open state, answer visibility and the one icon shown must agree.
+const faqState = (open) =>
+  check(
+    `${faqItems}.every((item, i) => { const expected = ${JSON.stringify(open)}.includes(i + 1), seen = selector => getComputedStyle(item.querySelector(selector)).display !== 'none'; return item.open === expected && item.querySelector('.landing-faq-answer').checkVisibility() === expected && seen('.landing-faq-minus') === expected && seen('.landing-faq-plus') !== expected })`,
+    `FAQ items open: ${open.join(', ') || 'none'}`,
+  )
 
 const sections = [
   {
@@ -391,6 +443,103 @@ const sections = [
       ]
     },
   },
+  {
+    name: 'faq',
+    checks: ({ locale, phone }) => {
+      const { faq } = copy[locale]
+      return [
+        check(
+          `${$('section#faq')}?.getAttribute('aria-labelledby') === 'landing-faq-title' && ${text('#landing-faq-title')} === ${JSON.stringify(faq.title)} && ${text('.landing-faq-eyebrow')} === ${JSON.stringify(faq.eyebrow)}`,
+          'section id, name, eyebrow and heading',
+        ),
+        check(
+          `JSON.stringify(${faqItems}.map(item => item.querySelector('summary').textContent.trim())) === ${JSON.stringify(JSON.stringify(faq.questions))} && ${faqItems}.every((item, i) => item.querySelector('.landing-faq-answer').textContent.startsWith(${JSON.stringify(faq.answers)}[i]))`,
+          'four questions with their answers',
+        ),
+        check(
+          `${faqItems}.every(item => getComputedStyle(item.querySelector('summary')).listStyleType === 'none' && [...item.querySelectorAll('summary .icon')].every(icon => icon.getAttribute('aria-hidden') === 'true'))`,
+          'no native marker; icons hidden from assistive tech',
+        ),
+        check(
+          `[...document.querySelectorAll('.landing-faq, .landing-faq *')].every(el => getComputedStyle(el).animationName === 'none' && /^(0s(, )?)+$/.test(getComputedStyle(el).transitionDuration))`,
+          'nothing in the FAQ animates',
+        ),
+        faqState([1]),
+        ['click', faqSummary(2)],
+        faqState([1, 2]),
+        ['click', faqSummary(2)],
+        faqState([1]),
+        ['click', faqSummary(1)],
+        faqState([]),
+        ['focus', faqSummary(1)],
+        ['press', 'Enter'],
+        faqState([1]),
+        ['press', 'Tab'],
+        check(
+          `document.activeElement === ${$(faqSummary(2))}`,
+          'Tab reaches the next question',
+        ),
+        ['eval', 'document.activeElement.blur(); true'],
+        check(
+          `${faqItems}.every(item => { const icon = [...item.querySelectorAll('summary .icon')].find(el => getComputedStyle(el).display !== 'none').getBoundingClientRect(); return Math.round(icon.width) === 20 && icon.right <= innerWidth })`,
+          'every icon keeps its size on screen',
+        ),
+        phone
+          ? check(
+              `${rect('.landing-faq-list')}.top >= ${rect('.landing-faq-intro')}.bottom`,
+              'phone: heading above the list',
+            )
+          : check(
+              `${rect('.landing-faq-intro')}.right < ${rect('.landing-faq-list')}.left`,
+              'desktop: heading beside the list',
+            ),
+      ]
+    },
+  },
+  {
+    name: 'final cta',
+    checks: ({ locale, phone }) => {
+      const { cta } = copy[locale]
+      const copyBox = $('.landing-cta-copy')
+      const actions = $('.landing-cta-actions')
+      return [
+        check(
+          `${text('#landing-cta-title')} === ${JSON.stringify(cta.title)} && ${text('.landing-cta-line')} === ${JSON.stringify(cta.line)}`,
+          'title and line',
+        ),
+        check(
+          `${text('.landing-cta-start')} === '${cta.start}' && ${href('.landing-cta-start')} === '${prefixOf(locale)}/weekly-menu-planner'`,
+          'the button goes to the planner in this locale',
+        ),
+        check(
+          `${text('.landing-cta-login')} === '${cta.login}' && ${href('.landing-cta-login')} === '${prefixOf(locale)}/login'`,
+          'the text link goes to /login in this locale',
+        ),
+        check(
+          `[...document.querySelectorAll('.landing-cta .day-note-tape')].length === 2 && [...document.querySelectorAll('.landing-cta .day-note-tape')].every(tape => tape.getAttribute('aria-hidden') === 'true' && tape.getBoundingClientRect().bottom < ${rect('.landing-cta-start')}.top)`,
+          'two decorative tapes, clear of the links',
+        ),
+        check(
+          `getComputedStyle(${$('.landing-cta-title')}).fontVariationSettings.includes('"wdth" 75')`,
+          'the title uses the condensed width',
+        ),
+        // offset* ignores the tilt, so these measure the layout itself.
+        phone
+          ? check(
+              `${$('.landing-cta-start')}.offsetWidth === ${actions}.offsetWidth && ${actions}.offsetWidth === ${copyBox}.offsetWidth && ${actions}.offsetTop >= ${copyBox}.offsetTop + ${copyBox}.offsetHeight`,
+              'phone: full-width button under the copy',
+            )
+          : check(
+              `${actions}.offsetLeft >= ${copyBox}.offsetLeft + ${copyBox}.offsetWidth`,
+              'desktop: links beside the copy',
+            ),
+        check(
+          `${$('main#main')}.lastElementChild.matches('.landing-cta') && document.documentElement.scrollWidth <= innerWidth`,
+          'last on the page, no horizontal scroll',
+        ),
+      ]
+    },
+  },
 ]
 
 let failed = 0
@@ -429,6 +578,8 @@ for (const viewport of viewports) {
     }
     await scenario(`${page}: screenshot`, [
       ['wait', '--fn', 'document.fonts.status === "loaded"'],
+      // A section may have scrolled; the sticky header must be at the top.
+      ['eval', 'scrollTo(0, 0); true'],
       [
         'screenshot',
         '--full',
@@ -505,5 +656,18 @@ await scenario('signed in, the landing header shows the account menu', [
   ),
   ['eval', `sessionStorage.removeItem('landing:signedIn'); true`],
 ])
+
+for (const [selector, path] of [
+  ['.landing-cta-start', '/es/weekly-menu-planner'],
+  ['.landing-cta-login', '/es/login'],
+]) {
+  await scenario(`final CTA keeps /es: ${path}`, [
+    ['set', 'viewport', '390', '844'],
+    ['open', `${base}/es`],
+    settled,
+    ['click', selector],
+    wait(`location.pathname === '${path}'`),
+  ])
+}
 
 if (failed) emit({ summary: `${failed} scenario(s) failed`, verdict: 'FAIL' })

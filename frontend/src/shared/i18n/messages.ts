@@ -532,6 +532,26 @@ export const messages = {
     'landing.statementPop': 'Deciding what to cook isn’t.',
     'landing.statementCopy':
       'Remi doesn’t tell you what to eat: it puts what you already like in order, so the daily question stops weighing on you.',
+    // landing: faq
+    'landing.faqEyebrow': 'Questions',
+    'landing.faqTitle': 'What people usually ask',
+    'landing.faqCostQuestion': 'How much does it cost?',
+    'landing.faqCostAnswer':
+      'Nothing. Remi is free: no card, no trial period and no small print.',
+    'landing.faqAwayQuestion': 'What if I’m eating out or have leftovers?',
+    'landing.faqAwayAnswer':
+      'Mark that day as “Eat out” in the weekly schedule and choose whether you’ll have lunch or dinner at home. Remi won’t plan the other one. There’s no leftovers option yet, but before you save a new menu you can leave that meal without a recipe.',
+    'landing.faqSharedQuestion': 'Can I use it with my partner or family?',
+    'landing.faqSharedAnswer':
+      'For now, each account is for one person: there are no shared accounts or invites yet. You can still plan the menu with everyone at home in mind.',
+    'landing.faqRecipesQuestion': 'Do I have to find new recipes?',
+    'landing.faqRecipesAnswer':
+      'No. Remi works with the dishes you already cook. One lunch and one dinner are enough to start, and with five or more your week gets more variety.',
+    // landing: final cta
+    'landing.ctaTitle': 'Your first week, in 2\u00a0minutes.',
+    'landing.ctaLine': 'Free. No card. No diets.',
+    'landing.ctaStart': 'Start for free',
+    'landing.ctaLogin': 'I already have an account',
   },
   es: {
     'planner.holdToUnlock': 'Mantén pulsado para desbloquear',
@@ -1062,6 +1082,26 @@ export const messages = {
     'landing.statementPop': 'Pensar qué, ya no.',
     'landing.statementCopy':
       'Remi no te dice qué comer: ordena lo que ya te gusta para que la pregunta de cada día deje de pesar.',
+    // landing: faq
+    'landing.faqEyebrow': 'Preguntas',
+    'landing.faqTitle': 'Lo que suele preguntarse',
+    'landing.faqCostQuestion': '¿Cuánto cuesta?',
+    'landing.faqCostAnswer':
+      'Nada. Remi es gratis: sin tarjeta, sin periodo de prueba y sin letra pequeña.',
+    'landing.faqAwayQuestion': '¿Y si un día como fuera o tengo sobras?',
+    'landing.faqAwayAnswer':
+      'Marca ese día como «Comer fuera» en la agenda semanal y elige si en casa harás la comida o la cena. Remi no planifica la otra. Para las sobras aún no hay una opción propia, pero antes de guardar un menú nuevo puedes dejar esa comida sin receta.',
+    'landing.faqSharedQuestion': '¿Puedo usarlo con mi pareja o mi familia?',
+    'landing.faqSharedAnswer':
+      'De momento, cada cuenta es para una persona: todavía no hay cuentas compartidas ni invitaciones. Eso sí, puedes montar el menú pensando en toda la casa.',
+    'landing.faqRecipesQuestion': '¿Tengo que buscar recetas nuevas?',
+    'landing.faqRecipesAnswer':
+      'No. Remi trabaja con los platos que ya cocinas. Para empezar basta con uno de comida y otro de cena, y con cinco o más tu semana será más variada.',
+    // landing: final cta
+    'landing.ctaTitle': 'Tu primera semana, en 2 minutos.',
+    'landing.ctaLine': 'Gratis. Sin tarjeta. Sin dietas.',
+    'landing.ctaStart': 'Empezar gratis',
+    'landing.ctaLogin': 'Ya tengo cuenta',
   },
 } as const
 

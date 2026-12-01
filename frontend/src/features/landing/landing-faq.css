@@ -1,0 +1,124 @@
+/* FAQ, on the page background. Paper: Landing page / FAQ. Heading over the
+   list until 80rem, then a 400 column beside it. */
+@layer components {
+  .landing-faq {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+    /* With the 8 gutter, 20 from the screen edge. */
+    padding: 0 var(--spacing-3) var(--spacing-16);
+  }
+
+  .landing-faq-intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+  }
+
+  .landing-faq-eyebrow {
+    color: var(--color-text-brand);
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-callout);
+  }
+
+  .landing-faq-title {
+    font-family: var(--font-display);
+    font-size: var(--text-large-title);
+    font-weight: var(--font-weight-extrabold);
+    letter-spacing: var(--tracking-display);
+    line-height: 34px;
+    text-wrap: initial;
+  }
+
+  .landing-faq-list {
+    border-block-start: 1px solid var(--color-gray-300);
+  }
+
+  .landing-faq-item {
+    border-block-end: 1px solid var(--color-gray-300);
+  }
+
+  .landing-faq-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    padding-block: var(--spacing-6);
+    color: var(--color-ink);
+    font-size: var(--text-headline);
+    font-weight: var(--font-weight-semibold);
+    line-height: 23px;
+    cursor: pointer;
+    touch-action: manipulation;
+    list-style: none;
+  }
+
+  .landing-faq-question::-webkit-details-marker {
+    display: none;
+  }
+
+  .landing-faq-question .icon {
+    flex: none;
+  }
+
+  .landing-faq-item:not([open]) .landing-faq-minus,
+  .landing-faq-item[open] .landing-faq-plus {
+    display: none;
+  }
+
+  .landing-faq-item[open] .landing-faq-question {
+    padding-block-end: 10px;
+  }
+
+  .landing-faq-answer {
+    max-inline-size: 560px;
+    padding-block-end: var(--spacing-6);
+    color: var(--color-text-secondary);
+    font-size: var(--text-callout);
+    line-height: var(--leading-body);
+  }
+
+  @media (min-width: 40rem) {
+    .landing-faq {
+      gap: var(--spacing-10);
+      padding: 0 var(--spacing-6) 120px;
+    }
+
+    .landing-faq-intro {
+      gap: var(--spacing-4);
+    }
+
+    .landing-faq-title {
+      font-size: var(--text-display);
+      line-height: 46px;
+    }
+
+    .landing-faq-question {
+      font-size: 18px;
+      line-height: 24px;
+    }
+
+    .landing-faq-answer {
+      font-size: var(--text-body);
+      line-height: 24px;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .landing-faq {
+      flex-direction: row;
+      gap: var(--spacing-16);
+      padding-inline: var(--spacing-16);
+    }
+
+    .landing-faq-intro {
+      flex: none;
+      inline-size: 400px;
+    }
+
+    .landing-faq-list {
+      flex: 1;
+    }
+  }
+}

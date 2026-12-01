@@ -106,6 +106,39 @@ own section to this list and to `landing.browser.js`.
   less than Paper's 342 (the tomato sentence then breaks in two).
 - Either section makes the page scroll sideways at 390.
 
+## FAQ
+
+- The section has no `id="faq"`, or is not named by its heading.
+- The eyebrow, heading, a question or an answer is missing, untranslated, or
+  shows a raw `landing.*` key.
+- There are not exactly four items, or any item but the first starts open.
+- Clicking a question does not open it, clicking it again does not close it,
+  or opening one closes or resets another.
+- A closed answer is still visible, or an open one is not.
+- The keyboard cannot reach a question, or Enter does not toggle it.
+- The browser's own disclosure triangle shows beside the plus.
+- An open item shows the plus, a closed one the minus, or both at once; the
+  icon is read aloud by screen readers.
+- The open/close is animated.
+- An answer promises something the app cannot do: a leftovers setting, a
+  shared or family account, or a recipe minimum other than the app's (one
+  lunch and one dinner to start, five or more for variety).
+- On desktop the heading is not left of the list; on phone it is not above it.
+- A long question squeezes the icon or pushes it off the screen at 390.
+
+## Final call to action
+
+- The title, the line under it or either link is missing or untranslated.
+- "Start for free" does not reach `/weekly-menu-planner`, "I already have an
+  account" does not reach `/login`, or either loses `/es`.
+- The tape strips are read by screen readers, or cover a link.
+- The note title renders in the normal width of Bricolage instead of the
+  condensed `wdth 75` axis.
+- On phone the button is not full width, or the links sit beside the copy.
+- On desktop the links are not beside the copy.
+- The tilted note or its tape makes the page scroll sideways.
+- The note is not the last thing on the page before the footer.
+
 ## Repeatable browser harness
 
 The fixture (`landing.init.js`) answers `/api/auth/get-session` signed out, or
