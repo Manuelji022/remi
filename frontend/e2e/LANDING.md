@@ -74,6 +74,38 @@ own section to this list and to `landing.browser.js`.
   and the extra row slides under the pill and the toast.
 - "See how it works" leaves the section title under the sticky header.
 
+## What you get
+
+- The section is missing, is not between the tagline and whatever follows, or
+  has no `id="what-you-get"`, so the later nav link lands nowhere.
+- The eyebrow, heading, intro, or a row title or description is missing,
+  untranslated, or shows a raw `landing.*` key, in either locale.
+- A row is missing, repeated or out of order (menu, list, swap, schedule,
+  devices).
+- The copy promises what the app does not do: leftovers, copying or sharing the
+  list, Remi proposing one replacement dish, swapping in a saved week,
+  excluding ingredients, or remembering the schedule from week to week.
+- The rows are not a list, or the headings skip a level (the section is an `h2`,
+  the rows `h3`), so screen readers cannot walk them.
+- An icon is read aloud or is focusable, a tile shows no icon, or a tile loses
+  its colour or tilt.
+- Desktop: the rows do not sit beside the heading column, tiles are not 52, or
+  the heading is not 56/58. Phone: the rows do not sit under the heading, tiles
+  are not 44, or the heading is not 40/42.
+- A hairline is missing between rows, or one shows under the last row.
+
+## Statement
+
+- The statement is missing, untranslated, or out of order (it follows "What you
+  get").
+- It is marked up as a second `h1`, or pollutes the heading outline.
+- The second sentence is not tomato, or the two sentences run together with no
+  space.
+- The headline is not 72/76 on desktop or 40/44 on phone, the text is not
+  centred, the desktop paragraph is wider than 520, or the phone headline gets
+  less than Paper's 342 (the tomato sentence then breaks in two).
+- Either section makes the page scroll sideways at 390.
+
 ## Repeatable browser harness
 
 The fixture (`landing.init.js`) answers `/api/auth/get-session` signed out, or
