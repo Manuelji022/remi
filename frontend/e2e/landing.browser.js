@@ -33,6 +33,19 @@ const copy = {
       caption: 'Three verbs, one week sorted',
       verbs: ['plan', 'cook', 'enjoy'],
     },
+    how: {
+      more: 'See how it works',
+      head: [
+        'How it works',
+        'Three steps.\nNot one more.',
+        'No fancy recipes, no diets. Remi works with what you already like to cook.',
+      ],
+      steps: [
+        ['Jot down your usual dishes', 'The name is enough'],
+        ['Remi plans your week', 'Lunches and dinners'],
+        ['Your shopping list, already written', 'Remi adds up'],
+      ],
+    },
   },
   es: {
     nav: { login: 'Entrar', start: 'Empezar gratis', signup: 'Registrarse' },
@@ -48,9 +61,29 @@ const copy = {
       caption: 'Tres verbos, una semana resuelta',
       verbs: ['planea', 'cocina', 'disfruta'],
     },
+    how: {
+      more: 'Mira cómo funciona',
+      head: [
+        'Cómo funciona',
+        'Tres pasos.\nNi uno más.',
+        'Sin recetas raras ni dietas. Remi trabaja con lo que ya te gusta cocinar.',
+      ],
+      steps: [
+        ['Apunta tus platos de siempre', 'Basta con el nombre'],
+        ['Remi reparte tu semana', 'Comidas y cenas'],
+        ['La compra, ya apuntada', 'Remi suma'],
+      ],
+    },
   },
 }
 const prefixOf = (locale) => (locale === 'es' ? '/es' : '')
+const all = (selector) =>
+  `[...document.querySelectorAll(${JSON.stringify(selector)})]`
+const visible = (selector) =>
+  `${all(selector)}.filter(node => getComputedStyle(node).display !== 'none')`
+// Rotated boxes included: the bounding box is what the panel would clip.
+const inside = (selector) =>
+  `${visible(selector)}.every(node => { const box = node.getBoundingClientRect(), panel = node.closest('.landing-how-visual').getBoundingClientRect(); return box.left >= panel.left && box.right <= panel.right && box.top >= panel.top && box.bottom <= panel.bottom })`
 
 const sections = [
   {
@@ -163,6 +196,83 @@ const sections = [
       ]
     },
   },
+  {
+    name: 'how it works',
+    checks: ({ locale, phone }) => {
+      const { how } = copy[locale]
+      const root = '#how-it-works'
+      const texts = (selector) =>
+        `JSON.stringify(${all(selector)}.map(node => node.textContent.trim()))`
+      const json = (value) => JSON.stringify(JSON.stringify(value))
+      const stepBoxes = `${all('.landing-how-step')}.map(step => ({ words: step.querySelector('.landing-how-text').getBoundingClientRect(), art: step.querySelector('.landing-how-visual').getBoundingClientRect() }))`
+      // Notes in a row share a centre line, give or take their stagger.
+      const rows = `(() => { const tops = ${all('.landing-how-day')}.map(day => day.offsetTop + day.offsetHeight / 2).sort((a, b) => a - b); return tops.reduce((groups, top, i) => { if (i && top - tops[i - 1] < 60) groups.at(-1).push(top); else groups.push([top]); return groups }, []).map(group => group.length).join('+') })()`
+      return [
+        check(
+          `${$('.landing-tagline')}.nextElementSibling === ${$(root)} && document.getElementById(${$(root)}.getAttribute('aria-labelledby'))?.tagName === 'H2'`,
+          'section follows the tagline and is named by its h2',
+        ),
+        check(
+          `${texts(`${root} .landing-how-head :is(p, h2)`)} === ${json(how.head)}`,
+          'eyebrow, title and intro',
+        ),
+        check(
+          `${$(root)}.querySelectorAll('ol').length === 1 && ${all(`${root} ol > li`)}.length === 3 && ${texts(`${root} ol > li h3`)} === ${json(how.steps.map(([title]) => title))}`,
+          'three steps in one ordered list, in order',
+        ),
+        check(
+          `${all('.landing-how-step-body')}.map((body, i) => body.textContent.startsWith(${JSON.stringify(how.steps.map(([, start]) => start))}[i])).join() === 'true,true,true' && !document.body.innerText.includes('landing.')`,
+          'step texts, no raw keys',
+        ),
+        check(
+          `${all('.landing-how-number, .landing-how-visual')}.every(node => node.getAttribute('aria-hidden') === 'true') && ${all('.landing-how-visual')}.every(art => !art.querySelector('a, button, input, [tabindex]'))`,
+          'numbers and visuals are hidden from assistive tech, nothing focusable',
+        ),
+        check(
+          `${visible('.landing-how-chip')}.length === ${phone ? 2 : 5} && ${all('.landing-how-day')}.length === 7 && ${rows} === '${phone ? '4+3' : '7'}'`,
+          phone ? 'phone: two chips, week is 4+3' : 'five chips, week in one row',
+        ),
+        check(
+          // Layout sizes, so the note's tilt does not skew the comparison.
+          `${all('.landing-how-meal')}.every(meal => { const day = meal.parentElement, tilt = day.style.rotate; day.style.rotate = '0deg'; const range = document.createRange(); range.selectNodeContents(meal); const style = getComputedStyle(meal), room = meal.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), fits = range.getBoundingClientRect().width <= room; day.style.rotate = tilt; return fits })`,
+          'every meal fits inside its slot padding',
+        ),
+        check(
+          inside(
+            '.landing-how-chip, .landing-how-dish, .landing-how-day, .landing-how-plan, .landing-how-toast, .landing-how-copied',
+          ),
+          'nothing but the ticket is cut off by its panel',
+        ),
+        check(
+          `(() => { const ticket = ${rect('.landing-how-ticket')}, panel = ${$('.landing-how-ticket')}.parentElement.getBoundingClientRect(); return ticket.left >= panel.left && ticket.right <= panel.right && ticket.top >= panel.top && ticket.bottom > panel.bottom })()`,
+          'the ticket bleeds off the bottom only',
+        ),
+        check(
+          `(() => { const boxes = ${all('.landing-how-plan, .landing-how-day, .landing-how-toast')}.map(node => node.getBoundingClientRect()); const plan = boxes[0], toast = boxes.at(-1), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; return boxes.slice(1, -1).every(day => !hit(day, plan) && !hit(day, toast)) })()`,
+          'week notes do not overlap the pill or the toast',
+        ),
+        phone
+          ? check(
+              `${stepBoxes}.every(({ words, art }) => art.bottom <= words.top) && ${all('.landing-how-visual')}.map(art => art.offsetHeight).join() === '350,430,380'`,
+              'phone: visual first, 350 / 430 / 380 tall',
+            )
+          : check(
+              `${stepBoxes}.map(({ words, art }) => art.left >= words.right ? 'right' : art.right <= words.left ? 'left' : 'stacked').join() === 'right,left,right' && ${all('.landing-how-visual')}.every(art => art.offsetHeight === 400) && ${rect('.landing-how-intro')}.left > ${rect('.landing-how-heading')}.right`,
+              'desktop: split head, side-by-side steps, step 2 mirrored',
+            ),
+        phone
+          ? check(`!${shown('.landing-hero-more')}`, 'phone: no hero link')
+          : check(
+              `${shown('.landing-hero-more')} && ${text('.landing-hero-more')} === ${JSON.stringify(how.more)} && ${href('.landing-hero-more')} === '#how-it-works' && ${rect('.landing-hero-more')}.bottom <= ${rect('.landing-hero')}.bottom && ${rect('.landing-hero-more')}.top >= ${rect('.landing-hero-actions')}.bottom`,
+              'desktop: hero link sits under the CTA',
+            ),
+        check(
+          `document.documentElement.scrollWidth <= innerWidth`,
+          'no horizontal scroll',
+        ),
+      ]
+    },
+  },
 ]
 
 let failed = 0
@@ -210,6 +320,35 @@ for (const viewport of viewports) {
     ])
   }
 }
+
+const how = sections.find((section) => section.name === 'how it works')
+for (const width of [375, 320]) {
+  for (const locale of ['en', 'es']) {
+    await scenario(`narrow phone ${width} ${locale}: how it works`, [
+      ['set', 'viewport', String(width), '740'],
+      ['open', `${base}${prefixOf(locale) || '/'}`],
+      settled,
+      ...how.checks({ locale, phone: true }),
+    ])
+  }
+}
+
+await scenario('See how it works lands on the section, below the header', [
+  ['set', 'viewport', '1440', '900'],
+  ['open', `${base}/es`],
+  settled,
+  ['click', '.landing-hero-more'],
+  wait(
+    `location.pathname === '/es' && location.hash === '#how-it-works' && Math.abs(${rect('.landing-how-eyebrow')}.top - ${rect('.site-header')}.bottom - 24) < 2`,
+  ),
+])
+
+await scenario('the hero link is hidden below 80rem', [
+  ['set', 'viewport', '1279', '800'],
+  ['open', `${base}/`],
+  settled,
+  check(`!${shown('.landing-hero-more')}`, 'no hero link at 1279'),
+])
 
 await scenario('Plan my week keeps /es and reaches the planner', [
   ['set', 'viewport', '390', '844'],

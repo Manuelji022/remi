@@ -85,6 +85,22 @@ export function LandingHero() {
           />
         </DayNote>
       </div>
+
+      <a className="landing-hero-more" href="#how-it-works">
+        <span aria-hidden="true" className="landing-hero-more-icon">
+          {/* Arrow down: not in the icon set, and only used here. */}
+          <svg fill="none" height="18" viewBox="0 0 24 24" width="18">
+            <path
+              d="M12 5v14M6 13l6 6 6-6"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2.2"
+            />
+          </svg>
+        </span>
+        {t('landing.heroHowItWorks')}
+      </a>
     </section>
   )
 }
