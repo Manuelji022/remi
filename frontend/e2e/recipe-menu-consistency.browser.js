@@ -138,6 +138,11 @@ await check(
   `window.recipeConsistency.posts.find(post=>post.kind==='recipe-create').data.slots.join() === 'lunch,dinner' && [...document.querySelectorAll('.panel-recipe-card')].some(card=>card.textContent.includes('Persistent recipe') && card.textContent.includes('Lunch and dinner'))`,
   'both meal choices are saved and displayed as one recipe',
 )
+await run(['find', 'role', 'button', 'click', '--name', 'Edit Entered recipe', '--exact'])
+await run(['wait', '--fn', `document.querySelector('dialog[open] input[name=recipeName]')?.value === 'Entered recipe' && [...document.querySelectorAll('dialog[open] .recipe-slot-input')].every(input => input.checked)`])
+await run(['find', 'role', 'checkbox', 'click', '--name', 'Lunch'])
+await run(['find', 'role', 'button', 'click', '--name', 'Save changes', '--exact'])
+await run(['wait', '--fn', `window.recipeConsistency.posts.find(post=>post.kind==='recipe-update')?.data.slots.join() === 'dinner' && !document.querySelector('input[name=recipeName]')`])
 
 emit({
   verdict: 'PASS',
@@ -148,6 +153,7 @@ emit({
     'pending create is single-submit and blocks conflicting actions',
     'sheet stays open after a save and refocuses the empty name field',
     'one recipe can be saved as both meals and requires at least one meal',
+    'the meal types of an existing recipe can be edited',
     'Enter saves the next recipe',
     'cancel retains created recipe',
   ],

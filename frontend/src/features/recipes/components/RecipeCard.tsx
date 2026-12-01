@@ -7,9 +7,10 @@ import { formatRecipeIngredient } from '../format'
 interface RecipeCardProps {
   recipe: Recipe
   onDelete: () => void
+  onEdit: () => void
 }
 
-export function RecipeCard({ recipe, onDelete }: RecipeCardProps) {
+export function RecipeCard({ recipe, onDelete, onEdit }: RecipeCardProps) {
   const { t } = useI18n()
   const { ingredients } = recipe
 
@@ -35,13 +36,22 @@ export function RecipeCard({ recipe, onDelete }: RecipeCardProps) {
         )}
       </div>
 
-      <Button
-        iconOnly
-        icon="remove"
-        variant="ghost"
-        aria-label={t('preferences.deleteRecipe', { name: recipe.name })}
-        onClick={onDelete}
-      />
+      <div>
+        <Button
+          aria-label={t('preferences.editRecipe', { name: recipe.name })}
+          icon="edit"
+          iconOnly
+          onClick={onEdit}
+          variant="ghost"
+        />
+        <Button
+          iconOnly
+          icon="remove"
+          variant="ghost"
+          aria-label={t('preferences.deleteRecipe', { name: recipe.name })}
+          onClick={onDelete}
+        />
+      </div>
     </article>
   )
 }
