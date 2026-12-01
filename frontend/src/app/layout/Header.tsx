@@ -6,6 +6,7 @@ import { authClient } from '#/features/auth/auth-client'
 import { useSignOut } from '#/features/auth/use-sign-out'
 import { hasAuthLayout } from '#/features/auth/auth-layout-paths'
 import { isOnboardingPath } from '#/features/onboarding/onboarding-path'
+import { isLandingPath } from '#/features/landing/landing-path'
 
 export function Header() {
   const { t } = useI18n()
@@ -15,8 +16,10 @@ export function Header() {
 
   if (hasAuthLayout(pathname) || isOnboardingPath(pathname)) return null
 
+  const isLanding = isLandingPath(pathname)
+
   return (
-    <header className="site-header">
+    <header className="site-header" data-landing={isLanding || undefined}>
       <div className="header-inner">
         <LocalizedLink
           aria-label={t('nav.home')}
@@ -54,6 +57,19 @@ export function Header() {
                 {t('auth.logout')}
               </MenuItem>
             </Menu>
+          ) : isLanding ? (
+            <>
+              <Button className="header-login" nav to="/login" variant="ghost">
+                {t('landing.navLogin')}
+              </Button>
+              <Button
+                className="header-signup"
+                to="/weekly-menu-planner"
+                variant="brand"
+              >
+                {t('landing.navStart')}
+              </Button>
+            </>
           ) : (
             <>
               <Button className="header-login" nav to="/login" variant="ghost">

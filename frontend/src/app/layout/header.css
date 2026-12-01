@@ -106,6 +106,21 @@
       0 0 0 4px var(--color-gray-300);
   }
 
+  /* Landing: the header sits on the page grey, Log in stays outlined, and
+     Start for free shows on phone too. Paper: Landing page / Nav. */
+  .site-header[data-landing] {
+    background: var(--color-bg-page);
+  }
+
+  .site-header[data-landing] .header-logo {
+    color: var(--color-pop);
+  }
+
+  .site-header[data-landing] .header-signup,
+  .site-header[data-landing] .header-auth[aria-busy='true']::after {
+    display: inline-flex;
+  }
+
   @media (min-width: 64rem) {
     .header-inner {
       min-block-size: 5.5rem;
@@ -135,6 +150,11 @@
       block-size: var(--size-control);
       font-size: 18px;
       line-height: 20px;
+    }
+
+    .site-header[data-landing] .header-login.button {
+      --button-bg: var(--color-bg-surface);
+      border-color: var(--color-gray-300);
     }
   }
 }

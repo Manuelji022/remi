@@ -1,0 +1,68 @@
+/* Tagline: three verbs in condensed display type. Paper: Landing page /
+   Tagline. Phone stacks one verb per line and drops the dots; from 40rem the
+   verbs share one line, sized down with the screen so it never wraps. */
+@layer components {
+  .landing-tagline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-4);
+    padding: 80px var(--spacing-3) 72px;
+    text-align: center;
+  }
+
+  .landing-tagline-caption {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-caption);
+  }
+
+  .landing-tagline-verbs {
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: min(84px, 21vw);
+    font-weight: var(--font-weight-extrabold);
+    font-variation-settings: 'wdth' 75;
+    letter-spacing: 0.04em;
+    line-height: 0.95;
+    text-wrap: initial;
+  }
+
+  .landing-tagline-verbs > span {
+    display: block;
+  }
+
+  .landing-tagline-verbs > .landing-tagline-dot {
+    display: none;
+  }
+
+  .landing-tagline-dot,
+  .landing-tagline-pop {
+    color: var(--color-tomato-500);
+  }
+
+  @media (min-width: 40rem) {
+    .landing-tagline {
+      gap: var(--spacing-5);
+      padding: 120px var(--spacing-16) 112px;
+    }
+
+    .landing-tagline-caption {
+      font-size: var(--text-callout);
+      line-height: var(--leading-callout);
+    }
+
+    .landing-tagline-verbs {
+      font-size: min(112px, 7.6vw);
+      letter-spacing: 0.03em;
+      line-height: 1;
+      white-space: pre;
+    }
+
+    .landing-tagline-verbs > span,
+    .landing-tagline-verbs > .landing-tagline-dot {
+      display: inline;
+    }
+  }
+}
