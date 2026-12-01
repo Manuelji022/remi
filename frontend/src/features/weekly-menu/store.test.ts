@@ -64,7 +64,7 @@ describe('menu week store', () => {
       id: pastaId,
       userId: ownerId,
       name: 'Lemon pasta',
-      slot: 'dinner',
+      slots: ['dinner'],
     })
     current.days.Monday.dinnerRecipeId = pastaId
 
@@ -130,7 +130,7 @@ describe('menu week store', () => {
       id: soupId,
       userId: ownerId,
       name: 'Tomato soup',
-      slot: 'lunch',
+      slots: ['lunch'],
     })
     const mismatched = emptyMenu('2026-10-05')
     mismatched.days.Tuesday.dinnerRecipeId = soupId
@@ -171,20 +171,22 @@ describe('menu week store', () => {
       weekStart: '2030-01-07',
     })
 
-    await expect(
-      db.insert(schema.recipe).values({
-        id: crypto.randomUUID(),
-        userId: constraintOwnerId,
-        name: 'Invalid slot',
-        slot: 'breakfast',
-      }),
-    ).rejects.toThrow()
+    for (const slots of [[], ['lunch', 'lunch'], ['breakfast']]) {
+      await expect(
+        db.insert(schema.recipe).values({
+          id: crypto.randomUUID(),
+          userId: constraintOwnerId,
+          name: 'Invalid slots',
+          slots,
+        }),
+      ).rejects.toThrow()
+    }
 
     await db.insert(schema.recipe).values({
       id: dinnerRecipeId,
       userId: constraintOwnerId,
       name: 'Dinner recipe',
-      slot: 'dinner',
+      slots: ['dinner'],
     })
 
     const baseDay = {
@@ -227,15 +229,38 @@ describe('menu week store', () => {
     await expect(
       db
         .update(schema.recipe)
-        .set({ slot: 'lunch' })
+        .set({ slots: ['lunch'] })
+        .where(eq(schema.recipe.id, dinnerRecipeId)),
+    ).rejects.toThrow()
+
+    await db
+      .update(schema.recipe)
+      .set({ slots: ['lunch', 'dinner'] })
+      .where(eq(schema.recipe.id, dinnerRecipeId))
+    const both = emptyMenu('2030-01-07')
+    both.days.Tuesday.lunchRecipeId = dinnerRecipeId
+    both.days.Tuesday.dinnerRecipeId = dinnerRecipeId
+    expect(
+      (await saveMenuWeekForUser(constraintOwnerId, both)).menu.days.Tuesday,
+    ).toMatchObject({
+      lunchRecipeId: dinnerRecipeId,
+      dinnerRecipeId: dinnerRecipeId,
+    })
+    await expect(
+      db
+        .update(schema.recipe)
+        .set({ slots: ['dinner'] })
         .where(eq(schema.recipe.id, dinnerRecipeId)),
     ).rejects.toThrow()
 
     await db.delete(schema.recipe).where(eq(schema.recipe.id, dinnerRecipeId))
-    const savedDay = await db.query.weeklyMenuDay.findFirst({
-      where: eq(schema.weeklyMenuDay.weeklyMenuId, weeklyMenuId),
+    const savedDay = (
+      await loadMenuWeekForUser(constraintOwnerId, '2030-01-07')
+    ).menu.days.Tuesday
+    expect(savedDay).toMatchObject({
+      lunchRecipeId: null,
+      dinnerRecipeId: null,
     })
-    expect(savedDay?.dinnerRecipeId).toBeNull()
 
     await db.delete(schema.user).where(eq(schema.user.id, constraintOwnerId))
     await db.delete(schema.user).where(eq(schema.user.id, foreignOwnerId))

@@ -375,7 +375,7 @@
             {
               id: 'saved-lunch',
               name: 'Lemon chickpea pasta',
-              slot: 'lunch',
+              slots: ['lunch'],
               ingredients: [
                 { id: 'chickpeas', name: 'Chickpeas', quantity: 200, unit: 'g', position: 0 },
               ],
@@ -383,7 +383,7 @@
             {
               id: 'saved-lunch-alternative',
               name: 'Crispy lentil salad',
-              slot: 'lunch',
+              slots: ['lunch'],
               ingredients: [
                 { id: 'lentils', name: 'Lentils', quantity: 180, unit: 'g', position: 0 },
               ],
@@ -391,7 +391,7 @@
             {
               id: 'saved-dinner',
               name: 'Roasted vegetable bowl',
-              slot: 'dinner',
+              slots: ['dinner'],
               ingredients: [
                 { id: 'carrots', name: 'Carrots', quantity: 3, unit: 'unit', position: 0 },
               ],
@@ -399,7 +399,7 @@
             {
               id: 'saved-dinner-alternative',
               name: 'Mushroom barley bowl',
-              slot: 'dinner',
+              slots: ['dinner'],
               ingredients: [
                 { id: 'barley', name: 'Barley', quantity: 200, unit: 'g', position: 0 },
               ],
@@ -410,12 +410,12 @@
                 ? ['Zucchini bake', 'Épinards crème', 'Apple stew 10', 'Apple stew 2'].map((name, index) => ({
                     id: `sorted-dinner-${index}`,
                     name,
-                    slot: 'dinner',
+                    slots: ['dinner'],
                     ingredients: [{ id: `sorted-${index}`, name: 'Salt', quantity: 1, unit: 'g', position: 0 }],
                   }))
                 : [],
             )
-            .filter((recipe) => scenario !== 'partial-catalog' || recipe.slot === 'lunch')
+            .filter((recipe) => scenario !== 'partial-catalog' || recipe.slots.includes('lunch'))
       return json({ result })
     }
     if (kind === 'load') {

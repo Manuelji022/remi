@@ -52,7 +52,7 @@ export function MenuTab({
     })
     const sorted = (slot: MealSlot) =>
       editableRecipes
-        .filter((recipe) => recipe.slot === slot)
+        .filter((recipe) => recipe.slots.includes(slot))
         .sort((a, b) => collator.compare(a.name, b.name))
     return { lunch: sorted('lunch'), dinner: sorted('dinner') }
   }, [editableRecipes, locale])

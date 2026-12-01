@@ -5,7 +5,7 @@ import {
   parseRecipeUpdate,
   readRecipeInput,
   readStoredIngredientUnit,
-  readStoredMealSlot,
+  readStoredMealSlots,
   recipesMissingFromCatalog,
   RecipeInputError,
 } from './recipe'
@@ -13,7 +13,7 @@ import type { Recipe, RecipeInput } from './recipe'
 
 const pasta: RecipeInput = {
   name: 'Lemon pasta',
-  slot: 'dinner',
+  slots: ['dinner'],
   ingredients: [{ name: 'Pasta', quantity: 200, unit: 'g' }],
 }
 
@@ -22,12 +22,12 @@ describe('recipe input', () => {
     expect(
       parseRecipeInput({
         name: '  Soup  ',
-        slot: 'lunch',
+        slots: ['dinner', 'lunch'],
         ingredients: [{ name: '  Stock  ' }, { name: 'Salt', quantity: 0 }],
       }),
     ).toEqual({
       name: 'Soup',
-      slot: 'lunch',
+      slots: ['lunch', 'dinner'],
       ingredients: [
         { name: 'Stock', quantity: null, unit: null },
         { name: 'Salt', quantity: 0, unit: null },
@@ -37,12 +37,17 @@ describe('recipe input', () => {
 
   it('rejects a blank name, a bad slot, and a missing ingredient list', () => {
     expect(
-      readRecipeInput({ name: ' ', slot: 'lunch', ingredients: [] }),
+      readRecipeInput({ name: ' ', slots: ['lunch'], ingredients: [] }),
     ).toEqual({ ok: false, error: 'Recipe name is required' })
-    expect(
-      readRecipeInput({ name: 'Soup', slot: 'breakfast', ingredients: [] }),
-    ).toEqual({ ok: false, error: 'Recipe slot must be lunch or dinner' })
-    expect(readRecipeInput({ name: 'Soup', slot: 'lunch' })).toEqual({
+    for (const slots of [[], ['lunch', 'lunch'], ['breakfast']]) {
+      expect(readRecipeInput({ name: 'Soup', slots, ingredients: [] })).toEqual(
+        {
+          ok: false,
+          error: 'Recipe meals must include lunch, dinner, or both',
+        },
+      )
+    }
+    expect(readRecipeInput({ name: 'Soup', slots: ['lunch'] })).toEqual({
       ok: false,
       error: 'Recipe ingredients must be a list',
     })
@@ -52,14 +57,14 @@ describe('recipe input', () => {
     expect(
       readRecipeInput({
         name: 'Soup',
-        slot: 'lunch',
+        slots: ['lunch'],
         ingredients: [{ name: ' ' }],
       }),
     ).toEqual({ ok: false, error: 'Ingredient name is required' })
     expect(
       readRecipeInput({
         name: 'Soup',
-        slot: 'lunch',
+        slots: ['lunch'],
         ingredients: [{ name: 'Salt', quantity: -1 }],
       }),
     ).toEqual({
@@ -70,7 +75,7 @@ describe('recipe input', () => {
     expect(
       readRecipeInput({
         name: 'Soup',
-        slot: 'lunch',
+        slots: ['lunch'],
         ingredients: [{ name: 'Salt', quantity: '1' }],
       }),
     ).toEqual({
@@ -81,7 +86,7 @@ describe('recipe input', () => {
     expect(
       readRecipeInput({
         name: 'Soup',
-        slot: 'lunch',
+        slots: ['lunch'],
         ingredients: [{ name: 'Salt', unit: 'cup' }],
       }),
     ).toEqual({ ok: false, error: 'Ingredient unit is invalid' })
@@ -98,8 +103,10 @@ describe('recipe input', () => {
   })
 
   it('reads stored slot and unit text', () => {
-    expect(readStoredMealSlot('dinner')).toBe('dinner')
-    expect(() => readStoredMealSlot('breakfast')).toThrow('Invalid recipe slot')
+    expect(readStoredMealSlots(['dinner'])).toEqual(['dinner'])
+    expect(() => readStoredMealSlots(['breakfast'])).toThrow(
+      'Invalid recipe slots',
+    )
     expect(readStoredIngredientUnit(null)).toBeNull()
     expect(readStoredIngredientUnit('tbsp')).toBe('tbsp')
     expect(() => readStoredIngredientUnit('cup')).toThrow(
@@ -114,7 +121,7 @@ describe('legacy recipe migration', () => {
       {
         id: 'saved',
         name: 'Lemon pasta',
-        slot: 'dinner',
+        slots: ['dinner'],
         ingredients: [
           {
             id: 'ingredient',
@@ -128,7 +135,7 @@ describe('legacy recipe migration', () => {
     ]
     const soup: RecipeInput = {
       name: 'Soup',
-      slot: 'lunch',
+      slots: ['lunch'],
       ingredients: [],
     }
 

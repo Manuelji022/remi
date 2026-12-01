@@ -28,7 +28,7 @@ function recipe(
   slot: MealSlot,
   ingredients: RecipeIngredient[],
 ): Recipe {
-  return { id, name: id, slot, ingredients }
+  return { id, name: id, slots: [slot], ingredients }
 }
 
 describe('shoppingList', () => {

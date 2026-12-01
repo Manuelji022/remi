@@ -18,7 +18,7 @@ function context(): AiMenuContext {
       Array.from({ length: 12 }, (_, i) => ({
         id: `${slot}-${i}`,
         name: `Recipe ${slot} ${i}`,
-        slot: slot as 'lunch' | 'dinner',
+        slots: [slot as 'lunch' | 'dinner'],
         ingredients: [
           {
             id: 'private-ingredient-id',

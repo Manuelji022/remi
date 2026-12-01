@@ -13,10 +13,9 @@ export function countLabel(
 }
 
 export function countRecipes(recipes: readonly Recipe[]) {
-  const lunches = recipes.filter((recipe) => recipe.slot === 'lunch').length
   return {
     total: recipes.length,
-    lunches,
-    dinners: recipes.length - lunches,
+    lunches: recipes.filter((recipe) => recipe.slots.includes('lunch')).length,
+    dinners: recipes.filter((recipe) => recipe.slots.includes('dinner')).length,
   }
 }

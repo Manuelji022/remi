@@ -83,12 +83,12 @@ describe('calendar week', () => {
     })
     menu.days.Tuesday.lunchRecipeId = 'stale-lunch'
     const pool = [
-      { id: 'l1', slot: 'lunch' as const },
-      { id: 'l2', slot: 'lunch' as const },
-      { id: 'd1', slot: 'dinner' as const },
-      { id: 'd2', slot: 'dinner' as const },
-      { id: 'd3', slot: 'dinner' as const },
-      { id: 'd4', slot: 'dinner' as const },
+      { id: 'l1', slots: ['lunch' as const] },
+      { id: 'l2', slots: ['lunch' as const] },
+      { id: 'd1', slots: ['dinner' as const] },
+      { id: 'd2', slots: ['dinner' as const] },
+      { id: 'd3', slots: ['dinner' as const] },
+      { id: 'd4', slots: ['dinner' as const] },
     ]
 
     const assigned = assignRecipesToWeek(menu, pool)
@@ -201,9 +201,9 @@ describe('calendar week', () => {
 
   it('skips a repeated pool id', () => {
     const assigned = assignRecipesToWeek(emptyMenu('2026-09-28'), [
-      { id: 'l1', slot: 'lunch' },
-      { id: 'l1', slot: 'dinner' },
-      { id: 'l2', slot: 'lunch' },
+      { id: 'l1', slots: ['lunch'] },
+      { id: 'l1', slots: ['dinner'] },
+      { id: 'l2', slots: ['lunch'] },
     ])
 
     expect(assigned.days.Monday).toEqual({
@@ -226,11 +226,11 @@ describe('calendar week', () => {
       planningScopes: {},
     })
     const pool = [
-      { id: 'l1', slot: 'lunch' as const },
-      { id: 'l2', slot: 'lunch' as const },
-      { id: 'd1', slot: 'dinner' as const },
-      { id: 'd2', slot: 'dinner' as const },
-      { id: 'd3', slot: 'dinner' as const },
+      { id: 'l1', slots: ['lunch' as const] },
+      { id: 'l2', slots: ['lunch' as const] },
+      { id: 'd1', slots: ['dinner' as const] },
+      { id: 'd2', slots: ['dinner' as const] },
+      { id: 'd3', slots: ['dinner' as const] },
     ]
     const priorRecipeIds = new Set(['l1', 'd1', 'not-in-pool'])
 
@@ -281,8 +281,8 @@ describe('calendar week', () => {
   it('keeps pool order when every owned recipe was used last week', () => {
     const menu = emptyMenu('2026-09-28')
     const pool = [
-      { id: 'l1', slot: 'lunch' as const },
-      { id: 'd1', slot: 'dinner' as const },
+      { id: 'l1', slots: ['lunch' as const] },
+      { id: 'd1', slots: ['dinner' as const] },
     ]
 
     const assigned = assignRecipesToWeek(menu, pool, new Set(['l1', 'd1']))

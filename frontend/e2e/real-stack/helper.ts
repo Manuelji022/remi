@@ -44,16 +44,22 @@ try {
       })
       // 0005 targets manueljialt@gmail.com and skips a fresh database. Seed ours.
       for (const slot of ['lunch', 'dinner']) {
-        await sql`insert into recipe (id,user_id,name,slot) values (${`e2e-${slot}`},${userId},${`Synthetic ${slot}`},${slot})`
+        await sql`insert into recipe (id,user_id,name,slots) values (${`e2e-${slot}`},${userId},${`Synthetic ${slot}`},ARRAY[${slot}]::text[])`
       }
+      const { entries } = JSON.parse(
+        await readFile(
+          new URL('../../drizzle/meta/_journal.json', import.meta.url),
+          'utf8',
+        ),
+      ) as { entries: unknown[] }
       assert.equal(
         (await sql`select * from drizzle.__drizzle_migrations`).length,
-        8,
+        entries.length,
       )
       await sql`select * from ai_menu_generation_request limit 0`
       await sql`select * from ai_menu_generation_lease limit 0`
       console.log(
-        'PASS migrations 0000–0007, synthetic recipes, post-2FA session seeded',
+        'PASS all migrations, synthetic recipes, post-2FA session seeded',
       )
     } finally {
       await db.$client.end()
@@ -188,7 +194,7 @@ try {
       for (const slot of ['lunch', 'dinner'])
         for (let i = 0; i < 9; i++) {
           const id = `dec-${slot}-${i}`
-          await sql`insert into recipe (id,user_id,name,slot) values (${id},${userId},${`Decision ${slot} ${i}`},${slot})`
+          await sql`insert into recipe (id,user_id,name,slots) values (${id},${userId},${`Decision ${slot} ${i}`},ARRAY[${slot}]::text[])`
           await sql`insert into recipe_ingredient (id,recipe_id,name,quantity,unit,position) values (${`${id}-ing`},${id},${`Ingredient ${slot} ${i}`},1,'g',0)`
         }
     }

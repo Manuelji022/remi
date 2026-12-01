@@ -89,6 +89,13 @@ await run(['find', 'role', 'tab', 'click', '--name', 'My Recipes', '--exact'])
 await run(['wait', '--text', 'Add recipe'])
 await run(['find', 'role', 'button', 'click', '--name', 'Add recipe', '--exact'])
 await run(['fill', 'input[name=recipeName]', 'Persistent recipe'])
+await run(['find', 'role', 'checkbox', 'click', '--name', 'Dinner'])
+await check(
+  `document.querySelector('[data-testid=panel-add-recipe]').disabled`,
+  'a recipe requires at least one meal',
+)
+await run(['find', 'role', 'checkbox', 'click', '--name', 'Lunch'])
+await run(['find', 'role', 'checkbox', 'click', '--name', 'Dinner'])
 await run(['eval', '--stdin'], 'window.recipeConsistency.holds.create = true')
 await run(['find', 'role', 'button', 'click', '--name', 'Save recipe', '--exact'])
 await run([
@@ -127,6 +134,10 @@ await run([
   '--fn',
   `window.recipeConsistency.posts.filter(post=>post.kind==='recipe-create').length === 2 && [...document.querySelectorAll('.panel-recipe-card h4')].some(node=>node.textContent==='Persistent recipe')`,
 ])
+await check(
+  `window.recipeConsistency.posts.find(post=>post.kind==='recipe-create').data.slots.join() === 'lunch,dinner' && [...document.querySelectorAll('.panel-recipe-card')].some(card=>card.textContent.includes('Persistent recipe') && card.textContent.includes('Lunch and dinner'))`,
+  'both meal choices are saved and displayed as one recipe',
+)
 
 emit({
   verdict: 'PASS',
@@ -136,6 +147,7 @@ emit({
     'schedule save omits deleted recipe ID',
     'pending create is single-submit and blocks conflicting actions',
     'sheet stays open after a save and refocuses the empty name field',
+    'one recipe can be saved as both meals and requires at least one meal',
     'Enter saves the next recipe',
     'cancel retains created recipe',
   ],

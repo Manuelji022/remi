@@ -123,7 +123,7 @@ export const recipe = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
-    slot: text('slot').notNull(),
+    slots: text('slots').array().notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at')
       .defaultNow()
@@ -133,7 +133,10 @@ export const recipe = pgTable(
   (table) => [
     index('recipe_userId_idx').on(table.userId),
     uniqueIndex('recipe_id_userId_uidx').on(table.id, table.userId),
-    check('recipe_slot_check', sql`${table.slot} in ('lunch', 'dinner')`),
+    check(
+      'recipe_slots_check',
+      sql`${table.slots} in (ARRAY['lunch'], ARRAY['dinner'], ARRAY['lunch', 'dinner'], ARRAY['dinner', 'lunch'])`,
+    ),
   ],
 )
 

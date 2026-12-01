@@ -171,7 +171,7 @@
           {
             id: 'saved-lunch',
             name: 'Saved lunch',
-            slot: 'lunch',
+            slots: ['lunch'],
             ingredients: [
               { id: 'beans', name: 'Beans', quantity: 1, unit: 'can', position: 0 },
             ],
@@ -179,7 +179,7 @@
           {
             id: 'saved-dinner',
             name: 'Saved dinner',
-            slot: 'dinner',
+            slots: ['dinner'],
             ingredients: [
               { id: 'rice', name: 'Rice', quantity: 100, unit: 'g', position: 0 },
             ],

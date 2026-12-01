@@ -10,11 +10,14 @@ import type {
   WeeklyMenuPlannerStorage,
 } from './planner-storage'
 
-const lemonPasta = {
+const legacyPasta = {
   name: 'Lemon pasta',
   slot: 'dinner' as const,
   ingredients: [{ name: 'Pasta', quantity: 200, unit: 'g' as const }],
 }
+
+const { slot: legacySlot, ...pastaFields } = legacyPasta
+const lemonPasta = { ...pastaFields, slots: [legacySlot] }
 
 const persistedState: WeeklyMenuPlannerPersistedState = {
   savedPreferences: {
@@ -119,7 +122,7 @@ describe('weekly menu planner storage', () => {
         savedPreferences: {
           dayContexts: { Monday: 'office' },
           planningScopes: { Monday: 'dinner' },
-          customRecipes: [lemonPasta],
+          customRecipes: [legacyPasta],
         },
         currentMenuIndex: 1,
         shoppingChecklist: {
@@ -133,7 +136,7 @@ describe('weekly menu planner storage', () => {
       legacyCustomRecipes: [
         {
           name: 'Lemon pasta',
-          slot: 'dinner',
+          slots: ['dinner'],
           ingredients: [{ name: 'Pasta', quantity: 200, unit: 'g' }],
         },
       ],

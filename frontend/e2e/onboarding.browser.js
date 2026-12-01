@@ -58,13 +58,14 @@ await scenario('Continue waits for the first recipe', async () => {
 
 await scenario('Enter saves a recipe and refocuses the empty name field', async () => {
   await run('keyboard', 'type', 'Lentil stew')
-  await run('find', 'role', 'radio', 'click', '--name', 'Lunch')
+  await run('find', 'role', 'checkbox', 'click', '--name', 'Lunch')
   await run('focus', 'input[name=recipeName]')
   await run('press', 'Enter')
   await wait(`${posts}.length === 1 && document.activeElement === ${nameField} && ${nameField}.value === ''`)
-  await check(`${posts}[0].name === 'Lentil stew' && ${posts}[0].slot === 'lunch' && ${posts}[0].ingredients.length === 0`, 'the typed recipe is sent')
+  await check(`${posts}[0].name === 'Lentil stew' && ${posts}[0].slots.join() === 'lunch,dinner' && ${posts}[0].ingredients.length === 0`, 'the typed recipe is sent')
   await check(`!${continueButton}.disabled`, 'one recipe enables Continue')
-  await check(`document.querySelector('aside').innerText.includes('1 recipe · 1 lunch · 0 dinners') && document.querySelector('aside').innerText.includes('Just added')`, 'the list counts and marks it')
+  await check(`document.querySelector('aside').innerText.includes('1 recipe · 1 lunch · 1 dinner') && document.querySelector('aside').innerText.includes('Just added')`, 'the list counts and marks it')
+  await check(`[...document.querySelectorAll('aside .recipe-row-slot')].map(tag => tag.textContent + ':' + getComputedStyle(tag).backgroundColor).join() === 'Lunch:rgb(166, 229, 190),Dinner:rgb(203, 184, 255)'`, 'a recipe for both meals shows a mint Lunch tag and a lilac Dinner tag')
 })
 
 await scenario('an empty name does not save on Enter', async () => {
@@ -73,7 +74,7 @@ await scenario('an empty name does not save on Enter', async () => {
 })
 
 await scenario('the tip leaves with five recipes of both meals', async () => {
-  await run('find', 'role', 'radio', 'click', '--name', 'Dinner')
+  await run('find', 'role', 'checkbox', 'click', '--name', 'Lunch')
   for (const [index, name] of ['Pumpkin soup', 'Baked salmon', 'Omelette', 'Rice bowl'].entries()) {
     await check(`document.querySelector('aside').innerText.includes('With 5 or more')`, 'the tip nudges below five')
     await run('fill', 'input[name=recipeName]', name)
@@ -91,8 +92,9 @@ const finish = async () => {
 
 await scenario('Continue shows the counted recipes, and Add more goes back', async () => {
   await finish()
-  await check(`document.body.innerText.includes('5 recipes: 1 lunch and 4 dinners') && document.body.innerText.includes('Well done, Ana!')`, 'the summary counts')
+  await check(`document.body.innerText.includes('5 recipes: 1 lunch and 5 dinners') && document.body.innerText.includes('Well done, Ana!')`, 'the summary counts')
   await check(`document.querySelectorAll('ul[aria-label="Your recipes"] li').length === 5`, 'one chip per recipe')
+  await check(`[...document.querySelectorAll('ul[aria-label="Your recipes"] li')].find(chip => chip.textContent.startsWith('Lentil stew')) && getComputedStyle([...document.querySelectorAll('ul[aria-label="Your recipes"] li')].find(chip => chip.textContent.startsWith('Lentil stew')), '::before').backgroundImage.includes('gradient')`, 'a recipe for both meals gets the split dot')
   await check(`!document.querySelector('header a[href$="weekly-menu-planner"]')`, 'nothing left to put off')
   await run('find', 'role', 'button', 'click', '--name', 'Add more recipes')
   await wait(`location.search === '?step=recipes' && ${nameField} !== null`)
@@ -126,8 +128,9 @@ await scenario('editing a listed recipe saves it and keeps the half-typed one', 
 
 await scenario('an unchanged edit closes without asking', async () => {
   await run('find', 'role', 'button', 'click', '--name', 'Edit Lentil and chorizo stew', '--exact')
+  await wait(`document.querySelector('dialog[open] input[name=recipeName]')?.value === 'Lentil and chorizo stew'`)
   await run('find', 'role', 'button', 'click', '--name', 'Close', '--exact')
-  await check(`!document.querySelector('dialog[open]')`, 'no discard question')
+  await wait(`!document.querySelector('dialog[open]')`)
 })
 
 await scenario('phone: ingredients start collapsed and the list opens from the bar', async () => {
@@ -140,6 +143,7 @@ await scenario('phone: ingredients start collapsed and the list opens from the b
   await run('press', 'Enter')
   await wait(`document.querySelector('dialog[open]')?.innerText.includes('Pumpkin soup')`)
   await run('find', 'role', 'button', 'click', '--name', 'Close', '--exact')
+  await wait(`!document.querySelector('dialog[open]')`)
   await check(noOverflow, 'no sideways scroll at 390')
 })
 
@@ -155,7 +159,7 @@ await scenario('phone: Back returns to welcome without sideways scroll', async (
 await scenario('Spanish copy and counts', async () => {
   await run('open', `${base}/es/onboarding?step=recipes`)
   await run('wait', '--text', '¿Qué cocinas en casa?')
-  await wait(`document.body.innerText.includes('5 recetas · 1 comida · 4 cenas')`)
+  await wait(`document.body.innerText.includes('5 recetas · 1 comida · 5 cenas')`)
   await check(`document.querySelector('header a:last-child').getAttribute('href') === '/es/weekly-menu-planner'`, 'the way out keeps the locale')
 })
 
@@ -181,7 +185,7 @@ await scenario('after two-factor in Spanish, onboarding keeps the locale', async
   await check(`location.pathname === '/es/onboarding'`, 'Spanish onboarding')
 })
 
-const oneRecipe = `[{ id: 'kept', name: 'Kept', slot: 'dinner', ingredients: [] }]`
+const oneRecipe = `[{ id: 'kept', name: 'Kept', slots: ['dinner'], ingredients: [] }]`
 
 await scenario('after two-factor, an account with a recipe goes to the planner', async () => {
   await verifyCode('', { recipes: oneRecipe })

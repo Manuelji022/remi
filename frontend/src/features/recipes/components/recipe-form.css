@@ -73,7 +73,7 @@
     --slot-color: var(--color-lilac-300);
   }
 
-  /* The radio covers the card: it takes the tap, the card shows the state. */
+  /* The checkbox covers the card: it takes the tap, the card shows the state. */
   .recipe-slot-input {
     position: absolute;
     inset: 0;

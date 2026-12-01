@@ -91,7 +91,9 @@ beforeEach(() => {
     schedule: Object.fromEntries(
       DAYS.map((day) => [day, { context: null, scope: 'both' }]),
     ) as AiMenuContext['schedule'],
-    recipes: [{ id: 'lunch', name: 'Lunch', slot: 'lunch', ingredients: [] }],
+    recipes: [
+      { id: 'lunch', name: 'Lunch', slots: ['lunch'], ingredients: [] },
+    ],
     currentWeek: emptyMenu('2026-11-02'),
     previousWeek: emptyMenu('2026-10-26'),
   }
@@ -114,7 +116,7 @@ const addRecipe = () =>
   context.recipes.push({
     id: 'other',
     name: 'Other lunch',
-    slot: 'lunch',
+    slots: ['lunch'],
     ingredients: [],
   })
 const run = () => invoke({ data: data() })

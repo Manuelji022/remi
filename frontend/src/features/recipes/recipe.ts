@@ -14,6 +14,12 @@ export const INGREDIENT_UNITS = [
 ] as const
 
 export const mealSlotSchema = z.enum(MEAL_SLOTS)
+const recipeSlotsSchema = z
+  .array(mealSlotSchema)
+  .min(1)
+  .max(MEAL_SLOTS.length)
+  .refine((slots) => new Set(slots).size === slots.length)
+  .transform((slots) => MEAL_SLOTS.filter((slot) => slots.includes(slot)))
 export const ingredientUnitSchema = z.enum(INGREDIENT_UNITS)
 const recipeIngredientInputSchema = z.object({
   name: z.string().trim().min(1, 'Ingredient name is required'),
@@ -22,7 +28,7 @@ const recipeIngredientInputSchema = z.object({
 })
 export const recipeInputSchema = z.object({
   name: z.string().trim().min(1, 'Recipe name is required'),
-  slot: mealSlotSchema,
+  slots: recipeSlotsSchema,
   ingredients: z.array(recipeIngredientInputSchema),
 })
 export const recipeQuantityDraftSchema = z
@@ -50,7 +56,7 @@ export type RecipeIngredient = RecipeIngredientInput & {
 export type Recipe = {
   id: string
   name: string
-  slot: MealSlot
+  slots: MealSlot[]
   ingredients: RecipeIngredient[]
 }
 
@@ -111,10 +117,14 @@ export function parseRecipeId(value: unknown): { id: string } {
   return parsed.value
 }
 
-export function readStoredMealSlot(value: string): MealSlot {
-  const parsed = mealSlotSchema.safeParse(value)
+export function readStoredMealSlots(value: unknown): MealSlot[] {
+  const parsed = recipeSlotsSchema.safeParse(value)
   if (parsed.success) return parsed.data
-  throw new Error('Invalid recipe slot')
+  throw new Error('Invalid recipe slots')
+}
+
+export function recipeSlotLabel(recipe: Recipe): MealSlot | 'both' {
+  return recipe.slots.length === 2 ? 'both' : recipe.slots[0]
 }
 
 export function readStoredIngredientUnit(
@@ -129,7 +139,7 @@ export function readStoredIngredientUnit(
 export function recipeToInput(recipe: Recipe): RecipeInput {
   return {
     name: recipe.name,
-    slot: recipe.slot,
+    slots: recipe.slots,
     ingredients: recipe.ingredients
       .slice()
       .sort((left, right) => left.position - right.position)
@@ -161,7 +171,12 @@ export function recipesMissingFromCatalog(
 }
 
 function recipeInputsEqual(left: RecipeInput, right: RecipeInput): boolean {
-  if (left.name !== right.name || left.slot !== right.slot) return false
+  if (
+    left.name !== right.name ||
+    left.slots.length !== right.slots.length ||
+    !left.slots.every((slot) => right.slots.includes(slot))
+  )
+    return false
   if (left.ingredients.length !== right.ingredients.length) return false
 
   return left.ingredients.every((ingredient, index) => {
@@ -180,7 +195,8 @@ function fail(error: string): ReadResult<never> {
 
 function recipeValidationMessage(error: z.ZodError): string {
   const issue = error.issues[0]
-  if (issue.path[0] === 'slot') return 'Recipe slot must be lunch or dinner'
+  if (issue.path[0] === 'slots')
+    return 'Recipe meals must include lunch, dinner, or both'
   if (issue.path[0] === 'ingredients' && issue.path.length === 1) {
     return 'Recipe ingredients must be a list'
   }

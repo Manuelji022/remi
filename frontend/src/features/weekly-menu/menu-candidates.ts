@@ -45,8 +45,8 @@ export function buildWeeklyMenuCandidates(
 
   const recipes = uniqueRecipes(context.recipes)
   const pools = {
-    lunch: recipes.filter((recipe) => recipe.slot === 'lunch'),
-    dinner: recipes.filter((recipe) => recipe.slot === 'dinner'),
+    lunch: recipes.filter((recipe) => recipe.slots.includes('lunch')),
+    dinner: recipes.filter((recipe) => recipe.slots.includes('dinner')),
   }
   const currentCounts = recipeCounts(context.currentWeek)
   const previousCounts = recipeCounts(context.previousWeek)
@@ -113,7 +113,8 @@ function uniqueRecipes(recipes: readonly Recipe[]): Recipe[] {
     .slice()
     .sort(
       (left, right) =>
-        compareText(left.id, right.id) || compareText(left.slot, right.slot),
+        compareText(left.id, right.id) ||
+        compareText(left.slots.join(), right.slots.join()),
     )) {
     if (!byId.has(recipe.id)) byId.set(recipe.id, recipe)
   }

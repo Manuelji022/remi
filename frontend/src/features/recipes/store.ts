@@ -5,7 +5,7 @@ import { db, schema } from '#/shared/db'
 import {
   RecipeNotFoundError,
   readStoredIngredientUnit,
-  readStoredMealSlot,
+  readStoredMealSlots,
 } from '#/features/recipes/recipe'
 import type {
   Recipe,
@@ -42,7 +42,7 @@ export async function createRecipeForUser(
       id,
       userId,
       name: input.name,
-      slot: input.slot,
+      slots: input.slots,
     })
 
     if (ingredients.length > 0) {
@@ -64,7 +64,7 @@ export async function updateRecipeForUser(
       .update(recipe)
       .set({
         name: input.name,
-        slot: input.slot,
+        slots: input.slots,
         updatedAt: new Date(),
       })
       .where(and(eq(recipe.id, input.id), eq(recipe.userId, userId)))
@@ -130,7 +130,7 @@ function ingredientRows(recipeId: string, input: RecipeInput) {
 function toRecipe(row: {
   id: string
   name: string
-  slot: string
+  slots: string[]
   ingredients: Array<{
     id: string
     name: string
@@ -150,7 +150,7 @@ function toRecipe(row: {
   return {
     id: row.id,
     name: row.name,
-    slot: readStoredMealSlot(row.slot),
+    slots: readStoredMealSlots(row.slots),
     ingredients,
   }
 }

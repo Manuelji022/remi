@@ -23,7 +23,12 @@ The fetch fixture starts with a synthetic account, one recipe assigned to Monday
 3. **Pending create allows conflicting actions or leaves the submit control active.** The held request fails if more than one create is recorded or create/save/cancel controls remain enabled before the refresh completes. The submit control stays focusable while pending, so it is checked through `aria-disabled`.
 4. **Cancel discards newly created recipes.** This fails if cancel is treated as rollback for the immediate recipe mutation.
 5. **The recipe sheet loses its place after a save.** This fails unless the sheet stays open with an empty, focused name field, and pressing Enter saves the next recipe.
+6. **A recipe cannot cover both meals.** This fails if ticking Lunch clears Dinner, if the form accepts neither meal, if the save drops a meal, or if the planner offers the saved recipe in only one meal.
 
 ## Evidence and limitations
+
+The dual-meal checks record [catalog interactions](artifacts/recipe-meal-slots-catalog.json), [onboarding](artifacts/recipe-meal-slots-onboarding.json), and [real Postgres generation and save](artifacts/real-stack-recipe-meal-slots-results.json).
+
+From `frontend/`, run `pnpm e2e:real-stack e2e/real-stack/recipe-meal-slots.scenario.js` to verify creating a recipe and using it for both meals in the generated menu against a disposable Postgres database.
 
 The script asserts these cases at the browser boundary and records the observed request/mutation summary in [`artifacts/recipe-menu-consistency.json`](artifacts/recipe-menu-consistency.json). The [`recipe-menu-consistency.png`](artifacts/recipe-menu-consistency.png) screenshot captures the immediate-persistence explanation. Authentication and server-function responses are synthetic; use the separate database/email journey in `FRONTEND-TODO.md` to verify real persistence.

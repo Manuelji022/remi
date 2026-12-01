@@ -121,8 +121,15 @@ function RecipeRows({
             data-new={isNew || undefined}
             key={recipe.id}
           >
-            <span className={`recipe-row-slot recipe-row-slot-${recipe.slot}`}>
-              {t(`slots.${recipe.slot}`)}
+            <span className="recipe-row-slots">
+              {recipe.slots.map((slot) => (
+                <span
+                  className={`recipe-row-slot recipe-row-slot-${slot}`}
+                  key={slot}
+                >
+                  {t(`slots.${slot}`)}
+                </span>
+              ))}
             </span>
             <span className="recipe-row-copy">
               <span className="recipe-row-name">{recipe.name}</span>

@@ -121,7 +121,7 @@ export function prepareWeeklyMenuDecision(
         .map((recipe) => ({
           id: recipe.id,
           name: recipe.name,
-          slot: recipe.slot,
+          slots: recipe.slots,
           ingredients: recipe.ingredients
             .slice()
             .sort((a, b) => a.position - b.position)

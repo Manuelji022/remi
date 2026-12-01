@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Banner, Button, Field, Icon, Input } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
 import { MEAL_SLOTS } from '#/features/recipes/recipe'
@@ -16,7 +16,6 @@ interface RecipeFormProps {
 /** One recipe at a time: Enter saves, then the name field takes the next. */
 export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
   const { t } = useI18n()
-  const slotGroup = useId()
   const nameRef = useRef<HTMLInputElement>(null)
   const { saved } = form
 
@@ -51,17 +50,16 @@ export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
         />
       </Field>
 
-      <fieldset className="recipe-form-group">
+      <fieldset className="recipe-form-group" disabled={isSaving}>
         <legend className="recipe-form-label">{t('recipeForm.slot')}</legend>
         <div className="recipe-slots">
           {MEAL_SLOTS.map((slot) => (
             <label className={`recipe-slot recipe-slot-${slot}`} key={slot}>
               <input
-                checked={form.slot === slot}
+                checked={form.slots.includes(slot)}
                 className="recipe-slot-input"
-                name={slotGroup}
-                onChange={() => form.setSlot(slot)}
-                type="radio"
+                onChange={() => form.toggleSlot(slot)}
+                type="checkbox"
                 value={slot}
               />
               <span className="recipe-slot-icon">

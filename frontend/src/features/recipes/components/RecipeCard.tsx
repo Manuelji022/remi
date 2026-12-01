@@ -1,5 +1,6 @@
 import { Button } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
+import { recipeSlotLabel } from '#/features/recipes/recipe'
 import type { Recipe } from '#/features/recipes/recipe'
 import { formatRecipeIngredient } from '../format'
 
@@ -16,7 +17,9 @@ export function RecipeCard({ recipe, onDelete }: RecipeCardProps) {
     <article className="panel-recipe-card">
       <div className="panel-recipe-copy">
         <h4>{recipe.name}</h4>
-        <p className="panel-recipe-slot">{t(`slots.${recipe.slot}`)}</p>
+        <p className="panel-recipe-slot">
+          {t(`slots.${recipeSlotLabel(recipe)}`)}
+        </p>
         {ingredients.length > 0 ? (
           <ul className="panel-ingredient-list">
             {ingredients.map((ingredient) => (

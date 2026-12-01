@@ -1,10 +1,12 @@
 import { z } from 'zod'
 import { preferencesSchema } from '#/features/weekly-menu/types'
 import type { Preferences } from '#/features/weekly-menu/types'
-import { readRecipeInput } from '#/features/recipes/recipe'
+import { mealSlotSchema, readRecipeInput } from '#/features/recipes/recipe'
 import type { RecipeInput } from '#/features/recipes/recipe'
 
 export const WEEKLY_MENU_PLANNER_STORAGE_KEY = 'remi:weekly-menu-planner:state'
+
+const legacyRecipeSchema = z.looseObject({ slot: mealSlotSchema })
 
 const persistedPreferencesSchema = preferencesSchema.extend({
   customRecipes: z.array(z.unknown()).optional(),
@@ -90,7 +92,12 @@ function parsePersistedState(
     state.data.savedPreferences
   const legacyCustomRecipes: RecipeInput[] = []
   for (const recipe of customRecipes ?? []) {
-    const parsed = readRecipeInput(recipe)
+    const legacy = legacyRecipeSchema.safeParse(recipe)
+    const parsed = readRecipeInput(
+      legacy.success && !('slots' in legacy.data)
+        ? { ...legacy.data, slots: [legacy.data.slot] }
+        : recipe,
+    )
     if (!parsed.ok) return null
     legacyCustomRecipes.push(parsed.value)
   }
@@ -104,7 +111,7 @@ function parsePersistedState(
 function toStoredRecipe(recipe: RecipeInput) {
   return {
     name: recipe.name,
-    slot: recipe.slot,
+    slots: recipe.slots,
     ingredients: recipe.ingredients.map((ingredient) => ({
       name: ingredient.name,
       ...(ingredient.quantity === null
