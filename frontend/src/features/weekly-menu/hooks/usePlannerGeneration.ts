@@ -169,7 +169,7 @@ export function usePlannerGeneration({
           applySchedule(emptyMenu(targetWeekStart), draft),
         )
         const missing = needed.filter(
-          (slot) => !catalog.some((recipe) => recipe.slot === slot),
+          (slot) => !catalog.some((recipe) => recipe.slots.includes(slot)),
         )
         if (missing.length > 0) {
           setMissingRecipeSlots(missing)

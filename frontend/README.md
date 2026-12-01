@@ -47,12 +47,14 @@ for the existing mock account `manueljialt@gmail.com`. It does not create a user
 or modify other accounts. `pnpm db:migrate` applies it automatically if that
 account already exists; otherwise it safely skips the data insert.
 
-On a fresh database, create the development account first using the commands
-above, then apply the data migration explicitly from `frontend/` (with
-`DATABASE_URL` exported in your shell):
+If migrations ran before you created the development account, load the seed data
+from `frontend/` with `DATABASE_URL` exported. Convert the original fixture's
+meal column to the current array format as you load it:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0005_seed_mock_recipes.sql
+sed -e 's/"name", "slot")/"name", "slots")/' \
+    -e 's/SELECT id, mock_user_id, name, slot/SELECT id, mock_user_id, name, ARRAY[slot]/' \
+    drizzle/0005_seed_mock_recipes.sql | psql "$DATABASE_URL" -v ON_ERROR_STOP=1
 ```
 
 This file targets the email above, not `DEV_SEED_USER_EMAIL` dynamically. Reapplying

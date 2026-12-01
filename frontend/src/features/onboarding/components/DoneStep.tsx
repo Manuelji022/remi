@@ -1,4 +1,5 @@
 import { Button } from '#/components/primitives'
+import { recipeSlotLabel } from '#/features/recipes/recipe'
 import type { Recipe } from '#/features/recipes/recipe'
 import { useI18n } from '#/shared/i18n'
 import { countLabel, countRecipes } from '../recipe-summary'
@@ -51,12 +52,12 @@ export function DoneStep({
       <ul aria-label={t('onboarding.listTitle')} className="intro-chips">
         {recipes.slice(0, SHOWN_RECIPES).map((recipe) => (
           <li
-            className={`intro-chip intro-chip-${recipe.slot}`}
+            className={`intro-chip intro-chip-${recipeSlotLabel(recipe)}`}
             key={recipe.id}
           >
             {recipe.name}
             <span className="onboarding-hidden-text">
-              {` (${t(`slots.${recipe.slot}`)})`}
+              {` (${t(`slots.${recipeSlotLabel(recipe)}`)})`}
             </span>
           </li>
         ))}

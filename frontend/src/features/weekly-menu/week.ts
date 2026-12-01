@@ -166,7 +166,7 @@ export function placedRecipeIds(menu: CalendarWeekMenu): ReadonlySet<string> {
 
 export function assignRecipesToWeek(
   menu: CalendarWeekMenu,
-  orderedPool: readonly { id: string; slot: MealSlot }[],
+  orderedPool: readonly { id: string; slots: readonly MealSlot[] }[],
   priorRecipeIds: ReadonlySet<string> = NO_PRIOR_RECIPE_IDS,
 ): CalendarWeekMenu {
   const queues = recipeQueues(orderedPool, priorRecipeIds)
@@ -318,7 +318,7 @@ function showSlot(
 }
 
 function recipeQueues(
-  orderedPool: readonly { id: string; slot: MealSlot }[],
+  orderedPool: readonly { id: string; slots: readonly MealSlot[] }[],
   priorRecipeIds: ReadonlySet<string>,
 ): {
   lunch: string[]
@@ -332,7 +332,7 @@ function recipeQueues(
     if (seen.has(recipe.id)) continue
     seen.add(recipe.id)
     const buckets = priorRecipeIds.has(recipe.id) ? usedLastWeek : fresh
-    buckets[recipe.slot].push(recipe.id)
+    for (const slot of recipe.slots) buckets[slot].push(recipe.id)
   }
 
   return {

@@ -16,7 +16,7 @@ interface RecipeFormProps {
 /** One recipe at a time: Enter saves, then the name field takes the next. */
 export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
   const { t } = useI18n()
-  const slotGroup = useId()
+  const slotsHint = useId()
   const nameRef = useRef<HTMLInputElement>(null)
   const { saved } = form
 
@@ -51,17 +51,23 @@ export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
         />
       </Field>
 
-      <fieldset className="recipe-form-group">
+      <fieldset
+        aria-describedby={slotsHint}
+        className="recipe-form-group"
+        disabled={isSaving}
+      >
         <legend className="recipe-form-label">{t('recipeForm.slot')}</legend>
+        <p className="recipe-form-help" id={slotsHint}>
+          {t('recipeForm.slotsHint')}
+        </p>
         <div className="recipe-slots">
           {MEAL_SLOTS.map((slot) => (
             <label className={`recipe-slot recipe-slot-${slot}`} key={slot}>
               <input
-                checked={form.slot === slot}
+                checked={form.slots.includes(slot)}
                 className="recipe-slot-input"
-                name={slotGroup}
-                onChange={() => form.setSlot(slot)}
-                type="radio"
+                onChange={() => form.toggleSlot(slot)}
+                type="checkbox"
                 value={slot}
               />
               <span className="recipe-slot-icon">

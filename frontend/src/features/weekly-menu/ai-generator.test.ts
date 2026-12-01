@@ -29,7 +29,7 @@ const recipes: Recipe[] = [
   {
     id: 'lunch-one',
     name: 'Chickpea pasta',
-    slot: 'lunch',
+    slots: ['lunch'],
     ingredients: [
       {
         id: 'ingredient-1',
@@ -43,7 +43,7 @@ const recipes: Recipe[] = [
   {
     id: 'dinner-one',
     name: 'Roasted vegetables',
-    slot: 'dinner',
+    slots: ['dinner'],
     ingredients: [
       {
         id: 'ingredient-2',

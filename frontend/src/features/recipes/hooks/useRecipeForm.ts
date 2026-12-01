@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
+  MEAL_SLOTS,
   recipeInputSchema,
   recipeQuantityDraftSchema,
 } from '#/features/recipes/recipe'
@@ -12,7 +13,7 @@ import {
 } from '../components/recipe-form-utils'
 import type { RecipeIngredientDraft } from '../components/recipe-form-utils'
 
-const DEFAULT_SLOT: MealSlot = 'dinner'
+const DEFAULT_SLOTS: MealSlot[] = ['dinner']
 
 /** The recipe form's draft: a new recipe, or the one in `recipe`. It lives
  *  outside the form so a wrapper can ask whether anything would be lost. */
@@ -22,11 +23,11 @@ export function useRecipeForm(
 ) {
   const [initial] = useState(() => ({
     name: recipe?.name ?? '',
-    slot: recipe?.slot ?? DEFAULT_SLOT,
+    slots: recipe?.slots ?? DEFAULT_SLOTS,
     ingredients: toRecipeIngredientDrafts(recipe?.ingredients ?? []),
   }))
   const [name, setName] = useState(initial.name)
-  const [slot, setSlot] = useState(initial.slot)
+  const [slots, setSlots] = useState(initial.slots)
   const [ingredients, setIngredients] = useState(initial.ingredients)
   const [saved, setSaved] = useState<{ name: string } | null>(null)
   const [saveFailed, setSaveFailed] = useState(false)
@@ -43,7 +44,7 @@ export function useRecipeForm(
     if (submissionInFlight.current || hasInvalidQuantity) return
     const input = recipeInputSchema.safeParse({
       name,
-      slot,
+      slots,
       ingredients: buildRecipeIngredients(ingredients),
     })
     if (!input.success) return
@@ -67,8 +68,13 @@ export function useRecipeForm(
   return {
     name,
     setName,
-    slot,
-    setSlot,
+    slots,
+    toggleSlot: (slot: MealSlot) =>
+      setSlots((current) =>
+        MEAL_SLOTS.filter(
+          (option) => (option === slot) !== current.includes(option),
+        ),
+      ),
     ingredients,
     setIngredients,
     ingredientsOpen,
@@ -77,11 +83,11 @@ export function useRecipeForm(
     saved,
     saveFailed,
     hasInvalidQuantity,
-    canSave: name.trim() !== '' && !hasInvalidQuantity,
+    canSave: name.trim() !== '' && slots.length > 0 && !hasInvalidQuantity,
     isEditing: recipe !== undefined,
     // On a new recipe the meal alone is not worth asking about.
     isDirty:
-      draftKey({ name, slot: recipe ? slot : initial.slot, ingredients }) !==
+      draftKey({ name, slots: recipe ? slots : initial.slots, ingredients }) !==
       draftKey(initial),
     submit,
   }
@@ -89,11 +95,11 @@ export function useRecipeForm(
 
 function draftKey(draft: {
   name: string
-  slot: MealSlot
+  slots: MealSlot[]
   ingredients: RecipeIngredientDraft[]
 }) {
   const rows = draft.ingredients.filter((row) =>
     Object.values(row).some(Boolean),
   )
-  return JSON.stringify([draft.name.trim(), draft.slot, rows])
+  return JSON.stringify([draft.name.trim(), draft.slots, rows])
 }

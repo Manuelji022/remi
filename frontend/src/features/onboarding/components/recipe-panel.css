@@ -130,6 +130,10 @@
     background: var(--color-mint-300);
   }
 
+  .recipe-row-slot-both {
+    background: var(--color-bg-page);
+  }
+
   .recipe-row-slot-dinner {
     background: var(--color-lilac-300);
   }

@@ -29,7 +29,7 @@ describeWithDatabase('recipe store', () => {
     }
     const pasta: RecipeInput = {
       name: 'Lemon pasta',
-      slot: 'dinner',
+      slots: ['dinner'],
       ingredients: [
         { name: 'Pasta', quantity: 200, unit: 'g' },
         { name: 'Lemon', quantity: 1, unit: 'unit' },
@@ -43,7 +43,7 @@ describeWithDatabase('recipe store', () => {
       const created = await createRecipeForUser(ownerId, pasta)
 
       expect(created.name).toBe('Lemon pasta')
-      expect(created.slot).toBe('dinner')
+      expect(created.slots).toEqual(['dinner'])
       expect(
         created.ingredients.map(({ name, quantity, unit, position }) => ({
           name,
@@ -58,7 +58,7 @@ describeWithDatabase('recipe store', () => {
 
       const soup = await createRecipeForUser(ownerId, {
         name: 'Soup',
-        slot: 'lunch',
+        slots: ['lunch'],
         ingredients: [{ name: 'Stock', quantity: null, unit: null }],
       })
 
@@ -79,11 +79,11 @@ describeWithDatabase('recipe store', () => {
       const updated = await updateRecipeForUser(ownerId, {
         id: created.id,
         name: 'Lemon pasta',
-        slot: 'lunch',
+        slots: ['lunch', 'dinner'],
         ingredients: [{ name: 'Pasta', quantity: 180, unit: 'g' }],
       })
 
-      expect(updated.slot).toBe('lunch')
+      expect(updated.slots).toEqual(['lunch', 'dinner'])
       expect(
         updated.ingredients.map(({ name, quantity, unit, position }) => ({
           name,
@@ -97,7 +97,7 @@ describeWithDatabase('recipe store', () => {
         updateRecipeForUser(otherId, {
           id: created.id,
           name: 'Stolen',
-          slot: 'dinner',
+          slots: ['dinner'],
           ingredients: [],
         }),
       ).rejects.toBeInstanceOf(RecipeNotFoundError)

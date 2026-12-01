@@ -25,7 +25,7 @@
       {
         id: 'assigned-dinner',
         name: 'Assigned dinner',
-        slot: 'dinner',
+        slots: ['dinner'],
         ingredients: [
           {
             id: 'rice-ingredient',
@@ -180,7 +180,7 @@
       body,
       (value) =>
         typeof value.name === 'string' &&
-        ['lunch', 'dinner'].includes(value.slot) &&
+        Array.isArray(value.slots) &&
         Array.isArray(value.ingredients),
     )
     const recipeIdInput = findData(
@@ -200,7 +200,7 @@
       const recipe = {
         id: `created-recipe-${fixture.recipes.length}`,
         name: recipeInput.name,
-        slot: recipeInput.slot,
+        slots: recipeInput.slots,
         ingredients: [],
       }
       fixture.recipes.push(recipe)

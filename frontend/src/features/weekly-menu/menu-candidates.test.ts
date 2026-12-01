@@ -12,8 +12,8 @@ const schedule: TargetWeekSchedule = Object.fromEntries(
   DAYS.map((day) => [day, { context: null, scope: 'both' }]),
 ) as TargetWeekSchedule
 
-function recipe(id: string, slot: Recipe['slot']): Recipe {
-  return { id, name: id, slot, ingredients: [] }
+function recipe(id: string, slot: Recipe['slots'][number]): Recipe {
+  return { id, name: id, slots: [slot], ingredients: [] }
 }
 
 function context(overrides: Partial<CandidateContext> = {}) {
@@ -34,7 +34,7 @@ function context(overrides: Partial<CandidateContext> = {}) {
 
 type CandidateContext = Parameters<typeof buildWeeklyMenuCandidates>[0]
 
-function recipesFor(menu: CalendarWeekMenu, slot: Recipe['slot']) {
+function recipesFor(menu: CalendarWeekMenu, slot: Recipe['slots'][number]) {
   return DAYS.map((day) =>
     slot === 'lunch'
       ? menu.days[day].lunchRecipeId
@@ -71,7 +71,9 @@ describe('bounded local weekly menu candidates', () => {
         expect(id === null).toBe(!isHomePlanned)
         if (id) {
           expect(
-            input.recipes.some((item) => item.id === id && item.slot === slot),
+            input.recipes.some(
+              (item) => item.id === id && item.slots.includes(slot),
+            ),
           ).toBe(true)
         }
       }

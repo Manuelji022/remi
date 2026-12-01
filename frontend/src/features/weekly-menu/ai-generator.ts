@@ -56,8 +56,8 @@ export function validateAiMenuAssignments(
       left.id < right.id ? -1 : left.id > right.id ? 1 : 0,
     )
   const candidates = {
-    lunch: orderedRecipes.filter((recipe) => recipe.slot === 'lunch'),
-    dinner: orderedRecipes.filter((recipe) => recipe.slot === 'dinner'),
+    lunch: orderedRecipes.filter((recipe) => recipe.slots.includes('lunch')),
+    dinner: orderedRecipes.filter((recipe) => recipe.slots.includes('dinner')),
   }
   const menu = menuForTargetSchedule(context.targetWeekStart, context.schedule)
   const priorRecipeIds = new Set([

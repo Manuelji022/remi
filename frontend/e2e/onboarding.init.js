@@ -107,7 +107,7 @@
     }
 
     const { data } = decode(JSON.parse(await request.text()).t)
-    if (data?.name && data.slot) {
+    if (data?.name && Array.isArray(data.slots)) {
       fixture.posts.push(data)
       const id = data.id ?? `recipe-${fixture.recipes.length + 1}`
       const recipe = {

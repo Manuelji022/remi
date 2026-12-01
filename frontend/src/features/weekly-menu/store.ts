@@ -121,16 +121,16 @@ async function assertPlacedRecipes(
   if (ids.length === 0) return
 
   const rows = await db
-    .select({ id: recipe.id, slot: recipe.slot })
+    .select({ id: recipe.id, slots: recipe.slots })
     .from(recipe)
     .where(and(eq(recipe.userId, userId), inArray(recipe.id, ids)))
 
-  const slots = new Map(rows.map((row) => [row.id, row.slot]))
+  const slots = new Map(rows.map((row) => [row.id, row.slots]))
 
   for (const placement of placed) {
-    const slot = slots.get(placement.id)
-    if (!slot) throw new MenuInputError('Recipe not found')
-    if (slot !== placement.slot) {
+    const recipeSlots = slots.get(placement.id)
+    if (!recipeSlots) throw new MenuInputError('Recipe not found')
+    if (!recipeSlots.includes(placement.slot)) {
       throw new MenuInputError('Recipe slot does not match the meal')
     }
   }
