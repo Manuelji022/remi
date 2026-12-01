@@ -17,8 +17,8 @@ export default async function scenario({ assert, browser, click, evaluate, open,
   await browser(['focus', nameInput])
   await browser(['press', 'Enter'])
   await wait(`[...document.querySelectorAll('.panel-recipe-card')].some(card => card.textContent.includes('Shared recipe') && card.textContent.includes('Lunch and dinner')) && document.querySelector('${nameInput}')?.value === ''`)
-  await browser(['press', 'Escape'])
-  await wait(`!document.querySelector('${nameInput}')`)
+  await click('Close')
+  await wait(`!document.querySelector('${nameInput}') && document.querySelector('button[aria-label="Delete Synthetic lunch"]') !== null`)
   emit('Saving one new recipe keeps both meal choices')
   for (const meal of ['lunch', 'dinner']) {
     await click(`Delete Synthetic ${meal}`)
