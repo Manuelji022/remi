@@ -64,6 +64,13 @@
       "when": 1796133048697,
       "tag": "0008_recipe_meal_slots",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796304748616,
+      "tag": "0009_drop_ai_generation_tables",
+      "breakpoints": true
     }
   ]
 }
