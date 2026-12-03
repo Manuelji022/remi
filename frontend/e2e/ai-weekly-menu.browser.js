@@ -736,7 +736,7 @@ await scenario('AI schedule and preview feedback are localized in Spanish', [
   click('Confirmar agenda y generar'),
   wait(`${preview} !== null`),
   assert(
-    `${preview}.innerText.includes('Vista previa del Menú Semanal con IA') && ${saveCount}===0`,
+    `${preview}.innerText.includes('Vista previa del menú semanal') && ${saveCount}===0`,
     'Spanish schedule confirmation produces an unsaved localized preview',
   ),
   assert(`${generateAnotherButton} !== null && ${generateAnotherButton}.textContent.includes('Generar otra')`, 'the Generar otra button is localized'),

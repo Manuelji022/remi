@@ -193,14 +193,14 @@ export const messages = {
     'planner.tourSkip': 'Skip tour',
     'planner.tourScheduleTitle': 'Confirm your week’s schedule',
     'planner.tourScheduleBody':
-      'The AI plans around where you eat. Nothing is saved until you accept the menu.',
+      'Your menu is planned around where you eat. Nothing is saved until you accept the menu.',
     'planner.tourReviewTitle': 'Review and tweak',
     'planner.tourReviewBody':
       'Use the recipe selectors to swap meals, or Generate another to try a new proposal.',
     'planner.tourAcceptTitle': 'Accept when you like it',
     'planner.tourAcceptBody':
       'Accepting saves the week and replaces its previous menu, if there was one.',
-    'planner.aiScheduleKicker': 'AI Weekly Menu',
+    'planner.aiScheduleKicker': 'Weekly Menu',
     'planner.aiScheduleTitle': 'Review next week’s schedule',
     'planner.aiScheduleBody':
       'Review all seven days and confirm which meals still need planning at home. Generating creates a preview; your saved menu stays unchanged until you accept it.',
@@ -210,7 +210,7 @@ export const messages = {
     'planner.aiStaleWeekError':
       'The Calendar Week changed. Review and confirm the new schedule before generating.',
     'planner.aiReconfirmSchedule': 'Review schedule and retry',
-    'planner.aiPreviewLabel': 'AI Weekly Menu preview',
+    'planner.aiPreviewLabel': 'Weekly Menu preview',
     'planner.aiPreviewBody':
       'This is a fresh full-week replacement preview. Your saved menu has not changed.',
     'planner.aiPreviewSaveUnconfirmed':
@@ -257,7 +257,7 @@ export const messages = {
     'planner.aiMissingBothRecipes':
       'This schedule needs lunches and dinners at home, but you have no lunch or dinner recipes. Add recipes or mark those days as eating out.',
     'planner.aiSignInRequired':
-      'Sign in to use AI generation. Guest planning stays available here.',
+      'Sign in to generate a menu. Guest planning stays available here.',
     'planner.generateMenu': 'Generate menu',
     'planner.regenerateMenu': 'Regenerate menu',
     'planner.buildingTitle': 'Building your Weekly Menu',
@@ -748,7 +748,7 @@ export const messages = {
     'planner.tourAcceptTitle': 'Acepta cuando te guste',
     'planner.tourAcceptBody':
       'Al aceptar, guardas la semana y sustituyes el menú anterior, si lo había.',
-    'planner.aiScheduleKicker': 'Menú Semanal con IA',
+    'planner.aiScheduleKicker': 'Menú semanal',
     'planner.aiScheduleTitle': 'Revisa la agenda de la próxima semana',
     'planner.aiScheduleBody':
       'Revisa los siete días y confirma qué comidas todavía necesitan planificación en casa. La generación crea una vista previa; el menú guardado no cambia hasta que la aceptes.',
@@ -758,7 +758,7 @@ export const messages = {
     'planner.aiStaleWeekError':
       'La Semana Calendario ha cambiado. Revisa y confirma la nueva agenda antes de generar.',
     'planner.aiReconfirmSchedule': 'Revisar agenda y reintentar',
-    'planner.aiPreviewLabel': 'Vista previa del Menú Semanal con IA',
+    'planner.aiPreviewLabel': 'Vista previa del menú semanal',
     'planner.aiPreviewBody':
       'Esta es una vista previa nueva que reemplaza toda la semana. El menú guardado no ha cambiado.',
     'planner.aiPreviewSaveUnconfirmed':
@@ -805,7 +805,7 @@ export const messages = {
     'planner.aiMissingBothRecipes':
       'Esta agenda necesita comidas y cenas en casa, pero no tienes recetas de comida ni de cena. Añade recetas o marca esos días como comer fuera.',
     'planner.aiSignInRequired':
-      'Inicia sesión para usar la generación con IA. Aquí puedes seguir planificando como invitado.',
+      'Inicia sesión para generar un menú. Aquí puedes seguir planificando como invitado.',
     'planner.generateMenu': 'Generar menú',
     'planner.regenerateMenu': 'Regenerar menú',
     'planner.buildingTitle': 'Construyendo tu Menú Semanal',
