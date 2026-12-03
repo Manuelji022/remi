@@ -14,6 +14,10 @@ Use agent-browser 0.45.0 for the CLI runner below. Version 0.38.2 reproduced the
 
 The real-stack scenario cannot run on macOS (BSD realpath rejects `-m`, and the runner mandates a Linux ELF agent-browser and `setsid`). It passed twice in a row on Linux on 2026-12-03 with byte-identical deterministic artifacts; see [REAL-STACK.md](REAL-STACK.md). Historical dated verification sections below do not describe the current deterministic planner.
 
+### Lease and rate-limit removal verification (2026-12-03)
+
+The per-user lease and the 5-requests-per-hour limit are gone, so the harness no longer has rate-limited or in-progress scenarios. The complete production-build UI run passed all 52 scenarios (53 PASS result entries including the summary), with zero failures or skips, on agent-browser 0.45.0 at 1440 × 1200 against `127.0.0.1:3101`. The counts in earlier dated sections describe those earlier harness versions.
+
 ## Failure cases documented before production implementation
 
 1. **Generation never skips schedule confirmation.** From the signed-in planner, generation must first show seven editable target-week day controls and an explicit confirm action, including when every day is at home (zero Office/Eat Out contexts). No AI request or save occurs before confirmation.
