@@ -55,8 +55,8 @@ try {
         (await sql`select * from drizzle.__drizzle_migrations`).length,
         entries.length,
       )
-      await sql`select * from ai_menu_generation_request limit 0`
-      await sql`select * from ai_menu_generation_lease limit 0`
+      await sql`select * from weekly_menu limit 0`
+      await sql`select * from weekly_menu_day limit 0`
       console.log(
         'PASS all migrations, synthetic recipes, post-2FA session seeded',
       )
@@ -183,10 +183,9 @@ try {
       Array.from(
         await sql`select m.week_start::text, d.day,d.context,d.scope,d.lunch_recipe_id,d.dinner_recipe_id from weekly_menu m join weekly_menu_day d on d.weekly_menu_id=m.id where m.user_id=${userId} order by d.day`,
       )
-    // Reset the exhausted quota and seed ample, owned, slot-specific alternatives.
+    // Seed ample, owned, slot-specific alternatives.
     const seedDeterministicFixture = async () => {
       await sql`delete from weekly_menu where user_id=${userId}`
-      await sql`delete from ai_menu_generation_request where user_id=${userId}`
       await sql`delete from recipe where user_id=${userId}`
       for (const slot of ['lunch', 'dinner'])
         for (let i = 0; i < 9; i++) {

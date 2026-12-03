@@ -92,7 +92,7 @@ on the complete command and inspect AF_INET/AF_INET6 destinations; the verified
 run contains no non-loopback HTTP/DNS/TCP requests or UDP payloads, including Chromium. The helper fails if anything listens on the closed proxy port 9 rather than accidentally using a local forwarding proxy.
 `strace` is optional for normal scenarios and is not required by the runner.
 
-All eight migrations run. Migration 0005 seeds 26 recipes only for
+All ten migrations run, including 0009, which drops the unused AI generation tables. Migration 0005 seeds 26 recipes only for
 `manueljialt@gmail.com`, so it skips this fresh database; the helper instead adds
 a known synthetic lunch and dinner to its own synthetic user. The menu scenario then seeds nine fixed-ID recipes per slot plus a saved current-week lunch/dinner to verify history avoidance.
 

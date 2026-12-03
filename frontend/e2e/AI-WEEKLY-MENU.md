@@ -60,7 +60,7 @@ The fixture has scenarios `ready`, `target-saved`, `empty-catalog`, `stale`, `re
 
 The application runs on the owner VPS with Node/Nitro. Weekly-menu generation uses the pure deterministic planner and needs no external model, provider credentials or network calls. Development-only AI_WEEKLY_MENU_MOCK enables failure/empty scenarios and is ignored in production. See [DETERMINISTIC-WEEKLY-MENU.md](DETERMINISTIC-WEEKLY-MENU.md) for the current engine checks; dated browser evidence below is historical; current E2E verification is recorded above.
 
-Generation has no server lease or hourly request quota. Concurrent requests only read context and compute previews; persistence happens after acceptance. The unused database tables remain until a separate migration removes them.
+Generation has no server lease or hourly request quota. Concurrent requests only read context and compute previews; persistence happens after acceptance. Migration 0009 removes the unused lease and request-log tables.
 
 ## Mock scenarios failure cases
 
