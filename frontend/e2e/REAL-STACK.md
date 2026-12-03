@@ -8,10 +8,9 @@ Review regressions (documented before fixes): direct-PID SIGTERM can defer clean
 - A stale/unsigned cookie or a pending 2FA challenge could masquerade as authentication.
 - Missing migrations or recipes seeded for another account could invalidate the test.
 - HTTP interception could answer instead of the authenticated server.
-- Mock short circuits could incorrectly count as real guarded attempts.
 - A production server could silently disable mock AI; occupied ports could select another app.
 - Saving the wrong week or different assignments could look correct in a screenshot.
-- Errors could overwrite the saved week or leave a generation lease behind.
+- Errors could overwrite the saved week.
 
 ## Running
 
@@ -41,7 +40,7 @@ bash e2e/real-stack/run.sh e2e/real-stack/ai-weekly-menu.scenario.js /tmp/menu-r
 ```
 
 Expected output: PASS lines for authentication, dialog/skeleton/preview, persistence,
-all four mock failures, guarded attempts 1–5, the sixth request's real limit, and
+error and stale mock failures, deterministic regeneration, and
 cleanup. Any failed assertion exits nonzero. JSON (including assertion failure)
 lands in `e2e/artifacts/real-stack-ai-weekly-menu-results.json`; screenshots share
 its stem (`.png`, `-error.png`). Early setup failures produce console errors rather
@@ -51,7 +50,7 @@ than a success artifact. Artifacts contain synthetic data and no session token.
 
 Unlike `AI-WEEKLY-MENU.md`'s intercepting harness, this exercises the actual
 TanStack server functions, Better Auth session lookup, migrations, recipe catalog,
-menu persistence, and PostgreSQL attempt/lease accounting. Application responses are never intercepted or replaced with HTTP fixtures. The browser domain allowlist blocks non-local requests. Without a mock parameter, generation runs the deterministic planner with no provider transport. The development-only flag enables failure/empty scenarios. Short-circuit mock failures deliberately bypass the guard; normal generations exercise real guard accounting.
+menu persistence. Application responses are never intercepted or replaced with HTTP fixtures. The browser domain allowlist blocks non-local requests. Without a mock parameter, generation runs the deterministic planner with no provider transport. The development-only flag enables failure/empty scenarios. Concurrent generations are read-only and have no server lease or request quota.
 
 The runner clears the inherited environment, never loads the workspace dotenv
 files, and copies app inputs to a temporary directory excluding `.env*` and build
@@ -95,7 +94,7 @@ run contains no non-loopback HTTP/DNS/TCP requests or UDP payloads, including Ch
 
 All eight migrations run. Migration 0005 seeds 26 recipes only for
 `manueljialt@gmail.com`, so it skips this fresh database; the helper instead adds
-a known synthetic lunch and dinner to its own synthetic user. After the quota checks, the menu scenario resets accounting and seeds nine fixed-ID recipes per slot plus a saved current-week lunch/dinner to verify history avoidance.
+a known synthetic lunch and dinner to its own synthetic user. The menu scenario then seeds nine fixed-ID recipes per slot plus a saved current-week lunch/dinner to verify history avoidance.
 
 Session setup uses the app's `auth.$context.internalAdapter` and DB modules.
 Better Auth 1.7.10's `two-factor/verify-two-factor.mjs`, `valid()` path, creates a
@@ -114,8 +113,7 @@ The scenario keeps one authenticated document for the user journey and changes t
 Known limit: Chromium performs kernel route lookups using `connect()` on UDP sockets (for example an IPv6 reachability probe). Those packet-free route probes are not blocked and are not egress; the trace distinguishes them from TCP connections and verifies that no payload is sent on non-loopback UDP sockets. This harness is for trusted scenarios and binaries, not a host-wide firewall.
 
 Not covered: email delivery, real OTP login UI, concurrent browser
-sessions, hour expiry, timezone rollover or production-mode deployment. The
-isolated PostgreSQL guard harness remains useful for lock/concurrency cases.
+sessions, timezone rollover or production-mode deployment.
 
 ## Adding a scenario (ten-line recipe)
 
@@ -126,7 +124,7 @@ isolated PostgreSQL guard harness remains useful for lock/concurrency cases.
 5. `click(name)` clicks an exact accessible button name.
 6. `wait(expression)` waits for a DOM condition; `evaluate(expression)` reads DOM data.
 7. `assert` is Node's strict assertion API; a failure makes the run fail.
-8. `accounting()` queries attempts/leases; `saved()` queries owned persisted days.
+8. `saved()` queries owned persisted days.
 9. `emit(description, evidence)` records PASS evidence; `artifact` names screenshots.
 10. Run `pnpm e2e:real-stack e2e/real-stack/your-name.scenario.js`; cookie setup is automatic.
 

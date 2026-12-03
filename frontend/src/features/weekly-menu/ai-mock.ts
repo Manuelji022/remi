@@ -2,13 +2,7 @@ import { z } from 'zod'
 import type { MenuPlanContext, MenuPlanResult } from './menu-planner'
 import { menuForTargetSchedule } from '#/features/weekly-menu/ai-schedule'
 
-export const aiMockScenarioSchema = z.enum([
-  'error',
-  'rate-limited',
-  'in-progress',
-  'stale',
-  'empty',
-])
+export const aiMockScenarioSchema = z.enum(['error', 'stale', 'empty'])
 
 export function isAiMockEnabled(): boolean {
   return (

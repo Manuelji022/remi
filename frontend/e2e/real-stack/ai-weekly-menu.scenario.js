@@ -1,7 +1,7 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
-export default async function scenario({ assert, browser, evaluate, wait, click, open, accounting, saved, withRecipeTableHidden, seedDeterministicFixture, emit, artifact }) {
+export default async function scenario({ assert, browser, evaluate, wait, click, open, saved, withRecipeTableHidden, seedDeterministicFixture, emit, artifact }) {
   const stem = join(dirname(artifact), 'deterministic-weekly-menu-results')
   await rm(`${stem}.json`, { force: true })
   const preview = "document.querySelector('.planner-ai-preview')"
@@ -31,9 +31,8 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   const shown = await evaluate(`Array.from(${preview}.querySelectorAll('.day-card'), card => ({day:Number(card.dataset.day), ids:Array.from(card.querySelectorAll('.meal-slot[data-recipe-id]'), slot=>slot.dataset.recipeId || null), names:Array.from(card.querySelectorAll('.meal-name'), s=>s.textContent)}))`)
   assert.deepEqual(shown.map((day) => day.day), [...week.keys()])
   assert(shown.every((day) => day.names.includes('Synthetic dinner') && day.names.includes('Synthetic lunch')))
-  assert.deepEqual(await accounting(), { attempts: 1, leases: 0 })
   assert.deepEqual(await saved(), [])
-  emit('real planner consumes one attempt, releases lease, preview does not save', shown)
+  emit('real planner produces a preview without saving', shown)
   await browser(['screenshot', artifact.replace(/\.json$/, '.png')])
   await click('Accept and save menu')
   await browser(['wait', '--text', 'Weekly Menu saved.'])
@@ -54,8 +53,6 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   emit('Accept persists exactly seven preview days and recipe IDs for next week', baseline)
   const errors = {
     error: 'Could not generate next week’s menu.',
-    'rate-limited': 'You have reached the AI menu request limit.',
-    'in-progress': 'An AI menu is already being generated for your account.',
     stale: 'The Calendar Week changed.',
   }
   for (const [mock, message] of Object.entries(errors)) {
@@ -66,9 +63,8 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
       await browser(['wait', '--text', 'Retry generation'])
       await browser(['screenshot', artifact.replace(/\.json$/, '-error.png')])
     }
-    assert.deepEqual(await accounting(), { attempts: 1, leases: 0 })
     assert.deepEqual(await saved(), baseline)
-    emit(`${mock}: real server feedback, zero attempts, no lease, saved week unchanged`)
+    emit(`${mock}: real server feedback, saved week unchanged`)
   }
   await open(undefined, 'Regenerate menu')
   await clickGeneration('Regenerate menu')
@@ -78,23 +74,8 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
     await browser(['wait', '--text', errors.error])
     await wait(`${skeleton} === null`)
   })
-  assert.deepEqual(await accounting(), { attempts: 1, leases: 0 })
   assert.deepEqual(await saved(), baseline)
-  emit('planner whose context read fails: loaded before the lease, so zero attempts and no lease')
-  for (let attempts = 2; attempts <= 5; attempts++) {
-    await generate(undefined, 'Regenerate menu')
-    assert.deepEqual(await accounting(), { attempts, leases: 0 })
-    assert.deepEqual(await saved(), baseline)
-    emit(`guarded real planner generation ${attempts}: attempt recorded and lease released`)
-  }
-  await open(undefined, 'Regenerate menu')
-  await clickGeneration('Regenerate menu')
-  await wait(`${dialog} !== null`)
-  await click('Confirm schedule and generate')
-  await browser(['wait', '--text', errors['rate-limited']])
-  assert.deepEqual(await accounting(), { attempts: 5, leases: 0 })
-  assert.deepEqual(await saved(), baseline)
-  emit('sixth real planner generation hits real rolling-hour DB limit; saved week unchanged')
+  emit('planner context read failure shows an error and leaves the saved week unchanged')
 
   const fixture = await seedDeterministicFixture()
   const read = () => evaluate(`Array.from(${preview}.querySelectorAll('.day-card'), card => Array.from(card.querySelectorAll('.meal-slot'), slot => slot.dataset.recipeId || null))`)
@@ -133,7 +114,6 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   await check('Generate another carries variant 1 and changes the proposal', async () => {
     assert.deepEqual(await evaluate('window.deterministicRequests.map(r => r.variant)'), [0, 0, 1])
     assert.notDeepEqual(another, repeated)
-    assert.deepEqual(await accounting(), { attempts: 3, leases: 0 })
   })
   await check('covered slots stay empty; every home assignment belongs to the owned catalog and fits its slot', () => {
     for (const menu of [first, repeated, another]) {
@@ -163,12 +143,11 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   await wait(`${slot}.dataset.recipeId === ${JSON.stringify(alternative.id)}`)
   await wait(`Array.from(document.querySelectorAll('.menu')).every(menu => getComputedStyle(menu).display === 'none')`)
   const edited = await read()
-  await check('manual edit changes only one slot without another generation request or attempt', async () => {
+  await check('manual edit changes only one slot without another generation request', async () => {
     const expected = structuredClone(another)
     expected[1][1] = alternative.id
     assert.deepEqual(edited, expected)
     assert.equal(await evaluate('window.deterministicRequests.length'), beforeEditCalls)
-    assert.deepEqual(await accounting(), { attempts: 3, leases: 0 })
   })
   await click('Accept and save menu')
   await browser(['wait', '--text', 'Weekly Menu saved.'])

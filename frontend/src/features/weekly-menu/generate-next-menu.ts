@@ -2,11 +2,6 @@ import '@tanstack/react-start/server-only'
 
 import { z } from 'zod'
 import {
-  AiGenerationInProgressError,
-  AiGenerationLimitError,
-  runAiGenerationWithGuard,
-} from '#/features/weekly-menu/ai-generation-guard'
-import {
   aiMockScenarioSchema,
   isAiMockEnabled,
   mockEmptyMenu,
@@ -47,12 +42,6 @@ async function mockShortCircuit(scenario: MockScenario, timeZone: string) {
     await new Promise((resolve) => setTimeout(resolve, 1_000))
     throw new Error('AI Weekly Menu generation failed')
   }
-  if (scenario === 'rate-limited') {
-    return { ok: false as const, reason: 'rate-limited' as const }
-  }
-  if (scenario === 'in-progress') {
-    return { ok: false as const, reason: 'in-progress' as const }
-  }
   if (scenario === 'stale') {
     return {
       ok: false as const,
@@ -73,25 +62,7 @@ function assertCurrentTarget(targetWeekStart: string, timeZone: string) {
   }
 }
 
-function selectGenerator(
-  context: Awaited<ReturnType<typeof loadAiMenuContextForUser>>,
-  scenario: MockScenario,
-  seed: string,
-) {
-  const mockEnabled = isAiMockEnabled()
-  if (mockEnabled && scenario === 'empty') {
-    return () => Promise.resolve(mockEmptyMenu(context))
-  }
-  return () => Promise.resolve(planWeeklyMenu(context, seed))
-}
-
 function toGenerationFailure(error: unknown) {
-  if (error instanceof AiGenerationLimitError) {
-    return { ok: false as const, reason: 'rate-limited' as const }
-  }
-  if (error instanceof AiGenerationInProgressError) {
-    return { ok: false as const, reason: 'in-progress' as const }
-  }
   if (error instanceof AiGenerationStaleWeekError) {
     return {
       ok: false as const,
@@ -113,7 +84,6 @@ export async function generateNextWeeklyMenuForUser(
   try {
     assertCurrentTarget(input.targetWeekStart, input.timeZone)
 
-    // Context reads stay outside the generation lease.
     const context = await loadAiMenuContextForUser(
       userId,
       input.targetWeekStart,
@@ -123,14 +93,13 @@ export async function generateNextWeeklyMenuForUser(
       context.previousProposal = input.previousMenu
     }
 
-    const generated = await runAiGenerationWithGuard(
-      userId,
-      selectGenerator(
-        context,
-        scenario,
-        `${userId}:${input.targetWeekStart}:${input.variant ?? 0}`,
-      ),
-    )
+    const generated =
+      scenario === 'empty'
+        ? mockEmptyMenu(context)
+        : planWeeklyMenu(
+            context,
+            `${userId}:${input.targetWeekStart}:${input.variant ?? 0}`,
+          )
     assertCurrentTarget(input.targetWeekStart, input.timeZone)
     return { ok: true as const, ...generated }
   } catch (error) {
