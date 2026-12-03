@@ -20,6 +20,8 @@ The per-user lease and the 5-requests-per-hour limit are gone, so the harness no
 
 ## Failure cases documented before production implementation
 
+Historical: this list describes the original AI design. Items about the AI provider, Decisions, the per-account lease and the five-per-hour limit (6, 7, 9 and 11) no longer apply: generation is a deterministic planner (see `DETERMINISTIC-WEEKLY-MENU.md`) with no lease or rate limit.
+
 1. **Generation never skips schedule confirmation.** From the signed-in planner, generation must first show seven editable target-week day controls and an explicit confirm action, including when every day is at home (zero Office/Eat Out contexts). No AI request or save occurs before confirmation.
 2. **The selected generation date is exactly next Monday-Sunday.** Generation remains anchored to the next Calendar Week even when the planner is viewing a different week. A target-week saved schedule is prefilled; when no target menu exists, every day starts at all-at-home, not from the current week's schedule.
 3. **Target schedule semantics are valid.** Office covers lunch and leaves dinner home-planned; Eat Out keeps the user's chosen lunch/dinner/both planning scope; every away slot remains visibly covered and is never treated as a packed lunch.
