@@ -1,18 +1,10 @@
 import { Banner, TextLink } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
 
-type GenerationReason =
-  | 'prepare'
-  | 'save'
-  | 'stale-week'
-  | 'rate-limited'
-  | 'in-progress'
-  | 'generate'
+type GenerationReason = 'prepare' | 'save' | 'stale-week' | 'generate'
 
 const GENERATION_ERROR_KEYS = {
   'stale-week': 'planner.aiStaleWeekError',
-  'rate-limited': 'planner.aiRateLimitError',
-  'in-progress': 'planner.aiInProgressError',
   generate: 'planner.aiGenerateError',
 } as const
 
@@ -69,18 +61,16 @@ export function PlannerFeedback({
           announce
           className="planner-banner"
           action={
-            generationReason !== 'rate-limited' && (
-              <TextLink
-                onClick={onRetryGeneration}
-                disabled={!canWrite || isWriting}
-              >
-                {t(
-                  generationReason === 'stale-week'
-                    ? 'planner.aiReconfirmSchedule'
-                    : 'planner.retryGenerate',
-                )}
-              </TextLink>
-            )
+            <TextLink
+              onClick={onRetryGeneration}
+              disabled={!canWrite || isWriting}
+            >
+              {t(
+                generationReason === 'stale-week'
+                  ? 'planner.aiReconfirmSchedule'
+                  : 'planner.retryGenerate',
+              )}
+            </TextLink>
           }
         >
           {generationErrorMessage}

@@ -19,9 +19,7 @@ The allocation is a local search, chosen for readability over exact optimality. 
 
 Server failures and catching scenarios:
 
-- Stale requests read data or a rollover returns success: stale checks before context loading and after guarded generation.
-- Quota/lease failures are swallowed or guard is bypassed: limit/in-progress errors and one guarded invocation.
-- Context I/O runs under the lease: loader asserts guard inactive.
+- Stale requests read data or a rollover returns success: stale checks before context loading and after generation.
 - Authentication/database failures become previews: rejected requests and propagated errors.
 - Mock scenarios execute in production or with flag disabled: gate matrix; development empty/error/failure shortcuts.
 - Seed ignores identity, target date or variant; invalid variants pass validation: planner spy plus schema bounds, omitted variant defaults to zero at call site.

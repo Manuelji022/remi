@@ -209,10 +209,6 @@ export const messages = {
       'Could not generate next week’s menu. Your saved menu is unchanged. Review and confirm the schedule to retry.',
     'planner.aiStaleWeekError':
       'The Calendar Week changed. Review and confirm the new schedule before generating.',
-    'planner.aiRateLimitError':
-      'You have reached the AI menu request limit. Try again after the rolling-hour limit resets.',
-    'planner.aiInProgressError':
-      'An AI menu is already being generated for your account. Wait for it to finish before retrying.',
     'planner.aiReconfirmSchedule': 'Review schedule and retry',
     'planner.aiPreviewLabel': 'AI Weekly Menu preview',
     'planner.aiPreviewBody':
@@ -761,10 +757,6 @@ export const messages = {
       'No se pudo generar el menú de la próxima semana. El menú guardado no ha cambiado. Revisa y confirma la agenda para volver a intentarlo.',
     'planner.aiStaleWeekError':
       'La Semana Calendario ha cambiado. Revisa y confirma la nueva agenda antes de generar.',
-    'planner.aiRateLimitError':
-      'Has alcanzado el límite de solicitudes de menús con IA. Vuelve a intentarlo cuando se reinicie el límite de la última hora.',
-    'planner.aiInProgressError':
-      'Ya se está generando un menú con IA para tu cuenta. Espera a que termine antes de volver a intentarlo.',
     'planner.aiReconfirmSchedule': 'Revisar agenda y reintentar',
     'planner.aiPreviewLabel': 'Vista previa del Menú Semanal con IA',
     'planner.aiPreviewBody':

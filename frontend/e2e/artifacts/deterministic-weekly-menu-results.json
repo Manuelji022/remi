@@ -314,7 +314,7 @@
       "verdict": "PASS"
     },
     {
-      "name": "manual edit changes only one slot without another generation request or attempt",
+      "name": "manual edit changes only one slot without another generation request",
       "verdict": "PASS"
     },
     {

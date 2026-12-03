@@ -81,13 +81,7 @@ export type AiGenerationState =
       phase: 'error'
       userId: string
       targetWeekStart: string
-      reason:
-        | 'prepare'
-        | 'generate'
-        | 'stale-week'
-        | 'rate-limited'
-        | 'in-progress'
-        | 'save'
+      reason: 'prepare' | 'generate' | 'stale-week' | 'save'
       expectedTargetWeekStart?: string
       retry?: { targetWeekStart: string; draft: Preferences }
       preview?: AiPreview
@@ -425,31 +419,17 @@ export function useAiMenuGeneration({
         })
         if (!current()) return
         if (!result.ok) {
-          if (result.reason === 'stale-week')
-            dispatch({
-              type: 'failure',
-              state: {
-                phase: 'error',
-                userId: requester,
-                targetWeekStart: target,
-                reason: 'stale-week',
-                expectedTargetWeekStart: result.expectedTargetWeekStart,
-                preview: previousPreview,
-              },
-            })
-          else
-            dispatch({
-              type: 'failure',
-              state: {
-                phase: 'error',
-                userId: requester,
-                targetWeekStart: target,
-                reason: result.reason,
-                retry: { targetWeekStart: target, draft },
-                preview: previousPreview,
-                another,
-              },
-            })
+          dispatch({
+            type: 'failure',
+            state: {
+              phase: 'error',
+              userId: requester,
+              targetWeekStart: target,
+              reason: result.reason,
+              expectedTargetWeekStart: result.expectedTargetWeekStart,
+              preview: previousPreview,
+            },
+          })
           return
         }
         const generated: AiPreview = {
@@ -505,15 +485,11 @@ export function useAiMenuGeneration({
     })
   }
 
-  // A rate limit has no retry button, so "Generate another" stays available to
-  // ask again later.
   const canRegenerate =
     state.phase === 'preview' ||
     (state.phase === 'error' &&
       Boolean(state.preview) &&
-      (state.reason === 'generate' ||
-        state.reason === 'in-progress' ||
-        (state.reason === 'rate-limited' && state.another === true)))
+      state.reason === 'generate')
 
   // Regeneration and its retry retain the proposal until another succeeds.
   const regenerate = async () => {
@@ -543,13 +519,7 @@ export function useAiMenuGeneration({
   const retry = async () => {
     if (state.phase !== 'error') return
     // With a proposal still on screen, retry repeats the request that failed.
-    if (
-      state.preview &&
-      state.retry &&
-      (state.reason === 'generate' ||
-        state.reason === 'in-progress' ||
-        state.reason === 'rate-limited')
-    ) {
+    if (state.preview && state.retry && state.reason === 'generate') {
       if (state.another) {
         await regenerate()
         return

@@ -2,7 +2,7 @@
 
 ## Change and test boundaries
 
-This feature uses an authenticated server function to load an owned recipe catalog and four full saved history weeks, then allocates recipes deterministically. Browser checks below mock the application HTTP boundary. Existing PGlite store tests exercise ownership, classification, persistence, and request accounting; they do not prove real PostgreSQL cross-process locking.
+This feature uses an authenticated server function to load an owned recipe catalog and four full saved history weeks, then allocates recipes deterministically. Browser checks below mock the application HTTP boundary. Existing PGlite store tests exercise ownership, classification, and persistence.
 
 ## Deterministic planner verification (2026-12-03)
 
@@ -14,7 +14,13 @@ Use agent-browser 0.45.0 for the CLI runner below. Version 0.38.2 reproduced the
 
 The real-stack scenario cannot run on macOS (BSD realpath rejects `-m`, and the runner mandates a Linux ELF agent-browser and `setsid`). It passed twice in a row on Linux on 2026-12-03 with byte-identical deterministic artifacts; see [REAL-STACK.md](REAL-STACK.md). Historical dated verification sections below do not describe the current deterministic planner.
 
+### Lease and rate-limit removal verification (2026-12-03)
+
+The per-user lease and the 5-requests-per-hour limit are gone, so the harness no longer has rate-limited or in-progress scenarios. The complete production-build UI run passed all 52 scenarios (53 PASS result entries including the summary), with zero failures or skips, on agent-browser 0.45.0 at 1440 × 1200 against `127.0.0.1:3101`. The counts in earlier dated sections describe those earlier harness versions.
+
 ## Failure cases documented before production implementation
+
+Historical: this list describes the original AI design. Items about the AI provider, Decisions, the per-account lease and the five-per-hour limit (6, 7, 9 and 11) no longer apply: generation is a deterministic planner (see `DETERMINISTIC-WEEKLY-MENU.md`) with no lease or rate limit.
 
 1. **Generation never skips schedule confirmation.** From the signed-in planner, generation must first show seven editable target-week day controls and an explicit confirm action, including when every day is at home (zero Office/Eat Out contexts). No AI request or save occurs before confirmation.
 2. **The selected generation date is exactly next Monday-Sunday.** Generation remains anchored to the next Calendar Week even when the planner is viewing a different week. A target-week saved schedule is prefilled; when no target menu exists, every day starts at all-at-home, not from the current week's schedule.
@@ -48,20 +54,13 @@ The fixture has scenarios `ready`, `target-saved`, `empty-catalog`, `stale`, `re
 
 - `pnpm lint`, `pnpm check`, `pnpm test` (62 passed, 1 skipped), and `pnpm build` passed in this task.
 - The complete native Chrome browser harness passed all 24 scenarios against the production server at `127.0.0.1:3101`, launched with `ai-weekly-menu.init.js`. The result is recorded in [`artifacts/ai-weekly-menu-results.json`](artifacts/ai-weekly-menu-results.json), including schedule-edit invalidation, route protection and clean discard, Cancel restoration of a manual recipe swap, and failed changed-schedule regeneration.
-- `timeout 120 ./e2e/run-ai-generation-guard-postgres.sh` passed against disposable PostgreSQL 18 with repository migrations applied. Its artifact records 24 checks (15 multi-connection and 9 single-connection); synthetic rows and the container were cleaned up.
 - Browser scenarios use synthetic auth/server responses, make no live AI Gateway calls, and do not write application data. No real-auth or live-provider behavior was verified.
 
 ## Server configuration and verification
 
 The application runs on the owner VPS with Node/Nitro. Weekly-menu generation uses the pure deterministic planner and needs no external model, provider credentials or network calls. Development-only AI_WEEKLY_MENU_MOCK enables failure/empty scenarios and is ignored in production. See [DETERMINISTIC-WEEKLY-MENU.md](DETERMINISTIC-WEEKLY-MENU.md) for the current engine checks; dated browser evidence below is historical; current E2E verification is recorded above.
 
-### Isolated PostgreSQL guard integration
-
-From `frontend/`, run `timeout 120 ./e2e/run-ai-generation-guard-postgres.sh`. It requires Docker and the cached `postgres:18` image. The script creates a new uniquely named disposable PostgreSQL container on a dynamically assigned `127.0.0.1` port, applies all repository migrations with `pnpm db:migrate`, then exercises the actual `runAiGenerationWithGuard`, `loadAiMenuContextForUser`, application Drizzle schema, request table, and lease table. It runs separate application processes with `PGMAX=3` (same-user rejection, independent users, five-call rolling-hour accounting, accepted-failure accounting) and `PGMAX=1` (owned context/history reads, unrelated DB reads and independent-user generation while the first provider callback is held, and same-user rejection while held). Both runs verify crashed/expired lease recovery and that an old owner's finally cannot delete its replacement's lease. Only synthetic users are created; rows and the owned container are removed on success or failure. The artifact defaults to `e2e/artifacts/ai-generation-guard-postgres.json` relative to `frontend/`; override with `AI_GUARD_ARTIFACT` if needed.
-
-Lease acquisition and rolling-window attempt accounting commit in a short transaction before provider work; provider work does not hold a transaction or row lock. A failed accepted call still consumes an attempt, a rejected contender does not, and lease expiration uses the database clock.
-
-**Lifetime constraint:** the durable lease lasts 60 seconds. Only the pure deterministic planner runs inside it; the server loads the recipe catalog and four prior weeks before lease acquisition. Rejected rate-limited/in-progress requests therefore still perform authenticated context reads. The guard harness verifies lock/accounting behavior using controlled callbacks, not provider transport.
+Generation has no server lease or hourly request quota. Concurrent requests only read context and compute previews; persistence happens after acceptance. The unused database tables remain until a separate migration removes them.
 
 ## Mock scenarios failure cases
 
@@ -70,15 +69,15 @@ Lease acquisition and rolling-window attempt accounting commit in a short transa
 3. An invalid or absent `mock` parameter crashes the client, fails server validation, or sends a `mockScenario` field instead of omitting it.
 4. Valid scenario values are lost in the serialized generation request, including on Retry, or are read only once and become stale after URL changes.
 5. Guest generation sends a mock parameter or invokes the authenticated AI server function.
-6. Error, rate-limited, in-progress, or stale scenarios acquire a DB lease, load menu context, consume rate-limit attempts, or bypass authentication.
+6. Error or stale scenarios load menu context or bypass authentication.
 7. The stale scenario returns the request's claimed week, a fixed date, or the server's timezone week instead of the real next Monday in the validated request timezone, including Sunday/Monday and DST boundaries.
-8. Normal generation bypasses the deterministic planner or contacts an external provider. The removed ok, slow and decision-invalid values must not enable mock behavior. The production UI harness intercepts server functions and needs no server mock delay.
+8. Normal generation bypasses the deterministic planner or contacts an external provider. The removed ok, slow, decision-invalid, rate-limited and in-progress values must not enable mock behavior. The production UI harness intercepts server functions and needs no server mock delay.
 9. Error does not throw after about 1 second, changes saved data, or fails to show the existing error and Retry path; rejection scenarios return the wrong discriminant.
 10. Empty repairs null assignments with available recipes, drops the confirmed schedule, or omits either lunch/dinner from unavailableSlots.
-11. Successful mock scenarios bypass the existing guard or the before/after generation stale-week checks.
+11. Successful mock scenarios bypass the before/after generation stale-week checks.
 12. Importing the shared scenario schema evaluates server environment access in the browser.
 
-The browser harness verifies URL serialization, invalid-value omission, retry, and guest isolation at the mocked HTTP boundary; it does not prove server environment gates, mock timing, or DB guard accounting.
+The browser harness verifies URL serialization, invalid-value omission, retry, and guest isolation at the mocked HTTP boundary; it does not prove server environment gates or mock timing.
 
 ## Deterministic planner failure cases
 
@@ -129,7 +128,7 @@ agent-browser --session remi-ai-mock-scenarios close
 - New checks passed: `?mock=error` is present in decoded generation and retry requests and reaches existing error feedback, `?mock=nope` omits `mockScenario`, and guests with `?mock=error` never invoke generation or save.
 - A direct module smoke check covered development/production crossed with absent/false/true/uppercase-TRUE flag values; only development plus exact `true` enabled mocks, and the schema rejected `nope`.
 - Initial runner setup failed on batch-response normalization and the default viewport's sticky-header obstruction; the documented adapter and viewport resolved both before the complete passing run.
-- Not verified live: authenticated server mock delays/results, timezone rollover for the new stale short circuit, or DB lease/attempt accounting for short circuits. Browser fixtures intercept HTTP; gate smoke checks cover the shared function only.
+- Not verified live: authenticated server mock delays/results, timezone rollover for the new stale short circuit. Browser fixtures intercept HTTP; gate smoke checks cover the shared function only.
 
 ## Skeleton and recipe precheck failure cases
 
@@ -139,7 +138,7 @@ Documented before implementation.
 2. **Skeleton never replaced on failure.** When generation fails, the skeleton must disappear, the existing error feedback and Retry must show, and no stale preview or skeleton may remain.
 3. **Skeleton for the wrong week.** The skeleton and week header must show the target (next) week, not the week the user was viewing, including when generation starts from the current week or from a preview edit.
 4. **Accept, Discard or Edit schedule reachable during generation.** None of these actions may exist or be clickable while the skeleton shows, including the stale preview hidden during an edit-then-regenerate.
-5. **Precheck consumes an attempt or calls the server.** Neither precheck may issue a generation request; the fixture must record zero generation requests when a precheck blocks.
+5. **Precheck calls the server.** Neither precheck may issue a generation request; the fixture must record zero generation requests when a precheck blocks.
 6. **Precheck blocks a user who has recipes.** A user with at least one recipe of any type must reach the dialog; a user with only lunch recipes must be able to confirm a schedule that needs no dinners.
 7. **Precheck blocks when the missing type is covered.** If every slot of a missing type is covered by the schedule (Office lunch, Eat Out, ...), confirming must generate, not show the alert.
 8. **Catalog-fetch failure blocks generation.** If the recipe list cannot be read, the dialog must open as before and generation must remain possible.
@@ -175,7 +174,7 @@ Documented before implementation (generate another).
 
 1. **Regenerate wipes manual edits without asking.** With a manual recipe swap in the preview, Generate another must open a confirmation first; Cancel sends nothing and keeps the edit.
 2. **Regenerate asks when there were no edits.** With no manual change (or a change reverted to the generated recipe) it must regenerate directly with no dialog.
-3. **Failure of regenerate loses the previous proposal.** On a rejected, rate-limited, in-progress or stale-week answer, the previous proposal (with manual edits) stays visible with the error, nothing stale is saved, and Accept still saves the previous proposal.
+3. **Failure of regenerate loses the previous proposal.** On a rejected or stale-week answer, the previous proposal (with manual edits) stays visible with the error, nothing stale is saved, and Accept still saves the previous proposal.
 4. **Regenerate sends a previousMenu from another week.** The request must carry the shown proposal's menu for the preview's own week, never a saved/other week's menu.
 5. **Double click or double dispatch sends two requests.** Two rapid clicks (or click plus confirm-dialog confirm) must produce exactly one generation request.
 6. **Regenerate while saving.** The button is disabled/no-op while Accept is saving; a held save is never overtaken by a generation.
@@ -183,14 +182,14 @@ Documented before implementation (generate another).
 8. **Accepting during regeneration.** Accept, Discard and Edit schedule must not exist during the skeleton; the previous proposal is hidden, not saveable.
 9. **Confirm path now sends previousMenu.** The first generation (and retry after a failed first generation) must carry no `previousMenu`.
 10. **Hook change breaks pinned-week preview.** The Sunday preview stays pinned after Monday; epoch, identity and in-flight guards behave as before.
-11. **Retry loses the retained proposal.** After generate/in-progress failure with a preview, Retry must regenerate directly with that edited proposal and its full day context/scope; another failure and Escape must retain it without opening a new schedule dialog.
+11. **Retry loses the retained proposal.** After generation failure with a preview, Retry must regenerate directly with that edited proposal and its full day context/scope; another failure and Escape must retain it without opening a new schedule dialog.
 12. **Generated menu overwritten by manual edits.** `generatedMenu` must not change on recipe edits, otherwise edit detection breaks.
 
 13. **Focus falls to BODY after generation.** When the skeleton removes the opener, the settled preview heading receives focus; a still-valid focus target is not stolen.
 
 ### Generate-another verification
 
-From `frontend/`, run `pnpm lint`, `pnpm check`, `pnpm typecheck`, `pnpm test`, and `pnpm build`, then use the production server and CLI runner documented in “Repeatable browser harness” and “CLI-only harness runner” above. This branch's harness has 46 scenarios (47 result entries including the summary), including retry after both provider error and in-progress rejection, manual-edit retention through repeated failure/Escape, full seven-day schedule preservation, and focus after confirmation/regeneration. Evidence is in `artifacts/ai-weekly-menu-results.json`; screenshots are `artifacts/ai-preview-actions-banner.png` and `artifacts/ai-preview-actions-confirm.png`.
+From `frontend/`, run `pnpm lint`, `pnpm check`, `pnpm typecheck`, `pnpm test`, and `pnpm build`, then use the production server and CLI runner documented in “Repeatable browser harness” and “CLI-only harness runner” above. This branch's harness has 46 scenarios (47 result entries including the summary), including retry after generation error, manual-edit retention through repeated failure/Escape, full seven-day schedule preservation, and focus after confirmation/regeneration. Evidence is in `artifacts/ai-weekly-menu-results.json`; screenshots are `artifacts/ai-preview-actions-banner.png` and `artifacts/ai-preview-actions-confirm.png`.
 
 Regeneration uses the already-loaded catalog and the visible menu's context/scope, without another recipe precheck or notice flow. Browser responses are synthetic; live authenticated transport, database/provider behavior, and non-Chrome focus remain unverified.
 
@@ -216,23 +215,12 @@ Documented before implementation.
 - Eight new scenarios cover failure cases 1–11: guest, full 1→2→3→Done through a mocked generation, Done/Skip persistence across reload, second account, cancel/discard restart, reload midway, and blocked reads/writes of storage. The init script presets the completed flag unless the URL has `tour=…`, so older scenarios are undisturbed.
 - Not verified: real authentication (the account id is a fixture) and non-Chrome browsers.
 
-## Lease scope failure cases
+## Generation boundary failure cases
 
-Documented before moving context loading out of the generation lease.
+1. A stale target reads context before rejection, or a rollover during generation returns success.
+2. A database failure becomes a successful preview or changes saved data.
+3. A previous proposal influences a different target week.
+4. Development error or stale scenarios load context, or mocks run in production.
+5. The identity, target date or variant is missing from the deterministic seed.
 
-1. Context reads (recipes, current and previous week) still run inside the 60-second lease, so stalled reads count against the lifetime constraint.
-2. A failing context read leaves a lease row behind or consumes a rolling-window attempt.
-3. A context read stalling past 60 seconds lets the lease expire, so a second request acquires it and two provider calls run for one user.
-4. Rate-limited or in-progress users bypass the guard because the context is read first, or their rejection changes from `rate-limited`/`in-progress` to a generic error.
-5. The pre-generation stale-week check moves after context loading or after lease acquisition, so a stale request reads the database or takes an attempt.
-6. `previousMenu` is no longer attached as `previousProposal` when its week matches the target, or is attached for a different week.
-7. Mock `error`, `rate-limited`, `in-progress` or `stale` scenarios start loading context, acquiring a lease or consuming attempts.
-8. The post-generation stale-week check is skipped or runs before the provider result is available.
-9. The lease is not released on success, provider failure or stale-after-generation paths.
-10. An accepted call is counted twice (once for context, once for provider) or not at all; a rejected contender is counted.
-
-### Lease scope verification (2026-11-04)
-
-- `pnpm e2e:real-stack e2e/real-stack/ai-weekly-menu.scenario.js` passes all existing assertions plus one new one: with the `recipe` table renamed in the disposable database, an `ok` generation shows the generic error and leaves `{ attempts: 1, leases: 0 }` (no attempt, no lease). Against the previous `functions.ts` the same assertion fails with `attempts: 2`, so it proves context loading now happens before the lease. Evidence: `artifacts/real-stack-ai-weekly-menu-results.json`.
-- `timeout 120 ./e2e/run-ai-generation-guard-postgres.sh` passes (`artifacts/ai-generation-guard-postgres.json`).
-- Not reproduced: a context read stalling past 60 seconds with two concurrent requests (case 3); the fix is reasoned from code order. Cases 4, 6 and 8 rely on unchanged code paths and existing coverage, not new tests.
+The server tests cover these boundaries; the real-stack scenario also hides the recipe table to verify error feedback and unchanged persisted days. Run the Linux harness documented in [REAL-STACK.md](REAL-STACK.md) for authenticated persistence evidence.

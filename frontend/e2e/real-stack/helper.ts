@@ -170,18 +170,6 @@ try {
         `Array.from(document.querySelectorAll('button')).some(button => button.textContent.trim() === ${JSON.stringify(generateButtonLabel)} && !button.disabled)`,
       )
     }
-    const accounting = async () => ({
-      attempts: Number(
-        (
-          await sql`select count(*) from ai_menu_generation_request where user_id=${userId}`
-        )[0].count,
-      ),
-      leases: Number(
-        (
-          await sql`select count(*) from ai_menu_generation_lease where user_id=${userId}`
-        )[0].count,
-      ),
-    })
     // Makes the server's context read fail; the disposable DB is restored even on failure.
     const withRecipeTableHidden = async (run: () => Promise<void>) => {
       await sql`alter table recipe rename to recipe_hidden_e2e`
@@ -262,7 +250,6 @@ try {
         wait,
         click,
         open,
-        accounting,
         saved,
         withRecipeTableHidden,
         seedDeterministicFixture,

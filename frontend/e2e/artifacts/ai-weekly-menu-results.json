@@ -52,10 +52,6 @@
     "verdict": "PASS"
   },
   {
-    "scenario": "in-progress retry keeps the confirmed schedule draft",
-    "verdict": "PASS"
-  },
-  {
     "scenario": "retry after a failed generation across Monday loads the new target schedule",
     "verdict": "PASS"
   },
@@ -156,15 +152,11 @@
     "verdict": "PASS"
   },
   {
-    "scenario": "Retry after generate preserves the edited proposal and confirmed schedule",
+    "scenario": "Retry after a failed generation preserves the edited proposal and confirmed schedule",
     "verdict": "PASS"
   },
   {
-    "scenario": "Retry after in-progress preserves the edited proposal and confirmed schedule",
-    "verdict": "PASS"
-  },
-  {
-    "scenario": "rate-limited Generate another keeps the proposal; retry after a failed first generation has no previousMenu",
+    "scenario": "retry after a failed first generation has no previousMenu",
     "verdict": "PASS"
   },
   {
@@ -225,7 +217,7 @@
           "effectiveLaunch": {
             "browserLaunched": true,
             "engine": "chrome",
-            "launchHash": 1759361681267129300
+            "launchHash": 7259181780607292000
           },
           "launched": false,
           "relaunchedBrowser": false,

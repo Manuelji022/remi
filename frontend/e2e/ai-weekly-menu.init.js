@@ -83,7 +83,6 @@
     mockProviderCompleted: false,
     providerRolloverSent: false,
     failGeneration: false,
-    generationRejection: /** @type {'in-progress' | 'rate-limited' | null} */ (null),
     failSave: false,
     holdGeneration: false,
     pendingGeneration: false,
@@ -466,9 +465,6 @@
       if (scenario === 'retry-rollover' && !fixture.retryRolledOver) {
         fixture.retryRolledOver = true
         fixture.advanceClock(2 * 60 * 1000)
-      }
-      if (fixture.generationRejection) {
-        return json({ result: { ok: false, reason: fixture.generationRejection } })
       }
       if (scenario === 'preview-rollover' && new Date().getDay() === 1) {
         return json({ result: { ok: false, reason: 'stale-week', expectedTargetWeekStart: fixture.expectedAfterRollover } })
