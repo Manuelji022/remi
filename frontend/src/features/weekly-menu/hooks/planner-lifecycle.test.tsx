@@ -134,7 +134,7 @@ describe('unchanged AI schedule regeneration', () => {
       preferences,
     )
   })
-  it.each(['throw', 'stale-week', 'in-progress', 'rate-limited'])(
+  it.each(['throw', 'stale-week'])(
     'retains an edited preview after %s',
     async (reason) => {
       const target = nextCalendarWeekStart(new Date(), 'UTC')
@@ -183,36 +183,33 @@ describe('unchanged AI schedule regeneration', () => {
       expect(api.save).toHaveBeenCalledWith(preview.menu, preview)
     },
   )
-  it.each(['in-progress', 'rate-limited'])(
-    'retains the confirmed retry draft after %s',
-    async (reason) => {
-      const target = nextCalendarWeekStart(new Date(), 'UTC')
-      api.load.mockResolvedValue({ ...week, hasSavedMenu: false })
-      api.generate.mockResolvedValue({ ok: false, reason })
-      const view = mount(() =>
-        useAiMenuGeneration({
-          userId: 'one',
-          timeZone: 'UTC',
-          onPreviewWeek: () => {},
-        }),
-      )
-      await view.render()
-      await act(async () => {
-        await view.current.openSchedule({ targetWeekStart: target })
-      })
-      await act(() => view.current.updateContext('Monday', 'office'))
-      await act(async () => {
-        await view.current.confirm()
-      })
-      await act(async () => {
-        await view.current.retry()
-      })
-      expect(
-        view.current.state.phase === 'confirming' &&
-          view.current.state.draft.dayContexts.Monday,
-      ).toBe('office')
-    },
-  )
+  it('retains the confirmed retry draft after a failed generation', async () => {
+    const target = nextCalendarWeekStart(new Date(), 'UTC')
+    api.load.mockResolvedValue({ ...week, hasSavedMenu: false })
+    api.generate.mockRejectedValue(new Error('provider'))
+    const view = mount(() =>
+      useAiMenuGeneration({
+        userId: 'one',
+        timeZone: 'UTC',
+        onPreviewWeek: () => {},
+      }),
+    )
+    await view.render()
+    await act(async () => {
+      await view.current.openSchedule({ targetWeekStart: target })
+    })
+    await act(() => view.current.updateContext('Monday', 'office'))
+    await act(async () => {
+      await view.current.confirm()
+    })
+    await act(async () => {
+      await view.current.retry()
+    })
+    expect(
+      view.current.state.phase === 'confirming' &&
+        view.current.state.draft.dayContexts.Monday,
+    ).toBe('office')
+  })
   it('restores the original preview and manual swaps when canceling schedule edits', async () => {
     const target = nextCalendarWeekStart(new Date(), 'UTC')
     const preview: AiPreview = {

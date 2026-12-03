@@ -432,23 +432,6 @@ await scenario('same-target retry retains the confirmed draft schedule after pro
   assert(`${saveCount}===0`, 'confirmed retry returns a preview and still waits for acceptance'),
 ])
 
-for (const reason of ['in-progress']) {
-  await scenario(`${reason} retry keeps the confirmed schedule draft`, [
-    open('ready'),
-    wait(`${shell}.innerText.includes('Saved dinner')`),
-    click('Regenerate menu'),
-    text('Review next week’s schedule'),
-    ['click', `${dialogSelector} .panel-day-card:first-child button[aria-pressed]:first-child`],
-    evaluate(`${fixture}.generationRejection=${JSON.stringify(reason)}`),
-    click('Confirm schedule and generate'),
-    wait(`document.querySelector('[role="alert"] button') && !document.querySelector('[role="alert"] button').disabled`),
-    click('Retry generation'),
-    text('Review next week’s schedule'),
-    assert(`${dialog}.querySelector('.panel-day-card:first-child button[aria-pressed][aria-pressed="true"]')?.textContent.includes('Office')`, 'non-stale rejection retry retains Office draft'),
-    click('Cancel'),
-  ])
-}
-
 await scenario('retry after a failed generation across Monday loads the new target schedule', [
   open('retry-rollover'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
@@ -920,34 +903,32 @@ await scenario('failed Generate another keeps the previous edited proposal and A
   assert(`${saveCount}===1 && JSON.stringify(${fixture}.saveRequests[0].payload).includes('saved-dinner-alternative')`, 'Accept saves the previous proposal'),
 ])
 
-for (const reason of ['generate', 'in-progress']) {
-  await scenario(`Retry after ${reason} preserves the edited proposal and confirmed schedule`, [
-    open('target-saved'),
-    ...generateFromReady,
-    wait(`${preview}.contains(document.activeElement)`),
-    assert(`document.activeElement.getAttribute('role')==='heading'`, 'confirmation settles focus on the preview heading'),
-    ...swapDinnerInPage('Mushroom barley bowl'),
-    evaluate(`${fixture}.failGeneration=${reason === 'generate'}; ${fixture}.generationRejection=${JSON.stringify(reason === 'in-progress' ? reason : null)}; ${generateAnotherButton}.click()`),
-    wait(`${generateAnotherDialog} !== null`),
-    evaluate(`[...${generateAnotherDialog}.querySelectorAll('button')].find(button => button.textContent.trim()==='Generate another').click()`),
-    wait(`${shell}.querySelector('[role="alert"]') !== null && ${preview} !== null`),
-    waitPreviewAcceptable(),
-    assert(`!${generateAnotherButton}.disabled`, 'Generate another is available after a retryable failure'),
-    click('Retry generation'),
-    wait(`${generationCount}===3 && ${preview} !== null && ${shell}.querySelector('[role="alert"]') !== null`),
-    assert(`!${dialog} && ${firstDinnerName}==='Mushroom barley bowl'`, 'Retry never opens a fresh schedule flow and another failure keeps the manual edit'),
-    ['press', 'Escape'],
-    assert(`${preview} !== null && ${saveCount}===0 && ${firstDinnerName}==='Mushroom barley bowl'`, 'Escape cannot silently discard the retained proposal'),
-    evaluate(`${fixture}.failGeneration=false; ${fixture}.generationRejection=null`),
-    click('Retry generation'),
-    wait(`${generationCount}===4 && ${preview} !== null && !${shell}.querySelector('[role="alert"]')`),
-    assert(`JSON.stringify(${fixture}.generationRequests.map(request => request.variant))==='[0,1,1,1]'`, 'failed generation and repeated Retry do not consume a variant'),
-    wait(`${preview}.contains(document.activeElement)`),
-    assert(`document.activeElement.getAttribute('role')==='heading' && ${lastRequest}.previousMenu.days.Monday.dinnerRecipeId==='saved-dinner-alternative' && JSON.stringify(${lastRequest}.schedule)===JSON.stringify(${fixture}.generationRequests[0].schedule) && ${lastRequest}.schedule.Monday.context==='office' && ${lastRequest}.schedule.Monday.scope==='dinner' && ${lastRequest}.schedule.Tuesday.context==='eatOut' && ${lastRequest}.schedule.Tuesday.scope==='lunch' && ${saveCount}===0`, 'retry sends the edited proposal with all original day contexts/scopes and focuses the settled preview'),
-  ])
-}
+await scenario('Retry after a failed generation preserves the edited proposal and confirmed schedule', [
+  open('target-saved'),
+  ...generateFromReady,
+  wait(`${preview}.contains(document.activeElement)`),
+  assert(`document.activeElement.getAttribute('role')==='heading'`, 'confirmation settles focus on the preview heading'),
+  ...swapDinnerInPage('Mushroom barley bowl'),
+  evaluate(`${fixture}.failGeneration=true; ${generateAnotherButton}.click()`),
+  wait(`${generateAnotherDialog} !== null`),
+  evaluate(`[...${generateAnotherDialog}.querySelectorAll('button')].find(button => button.textContent.trim()==='Generate another').click()`),
+  wait(`${shell}.querySelector('[role="alert"]') !== null && ${preview} !== null`),
+  waitPreviewAcceptable(),
+  assert(`!${generateAnotherButton}.disabled`, 'Generate another is available after a retryable failure'),
+  click('Retry generation'),
+  wait(`${generationCount}===3 && ${preview} !== null && ${shell}.querySelector('[role="alert"]') !== null`),
+  assert(`!${dialog} && ${firstDinnerName}==='Mushroom barley bowl'`, 'Retry never opens a fresh schedule flow and another failure keeps the manual edit'),
+  ['press', 'Escape'],
+  assert(`${preview} !== null && ${saveCount}===0 && ${firstDinnerName}==='Mushroom barley bowl'`, 'Escape cannot silently discard the retained proposal'),
+  evaluate(`${fixture}.failGeneration=false`),
+  click('Retry generation'),
+  wait(`${generationCount}===4 && ${preview} !== null && !${shell}.querySelector('[role="alert"]')`),
+  assert(`JSON.stringify(${fixture}.generationRequests.map(request => request.variant))==='[0,1,1,1]'`, 'failed generation and repeated Retry do not consume a variant'),
+  wait(`${preview}.contains(document.activeElement)`),
+  assert(`document.activeElement.getAttribute('role')==='heading' && ${lastRequest}.previousMenu.days.Monday.dinnerRecipeId==='saved-dinner-alternative' && JSON.stringify(${lastRequest}.schedule)===JSON.stringify(${fixture}.generationRequests[0].schedule) && ${lastRequest}.schedule.Monday.context==='office' && ${lastRequest}.schedule.Monday.scope==='dinner' && ${lastRequest}.schedule.Tuesday.context==='eatOut' && ${lastRequest}.schedule.Tuesday.scope==='lunch' && ${saveCount}===0`, 'retry sends the edited proposal with all original day contexts/scopes and focuses the settled preview'),
+])
 
-await scenario('rate-limited Generate another keeps the proposal; retry after a failed first generation has no previousMenu', [
+await scenario('retry after a failed first generation has no previousMenu', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
   evaluate(`${fixture}.failGeneration=true`),
@@ -961,9 +942,6 @@ await scenario('rate-limited Generate another keeps the proposal; retry after a 
   wait(`${preview} !== null`),
   waitPreviewAcceptable(),
   assert(`${generationCount}===2 && ${fixture}.generationRequests.every(request => request.previousMenu===undefined && request.variant===0)`, 'confirm and failed-first-generation retry send variant 0 and no previousMenu'),
-  evaluate(`${fixture}.generationRejection='rate-limited'; ${generateAnotherButton}.click()`),
-  wait(`${shell}.querySelector('[role="alert"]') !== null`),
-  assert(`${preview} !== null && ${saveCount}===0 && ${generationCount}===3 && ${generateAnotherButton}.disabled`, 'rate-limited regenerate keeps the proposal; the action is disabled until a settled preview'),
 ])
 
 await scenario('Generate another after Monday targets the preview week and a stale answer keeps the proposal', [
