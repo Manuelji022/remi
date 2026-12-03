@@ -10,7 +10,6 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname))
 assert.equal(new URL(url).pathname, '/remi_real_stack')
 assert.equal(process.env.NODE_ENV, 'development')
 assert.equal(process.env.AI_WEEKLY_MENU_MOCK, 'true')
-assert.equal(process.env.AI_GATEWAY_API_KEY, undefined)
 const sql = postgres(url, { max: 1 })
 const [, , mode, cookiePath, artifact] = process.argv
 const userId = 'real-stack-user'
@@ -88,7 +87,14 @@ try {
       new Promise<unknown>((resolve, reject) => {
         const child = spawn(
           browserBin,
-          ['--session', process.env.REAL_STACK_BROWSER!, '--json', ...args],
+          [
+            '--session',
+            process.env.REAL_STACK_BROWSER!,
+            '--init-script',
+            new URL('./observe-generation.init.js', import.meta.url).pathname,
+            '--json',
+            ...args,
+          ],
           { timeout: 45000, killSignal: 'SIGKILL' },
         )
         let out = '',
@@ -123,8 +129,11 @@ try {
     const click = (name: string) =>
       browser(['find', 'role', 'button', 'click', '--name', name, '--exact'])
     const browserState = { loaded: false }
-    const open = async (mock: string, generateButtonLabel: string) => {
-      const pageUrl = `${base}/weekly-menu-planner?mock=${mock}`
+    const open = async (
+      mock: string | undefined,
+      generateButtonLabel: string,
+    ) => {
+      const pageUrl = `${base}/weekly-menu-planner${mock ? `?mock=${mock}` : ''}`
       if (!browserState.loaded) {
         await browser(['open', base])
         for (const target of ['https://example.com', 'http://1.1.1.1']) {
@@ -186,41 +195,37 @@ try {
       Array.from(
         await sql`select m.week_start::text, d.day,d.context,d.scope,d.lunch_recipe_id,d.dinner_recipe_id from weekly_menu m join weekly_menu_day d on d.weekly_menu_id=m.id where m.user_id=${userId} order by d.day`,
       )
-    // Decisions needs several candidates, and the first flow above spends the
-    // whole hourly quota: start from clean accounting and an empty saved week.
-    const seedDecisionFixture = async () => {
+    // Reset the exhausted quota and seed ample, owned, slot-specific alternatives.
+    const seedDeterministicFixture = async () => {
       await sql`delete from weekly_menu where user_id=${userId}`
       await sql`delete from ai_menu_generation_request where user_id=${userId}`
+      await sql`delete from recipe where user_id=${userId}`
       for (const slot of ['lunch', 'dinner'])
         for (let i = 0; i < 9; i++) {
-          const id = `dec-${slot}-${i}`
-          await sql`insert into recipe (id,user_id,name,slots) values (${id},${userId},${`Decision ${slot} ${i}`},ARRAY[${slot}]::text[])`
-          await sql`insert into recipe_ingredient (id,recipe_id,name,quantity,unit,position) values (${`${id}-ing`},${id},${`Ingredient ${slot} ${i}`},1,'g',0)`
+          const id = `det-${slot}-${i}`
+          await sql`insert into recipe (id,user_id,name,slots) values (${id},${userId},${`Deterministic ${slot} ${i}`},ARRAY[${slot}]::text[])`
         }
+      const current = new Date()
+      current.setUTCDate(current.getUTCDate() - ((current.getUTCDay() + 6) % 7))
+      const weekStart = current.toISOString().slice(0, 10)
+      await sql`insert into weekly_menu (id,user_id,week_start) values ('det-history',${userId},${weekStart})`
+      await sql`insert into weekly_menu_day (id,weekly_menu_id,user_id,day,context,scope,lunch_recipe_id,dinner_recipe_id) values ('det-history-monday','det-history',${userId},'Monday',null,'both','det-lunch-0','det-dinner-0')`
+      return {
+        historyRecipeIds: ['det-lunch-0', 'det-dinner-0'],
+        catalog: Array.from(
+          await sql`select id,slots from recipe where user_id=${userId} order by id`,
+        ),
+      }
     }
-    // Lines written by the in-process fake Gateway to the dev server log.
-    const logPath = process.env.REAL_STACK_SERVER_LOG
-    assert(logPath)
-    const transportLog = async () =>
-      (await readFile(logPath, 'utf8'))
-        .split('\n')
-        .filter((line) => line.includes('DECISION_MOCK_TRANSPORT'))
-        .map(
-          (line) =>
-            JSON.parse(line.slice(line.indexOf('{'))) as Record<
-              string,
-              unknown
-            >,
-        )
     try {
       emit(
         'real server accepts signed post-2FA session and rejects tampered cookie',
       )
       assert.throws(
-        () => createConnection(443, 'ai-gateway.vercel.sh'),
+        () => createConnection(443, 'example.com'),
         /REAL_STACK_NONLOCAL/,
       )
-      emit('Node runtime blocks non-local sockets, including AI Gateway')
+      emit('Node runtime blocks non-local sockets')
       await assert.rejects(
         new Promise((resolve, reject) => {
           const socket = createConnection(9, '127.0.0.1')
@@ -248,8 +253,7 @@ try {
         accounting,
         saved,
         withRecipeTableHidden,
-        seedDecisionFixture,
-        transportLog,
+        seedDeterministicFixture,
         emit,
         artifact,
       })

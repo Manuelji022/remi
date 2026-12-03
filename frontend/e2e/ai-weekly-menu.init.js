@@ -112,6 +112,7 @@
     if (!value || typeof value !== 'object') return value
     if (Array.isArray(value)) return value.map(decodeTransport)
     if (typeof value.t === 'number') {
+      if (value.t === 0) return Number(value.s)
       if (value.t === 1) return value.s
       if (value.t === 2) return null
       if (value.t === 9 && Array.isArray(value.a)) {
@@ -363,6 +364,10 @@
       log.schedule = scheduleFromPayload(payload)
       log.mockScenario = findValue(payload, ['mockScenario'])
       log.previousMenu = findValue(payload, ['previousMenu'])
+      log.variant = findValue(payload, ['variant'])
+      if (!Number.isInteger(log.variant) || log.variant < 0) {
+        throw new Error('Fixture refused generation: decoded request has no valid variant')
+      }
       fixture.generationRequests.push(log)
     }
     else if (kind === 'save') fixture.saveRequests.push(log)

@@ -1,7 +1,7 @@
 import '@tanstack/react-start/server-only'
 
 import { shiftWeekStart } from '#/features/weekly-menu/week'
-import type { AiMenuContext } from '#/features/weekly-menu/ai-generator'
+import type { MenuPlanContext } from './menu-planner'
 import { listRecipesForUser } from '#/features/recipes/store'
 import { loadMenuWeekForUser } from '#/features/weekly-menu/store'
 import type { TargetWeekSchedule } from '#/features/weekly-menu/ai-schedule'
@@ -17,20 +17,19 @@ export async function loadAiMenuContextForUser(
   userId: string,
   targetWeekStart: string,
   schedule: TargetWeekSchedule,
-): Promise<AiMenuContext> {
-  const currentWeekStart = shiftWeekStart(targetWeekStart, -1)
-  const previousWeekStart = shiftWeekStart(currentWeekStart, -1)
-  const [recipes, currentWeek, previousWeek] = await Promise.all([
+): Promise<MenuPlanContext> {
+  const historyStarts = Array.from({ length: 4 }).reduce<string[]>(
+    (weeks) => [...weeks, shiftWeekStart(weeks.at(-1) ?? targetWeekStart, -1)],
+    [],
+  )
+  const [recipes, history] = await Promise.all([
     listRecipesForUser(userId),
-    loadMenuWeekForUser(userId, currentWeekStart),
-    loadMenuWeekForUser(userId, previousWeekStart),
+    Promise.all(historyStarts.map((week) => loadMenuWeekForUser(userId, week))),
   ])
-
   return {
     targetWeekStart,
     schedule,
     recipes,
-    currentWeek: currentWeek.menu,
-    previousWeek: previousWeek.menu,
+    history: history.map((week) => week.menu),
   }
 }

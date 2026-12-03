@@ -21,7 +21,6 @@ interface PlannerContentProps {
         recipeNames: PreviewProps['recipeNames']
         unavailableSlots: PreviewProps['unavailableSlots']
         replacesSavedMenu: PreviewProps['replacesSavedMenu']
-        selectionSource?: string
       }
     | null
     | undefined
@@ -89,7 +88,6 @@ export function PlannerContent(props: PlannerContentProps) {
         canAccept={props.canAcceptPreview}
         isSignedIn={Boolean(props.userId)}
         replacesSavedMenu={currentPreview.replacesSavedMenu}
-        isLocalFallback={currentPreview.selectionSource === 'local'}
         canGenerateAnother={props.canGenerateAnother}
         onGenerateAnother={props.onGenerateAnother}
         onEditSchedule={props.onEditSchedule}

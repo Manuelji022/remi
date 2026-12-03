@@ -356,8 +356,8 @@ async function runSingleConnectionCheck() {
 
   const result = await runAiGenerationWithGuard(userId, async () => ({
     targetWeekStart: context.targetWeekStart,
-    currentWeek: context.currentWeek.weekStart,
-    previousWeek: context.previousWeek.weekStart,
+    currentWeek: context.history[0].weekStart,
+    previousWeek: context.history[1].weekStart,
     mockedProvider: true,
   }))
   assert(

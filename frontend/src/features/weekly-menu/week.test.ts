@@ -7,7 +7,6 @@ import {
   emptyMenu,
   parseCalendarWeek,
   parseWeekStart,
-  placedRecipeIds,
   scheduleFromMenu,
   shiftWeekStart,
   showMenuDay,
@@ -260,13 +259,6 @@ describe('calendar week', () => {
       lunchRecipeId: null,
       dinnerRecipeId: null,
     })
-    expect([...placedRecipeIds(assigned)].sort()).toEqual([
-      'd1',
-      'd2',
-      'd3',
-      'l1',
-      'l2',
-    ])
     expect(assignRecipesToWeek(menu, pool, new Set()).days.Monday).toEqual({
       context: 'office',
       scope: 'dinner',

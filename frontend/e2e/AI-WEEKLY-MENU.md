@@ -2,7 +2,17 @@
 
 ## Change and test boundaries
 
-This feature uses an authenticated server function to load an owned recipe catalog and full saved current/previous Calendar Weeks, then asks Decisions to select a complete local candidate through Vercel AI Gateway. Browser checks below mock only the application HTTP boundary; they never call AI Gateway, use a real account, or write to the database. Existing PGlite store tests exercise ownership, classification, persistence, and request accounting; they do not prove real PostgreSQL cross-process locking. AI SDK transport tests mock every Gateway HTTP request and must not spend API money.
+This feature uses an authenticated server function to load an owned recipe catalog and four full saved history weeks, then allocates recipes deterministically. Browser checks below mock the application HTTP boundary. Existing PGlite store tests exercise ownership, classification, persistence, and request accounting; they do not prove real PostgreSQL cross-process locking.
+
+## Deterministic planner verification (2026-12-03)
+
+The current UI harness records and validates the numeric variant on every generation request. Explicit assertions cover variant 0 for fresh generation and retry after initial failure, variant 1 for Generate another, and `[0,1,1,1]` across failed regeneration and repeated retries. The fixture decoder supports numeric Seroval nodes; successful generation no longer depends on removed server mock scenarios or a local-fallback notice.
+
+The complete production-build UI run passed all 54 scenarios (55 PASS result entries including the summary), with zero failures or skips, on agent-browser 0.45.0 / Chrome 158.0.8127.107 at 1440 × 1200 against `127.0.0.1:3101`. Evidence: `artifacts/ai-weekly-menu-results.json`. `pnpm build`, `pnpm lint`, `pnpm check`, JavaScript syntax checks, and the helper TypeScript check with `--types node,vite/client` passed. The bare E2E tsconfig omits Node types; the explicit type override is required for that extra check.
+
+Use agent-browser 0.45.0 for the CLI runner below. Version 0.38.2 reproduced the known pointer-driven meal swap timeout on two full runs (3 PASS, 1 FAIL each); a subsequent partial run (6 PASS, 1 SKIP, 1 FAIL) encountered a daemon read error during an in-page swap. A focused run of all four variant contract scenarios passed and is recorded in `artifacts/ai-weekly-menu-variant-results.json`. The tour screenshot now uses the existing absolute-path screenshot helper so it does not depend on the daemon working directory.
+
+Real-stack execution was attempted twice and is BLOCKED on macOS before setup: BSD realpath rejects `-m`, and the runner also mandates Linux ELF agent-browser and setsid. There is no authorized Linux host for this run; no deterministic real-stack artifact or byte-equality evidence was produced. See [REAL-STACK.md](REAL-STACK.md) for the exact Linux commands. Historical dated verification sections below do not describe the current deterministic planner.
 
 ## Failure cases documented before production implementation
 
@@ -43,7 +53,7 @@ The fixture has scenarios `ready`, `target-saved`, `empty-catalog`, `stale`, `re
 
 ## Server configuration and verification
 
-The application runs on the owner's VPS with Node/Nitro. Inject server-only `AI_GATEWAY_API_KEY` into that process or container; never prefix it with `VITE_` or expose it to the browser. No Vercel hosting, OIDC, linking, environment pull or deployment is required. `AI_GATEWAY_API_KEY` is now required for production remote generation; absent/blank key fails before acquiring a lease or spending an attempt and the client shows the generic recoverable error. Manual editing/saving remains available; singletons need no remote key. `AI_WEEKLY_MENU_DECISION_MODEL` is optional (default `openai/gpt-6-luna-decisions`). The owner ordered removal on 2026-11-06 before live Gateway evaluation; that evaluation remains pending after activation. See [WEEKLY-MENU-DECISIONS.md](WEEKLY-MENU-DECISIONS.md). Rollback means redeploying the previous release, since no runtime engine switch remains. Browser fixtures and SDK tests use synthetic responses/transport without provider charges.
+The application runs on the owner VPS with Node/Nitro. Weekly-menu generation uses the pure deterministic planner and needs no external model, provider credentials or network calls. Development-only AI_WEEKLY_MENU_MOCK enables failure/empty scenarios and is ignored in production. See [DETERMINISTIC-WEEKLY-MENU.md](DETERMINISTIC-WEEKLY-MENU.md) for the current engine checks; dated browser evidence below is historical; current E2E verification is recorded above.
 
 ### Isolated PostgreSQL guard integration
 
@@ -51,9 +61,7 @@ From `frontend/`, run `timeout 120 ./e2e/run-ai-generation-guard-postgres.sh`. I
 
 Lease acquisition and rolling-window attempt accounting commit in a short transaction before provider work; provider work does not hold a transaction or row lock. A failed accepted call still consumes an attempt, a rejected contender does not, and lease expiration uses the database clock.
 
-**Lifetime constraint:** the durable lease lasts 60 seconds. The only production selection adapter, `prepareWeeklyMenuDecision`, returns a guarded callback using a single AI SDK request with `AbortSignal.timeout(20_000)` and `maxRetries: 0`. Only bounded selection (or singleton resolution) runs inside the lease: `generateNextWeeklyMenu` loads the menu context (recipes, current and previous week) and attaches `previousMenu` and prepares candidates/configuration before acquiring it, so database reads cannot consume the lease lifetime. The trade-off is that a rate-limited or in-progress request performs those cheap, authenticated reads before it is rejected. Exclusion assumes that callback/provider transport honors cancellation and settles within 60 seconds (40 seconds of margin). This is not a general-purpose guard for unbounded callbacks, and cannot guarantee non-overlap after a suspended worker or cancellation-ignoring provider exceeds the TTL. A timer race alone would not stop such work. The forced-expiry ownership test deliberately bypasses this bound to model handoff and proves token-safe release, not cancellation of an old provider. No live provider lifetime/cancellation behavior was tested. Concurrent callbacks use separate transactions/connections against the real server; the harness does not run two contending OS workers simultaneously.
-
-This database test does not exercise browser authentication, the authenticated server-function transport, or a live AI Gateway provider. It uses a callback in place of provider work and a controlled Sunday/Monday clock to verify the production post-provider stale-target helper; it must never require a provider key.
+**Lifetime constraint:** the durable lease lasts 60 seconds. Only the pure deterministic planner runs inside it; the server loads the recipe catalog and four prior weeks before lease acquisition. Rejected rate-limited/in-progress requests therefore still perform authenticated context reads. The guard harness verifies lock/accounting behavior using controlled callbacks, not provider transport.
 
 ## Mock scenarios failure cases
 
@@ -64,36 +72,21 @@ This database test does not exercise browser authentication, the authenticated s
 5. Guest generation sends a mock parameter or invokes the authenticated AI server function.
 6. Error, rate-limited, in-progress, or stale scenarios acquire a DB lease, load menu context, consume rate-limit attempts, or bypass authentication.
 7. The stale scenario returns the request's claimed week, a fixed date, or the server's timezone week instead of the real next Monday in the validated request timezone, including Sunday/Monday and DST boundaries.
-8. Default/ok bypasses Decisions candidate selection or contacts the network; slow does not delay its fake transport by eight seconds or honor cancellation. Empty returns immediately. The production UI harness intercepts server functions and needs no server mock delay.
+8. Normal generation bypasses the deterministic planner or contacts an external provider. The removed ok, slow and decision-invalid values must not enable mock behavior. The production UI harness intercepts server functions and needs no server mock delay.
 9. Error does not throw after about 1 second, changes saved data, or fails to show the existing error and Retry path; rejection scenarios return the wrong discriminant.
 10. Empty repairs null assignments with available recipes, drops the confirmed schedule, or omits either lunch/dinner from unavailableSlots.
 11. Successful mock scenarios bypass the existing guard or the before/after generation stale-week checks.
-12. Importing the shared scenario schema evaluates server environment access in the browser, or non-mock provider options change Gateway behavior.
+12. Importing the shared scenario schema evaluates server environment access in the browser.
 
 The browser harness verifies URL serialization, invalid-value omission, retry, and guest isolation at the mocked HTTP boundary; it does not prove server environment gates, mock timing, or DB guard accounting.
 
-## Bounded local candidate planner failure cases
+## Deterministic planner failure cases
 
-Documented before planner implementation. The planner is deterministic and pure; focused tests assert its proposal contract, while the authenticated real-stack AI menu scenario exercises the wired mock/repair path.
-
-1. A missing history week prevents generation, or a valid empty current/previous week is replaced with invented history.
-2. The planner changes the target Monday, omits a target weekday, or fails to retain normalized context/scope from the confirmed schedule.
-3. A recipe is assigned to a covered slot, a lunch recipe is used for dinner (or vice versa), or an ID outside the full supplied catalog is emitted.
-4. Avoiding current/previous recipe IDs becomes a hard exclusion, or previous-week reuse is penalized more strongly than current-week reuse; eligible slots must still fill.
-5. A scarce pool leaves home-planned slots empty even though a compatible recipe can repeat; a missing meal type is filled with another type instead of staying unavailable.
-6. Identical normalized inputs and explicit seed produce different proposals, or catalog ordering changes the result.
-7. More than eight proposals are returned, generation explores an unbounded combination space, or candidate ordering drops useful variety.
-8. Distinct candidates only change the selected recipe set but never explore different weekday pairings; equivalent permutations are not deduplicated.
-9. Regeneration repeats the previous identical proposal despite another valid proposal, or invents an alternative when only one distinct valid week exists.
-10. A fixed recipe subset remains eligible regardless of seed; compatible recipes elsewhere in the full catalog never enter proposals across seeds.
-11. A schedule with no home-planned slots, if represented by the domain, receives invented assignments instead of a valid empty week; every covered slot in current schedules remains empty.
-12. The planner classifies recipes as heavy/light or claims nutritional balance from names or ingredients that do not encode those facts.
-
-Verification order for this change: the cases above and `menu-candidates.test.ts` were authored before `menu-candidates.ts` or generator wiring. The tests cover schedule/slot fidelity, empty history, soft recency, scarce pools, deterministic seeds, bounded distinct proposals, pairing variation, regeneration, and catalog eligibility across seeds. The real-stack scenario uses only its existing disposable local database and provider mock.
+See [DETERMINISTIC-WEEKLY-MENU.md](DETERMINISTIC-WEEKLY-MENU.md) for the current planner and server failure cases. The authenticated real-stack scenario uses the actual planner, catalog, current-week history and persistence; its repeatable artifact and two-run comparison are documented in [REAL-STACK.md](REAL-STACK.md).
 
 ### CLI-only harness runner
 
-When `agent_browser_code` is unavailable, run the same harness through the native CLI adapter below from `frontend/`, with the production server from step 1 already running. Use a fresh named session, register the init script before navigation, and set a 1440 × 1200 viewport (the shorter default viewport can place an action behind the sticky header).
+Use `agent-browser --version` to confirm 0.45.0 (the version used for current verification). When `agent_browser_code` is unavailable, run the same harness through the native CLI adapter below from `frontend/`, with the production server from step 1 already running. Use a fresh named session, register the init script before navigation, and set a 1440 × 1200 viewport (the shorter default viewport can place an action behind the sticky header).
 
 ```bash
 agent-browser --session remi-ai-mock-scenarios --args '--no-sandbox' --init-script "$PWD/e2e/ai-weekly-menu.init.js" open 'http://127.0.0.1:3101/weekly-menu-planner?scenario=ready'
@@ -172,28 +165,9 @@ For ready, neither the schedule dialog nor preview may show a replace note. For 
 
 Options must use the active locale, ignore case and accents, order numbers numerically, preserve the selected recipe and keep No recipe first. Slot lists must be memoized on recipes and locale only; the sorted-catalog fixture verifies English and Spanish options in the browser.
 
-## Generate-another backend failure cases
+## Generate-another backend contract
 
-Documented before implementation; transport tests use fake fetch only, never a real Gateway.
-
-1. A previousMenu for another week is trusted instead of silently ignored.
-2. The previous proposal leaks names, ingredients, schedule metadata, or account identity into the prompt instead of containing only per-day recipe IDs.
-3. The previousMenu is persisted or logged, or regeneration bypasses the existing guard: generating another proposal is one more attempt toward the unchanged five-per-hour limit.
-4. An invalid previousMenu shape crashes generation instead of being rejected by calendarWeekSchema validation at the server-function boundary.
-5. With only one candidate, regeneration leaves an eligible slot empty or errors; with zero candidates it invents a recipe.
-6. Mock rotation chooses the wrong slot type, assigns a covered slot, depends on catalog order, or fails to wrap from the last candidate to the first.
-7. Absent previousMenu changes today's deterministic mock output or production request.
-8. A previous proposal with null, removed, or wrong-type IDs causes eligible slots to remain empty, or changes provider assignment repair rules.
-9. Prompt injection through recipe text is no longer explicitly treated as untrusted data; previousProposal itself is treated as instructions.
-10. The empty mock scenario starts filling slots when given a previous proposal, or ok/slow timing and short-circuit scenarios change.
-
-### Generate-another backend verification
-
-- `ai-generator.test.ts`, `sends only per-day previous recipe IDs and preserves untrusted-data instructions`: cases 2 and 9, plus case 8's unchanged provider repair behavior with missing assignments.
-- `rotates ok/slow by recipe ID per slot, wraps, and preserves covered slots`: cases 6 and 8 (null, removed, and wrong-type previous IDs), plus case 10's successful mock scenarios with fake timers.
-- `keeps zero/one candidates, absent previous proposal, and empty scenario behavior`: cases 5, 7 (mock output), and 10 (empty scenario).
-- Cases 1, 3, and 4 were inspected at the server-function boundary: `calendarWeekSchema.optional()` validates input before the handler; only a matching target week reaches the generator; no save/log call was added and generation remains inside the existing guard. Short-circuit scenario branches are unchanged. These paths were not exercised through authenticated transport or a live database in this task.
-- Production request compatibility without a previous proposal is supported by the existing fake-Gateway transport tests and inspection of the conditional prompt fields/system sentence. No live Gateway call, browser UI, or model choice variability was verified.
+The first generation sends variant 0. Successful Generate another sends the next variant; a failed request and its retries reuse the unconsumed variant. The fixture records decoded numeric variants, and browser assertions cover 0, 1, repeated failed retries at 1, and retry after a failed first generation at 0. A previousMenu is sent only for the shown proposal and matching week. Real-stack checks cover determinism, variation, slot/catalog eligibility, recency and exact persistence.
 
 ## Preview actions failure cases
 
@@ -219,27 +193,6 @@ Documented before implementation (generate another).
 From `frontend/`, run `pnpm lint`, `pnpm check`, `pnpm typecheck`, `pnpm test`, and `pnpm build`, then use the production server and CLI runner documented in “Repeatable browser harness” and “CLI-only harness runner” above. This branch's harness has 46 scenarios (47 result entries including the summary), including retry after both provider error and in-progress rejection, manual-edit retention through repeated failure/Escape, full seven-day schedule preservation, and focus after confirmation/regeneration. Evidence is in `artifacts/ai-weekly-menu-results.json`; screenshots are `artifacts/ai-preview-actions-banner.png` and `artifacts/ai-preview-actions-confirm.png`.
 
 Regeneration uses the already-loaded catalog and the visible menu's context/scope, without another recipe precheck or notice flow. Browser responses are synthetic; live authenticated transport, database/provider behavior, and non-Chrome focus remain unverified.
-
-## AI prompt and repair failure cases
-
-Documented before implementation; provider transport always uses fake `fetch`.
-
-1. A history weekStart is accepted, or the exact targetWeekStart is rejected; the prompt must explicitly bind output weekStart to targetWeekStart.
-2. Normalization leaks raw schedule context (office/eatOut), account identity, or extra recipe/history/proposal fields instead of only home-planned slot booleans, recipe IDs/names/ingredients/slot, and history assignments.
-3. Covered slots are ambiguous: office plus both must expose lunch=false/dinner=true, and every normalized planning scope must agree with validation.
-4. Zero recipes of a type invents assignments or omits its zero count; one recipe fails to fill every eligible slot or reports a wrong count.
-5. Fewer candidates than repaired slots leaves holes, chooses the wrong type, or repeats before all eligible unused IDs are consumed.
-6. Repair overwrites a valid assignment (including valid repeats), reserves an invalid/wrong-type ID, or ignores a valid assignment later in the week: [b,null,c,d,e,f,g] must repair to [b,a,c,d,e,f,g].
-7. Identical inputs or reversed catalog ordering change repair; fallback ordering must remain deterministic by ID, retaining history-aware fallback when repeats are necessary.
-8. previousProposal IDs are lost or gain metadata; recipe-name/ingredient prompt injection is no longer explicitly untrusted data.
-9. The larger input changes the 2,000 output-token budget or output shape; transport checks the cap and seven-day shape, but actual model token use remains unverified without a live call.
-10. Mock and fake-provider results diverge for identical missing assignments, normalized schedules, or zero/one/multiple candidates; empty mock behavior must remain unchanged.
-
-Repair recency follow-up (documented before the fix):
-
-11. A repaired slot picks a recipe used in the current or previous week although an unreserved fallback or candidate not used in those weeks exists; the history-aware `fallbackRecipeId` must win while it is unreserved.
-12. The history-aware fallback is already reserved by a valid model choice, and repair repeats it instead of taking the first unreserved candidate outside the prior weeks.
-13. Every candidate is reserved by valid model choices, and repair leaves a hole, throws, or becomes nondeterministic instead of allowing a repeat through the existing fallback chain.
 
 ## First-run tour failure cases
 

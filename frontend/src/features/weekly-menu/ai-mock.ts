@@ -1,19 +1,13 @@
 import { z } from 'zod'
-import type {
-  AiMenuContext,
-  AiMenuResult,
-} from '#/features/weekly-menu/ai-generator'
+import type { MenuPlanContext, MenuPlanResult } from './menu-planner'
 import { menuForTargetSchedule } from '#/features/weekly-menu/ai-schedule'
 
 export const aiMockScenarioSchema = z.enum([
-  'ok',
-  'slow',
   'error',
   'rate-limited',
   'in-progress',
   'stale',
   'empty',
-  'decision-invalid',
 ])
 
 export function isAiMockEnabled(): boolean {
@@ -23,7 +17,7 @@ export function isAiMockEnabled(): boolean {
   )
 }
 
-export function mockEmptyMenu(context: AiMenuContext): AiMenuResult {
+export function mockEmptyMenu(context: MenuPlanContext): MenuPlanResult {
   return {
     menu: menuForTargetSchedule(context.targetWeekStart, context.schedule),
     recipeNames: Object.fromEntries(
