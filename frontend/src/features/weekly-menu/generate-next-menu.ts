@@ -11,11 +11,7 @@ import {
   isAiMockEnabled,
   mockEmptyMenu,
 } from '#/features/weekly-menu/ai-mock'
-import {
-  MOCK_DECISION_SEED,
-  mockDecisionFetch,
-} from '#/features/weekly-menu/ai-mock-decision'
-import { prepareWeeklyMenuDecision } from '#/features/weekly-menu/menu-decision'
+import { planWeeklyMenu } from './menu-planner'
 import {
   AiGenerationStaleWeekError,
   loadAiMenuContextForUser,
@@ -37,6 +33,7 @@ export const generateNextWeeklyMenuInputSchema = z.object({
   schedule: targetWeekScheduleSchema,
   mockScenario: aiMockScenarioSchema.optional(),
   previousMenu: calendarWeekSchema.optional(),
+  variant: z.number().int().min(0).max(999).optional(),
 })
 
 export type GenerateNextWeeklyMenuInput = z.infer<
@@ -79,25 +76,13 @@ function assertCurrentTarget(targetWeekStart: string, timeZone: string) {
 function selectGenerator(
   context: Awaited<ReturnType<typeof loadAiMenuContextForUser>>,
   scenario: MockScenario,
+  seed: string,
 ) {
   const mockEnabled = isAiMockEnabled()
   if (mockEnabled && scenario === 'empty') {
     return () => Promise.resolve(mockEmptyMenu(context))
   }
-  return prepareWeeklyMenuDecision(
-    context,
-    mockEnabled
-      ? {
-          apiKey: 'mock-not-a-key',
-          fetch: mockDecisionFetch(
-            scenario === 'slow' || scenario === 'decision-invalid'
-              ? scenario
-              : 'ok',
-          ),
-          seed: MOCK_DECISION_SEED,
-        }
-      : {},
-  ).generate
+  return () => Promise.resolve(planWeeklyMenu(context, seed))
 }
 
 function toGenerationFailure(error: unknown) {
@@ -128,8 +113,7 @@ export async function generateNextWeeklyMenuForUser(
   try {
     assertCurrentTarget(input.targetWeekStart, input.timeZone)
 
-    // Context reads stay outside the 60-second lease: only the bounded
-    // provider call may run while it is held.
+    // Context reads stay outside the generation lease.
     const context = await loadAiMenuContextForUser(
       userId,
       input.targetWeekStart,
@@ -141,7 +125,11 @@ export async function generateNextWeeklyMenuForUser(
 
     const generated = await runAiGenerationWithGuard(
       userId,
-      selectGenerator(context, scenario),
+      selectGenerator(
+        context,
+        scenario,
+        `${userId}:${input.targetWeekStart}:${input.variant ?? 0}`,
+      ),
     )
     assertCurrentTarget(input.targetWeekStart, input.timeZone)
     return { ok: true as const, ...generated }

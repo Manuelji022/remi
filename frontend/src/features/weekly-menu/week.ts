@@ -152,18 +152,6 @@ export function homePlannedSlotTypes(
 
 const NO_PRIOR_RECIPE_IDS: ReadonlySet<string> = new Set()
 
-export function placedRecipeIds(menu: CalendarWeekMenu): ReadonlySet<string> {
-  const ids = new Set<string>()
-
-  for (const day of DAYS) {
-    const plan = menu.days[day]
-    if (plan.lunchRecipeId) ids.add(plan.lunchRecipeId)
-    if (plan.dinnerRecipeId) ids.add(plan.dinnerRecipeId)
-  }
-
-  return ids
-}
-
 export function assignRecipesToWeek(
   menu: CalendarWeekMenu,
   orderedPool: readonly { id: string; slots: readonly MealSlot[] }[],

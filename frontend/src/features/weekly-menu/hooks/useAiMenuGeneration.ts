@@ -7,7 +7,7 @@ import {
   useRef,
 } from 'react'
 import { generateNextWeeklyMenu, loadWeeklyMenu } from '../functions'
-import type { AiMenuResult } from '../ai-generator'
+import type { MenuPlanResult } from '../menu-planner'
 import {
   nextCalendarWeekStart,
   targetScheduleFromPreferences,
@@ -23,6 +23,9 @@ import {
 import type { CalendarWeekMenu } from '../week'
 import { scheduleFromMenu } from '../week'
 
+// Highest `variant` the server accepts.
+const MAX_VARIANT = 999
+
 export type AiPreview = {
   userId: string
   weekStart: string
@@ -30,7 +33,7 @@ export type AiPreview = {
   generatedMenu: CalendarWeekMenu
   /** The target week already has a saved menu that accepting replaces. */
   replacesSavedMenu: boolean
-} & AiMenuResult
+} & MenuPlanResult
 
 export function hasManualEdits(preview: AiPreview): boolean {
   return DAYS.some((day) => {
@@ -88,6 +91,8 @@ export type AiGenerationState =
       expectedTargetWeekStart?: string
       retry?: { targetWeekStart: string; draft: Preferences }
       preview?: AiPreview
+      /** The failed request was a "Generate another". */
+      another?: boolean
     }
 
 type Action =
@@ -251,6 +256,9 @@ export function useAiMenuGeneration({
   const epochRef = useRef(0)
   const generationInFlightRef = useRef(false)
   const scheduleOpenInFlightRef = useRef(false)
+  // Variant of the last successful generation in this flow. Only success moves
+  // it, so a failed request is retried with the same number.
+  const variantRef = useRef<{ weekStart: string; variant: number } | null>(null)
   useLayoutEffect(() => {
     identityRef.current = userId
   }, [userId])
@@ -278,6 +286,9 @@ export function useAiMenuGeneration({
         state.userId === userId &&
         state.originalPreview?.userId === userId)),
   )
+  useEffect(() => {
+    if (state.phase === 'idle') variantRef.current = null
+  }, [state.phase])
   const openSchedule = useCallback(
     async (
       options: {
@@ -292,6 +303,7 @@ export function useAiMenuGeneration({
       const target =
         options.targetWeekStart ?? nextCalendarWeekStart(new Date(), timeZone)
       const mode = options.mode ?? 'new'
+      if (variantRef.current?.weekStart !== target) variantRef.current = null
       const epoch = ++epochRef.current
       const current = () =>
         epoch === epochRef.current && requester === identityRef.current
@@ -369,6 +381,7 @@ export function useAiMenuGeneration({
       replacesSavedMenu,
       previousPreview,
       previousMenu,
+      another = false,
     }: {
       requester: string
       target: string
@@ -376,11 +389,18 @@ export function useAiMenuGeneration({
       replacesSavedMenu: boolean
       previousPreview?: AiPreview
       previousMenu?: CalendarWeekMenu
+      /** "Generate another": ask for the variant after the last one. */
+      another?: boolean
     }) => {
       generationInFlightRef.current = true
       const epoch = ++epochRef.current
       const current = () =>
         epoch === epochRef.current && requester === identityRef.current
+      const last =
+        variantRef.current?.weekStart === target ? variantRef.current : null
+      const variant = last
+        ? Math.min(last.variant + (another ? 1 : 0), MAX_VARIANT)
+        : 0
       dispatch({
         type: 'generating',
         userId: requester,
@@ -398,6 +418,7 @@ export function useAiMenuGeneration({
             targetWeekStart: target,
             timeZone,
             schedule: targetScheduleFromPreferences(draft),
+            variant,
             ...(previousMenu ? { previousMenu } : {}),
             ...(parsedMock.success ? { mockScenario: parsedMock.data } : {}),
           },
@@ -426,6 +447,7 @@ export function useAiMenuGeneration({
                 reason: result.reason,
                 retry: { targetWeekStart: target, draft },
                 preview: previousPreview,
+                another,
               },
             })
           return
@@ -438,10 +460,8 @@ export function useAiMenuGeneration({
           replacesSavedMenu,
           recipeNames: result.recipeNames,
           unavailableSlots: result.unavailableSlots,
-          ...(result.selectionSource && {
-            selectionSource: result.selectionSource,
-          }),
         }
+        variantRef.current = { weekStart: target, variant }
         dispatch({
           type: 'preview',
           preview: generated,
@@ -459,6 +479,7 @@ export function useAiMenuGeneration({
               reason: 'generate',
               retry: { targetWeekStart: target, draft },
               preview: previousPreview,
+              another,
             },
           })
       } finally {
@@ -484,11 +505,15 @@ export function useAiMenuGeneration({
     })
   }
 
+  // A rate limit has no retry button, so "Generate another" stays available to
+  // ask again later.
   const canRegenerate =
     state.phase === 'preview' ||
     (state.phase === 'error' &&
       Boolean(state.preview) &&
-      (state.reason === 'generate' || state.reason === 'in-progress'))
+      (state.reason === 'generate' ||
+        state.reason === 'in-progress' ||
+        (state.reason === 'rate-limited' && state.another === true)))
 
   // Regeneration and its retry retain the proposal until another succeeds.
   const regenerate = async () => {
@@ -511,16 +536,36 @@ export function useAiMenuGeneration({
       replacesSavedMenu: previousPreview.replacesSavedMenu,
       previousPreview,
       previousMenu: previousPreview.menu,
+      another: true,
     })
   }
 
   const retry = async () => {
     if (state.phase !== 'error') return
+    // With a proposal still on screen, retry repeats the request that failed.
     if (
       state.preview &&
-      (state.reason === 'generate' || state.reason === 'in-progress')
+      state.retry &&
+      (state.reason === 'generate' ||
+        state.reason === 'in-progress' ||
+        state.reason === 'rate-limited')
     ) {
-      await regenerate()
+      if (state.another) {
+        await regenerate()
+        return
+      }
+      if (
+        state.preview.userId !== identityRef.current ||
+        generationInFlightRef.current
+      )
+        return
+      await runGeneration({
+        requester: state.preview.userId,
+        target: state.retry.targetWeekStart,
+        draft: state.retry.draft,
+        replacesSavedMenu: state.preview.replacesSavedMenu,
+        previousPreview: state.preview,
+      })
       return
     }
     if (state.reason === 'stale-week' && state.expectedTargetWeekStart) {

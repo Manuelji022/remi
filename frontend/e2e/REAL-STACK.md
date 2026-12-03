@@ -15,7 +15,7 @@ Review regressions (documented before fixes): direct-PID SIGTERM can defer clean
 
 ## Running
 
-Requires Docker, an already cached `postgres:18` image (`docker pull postgres:18`
+Requires a Linux execution host, Docker, an already cached `postgres:18` image (`docker pull postgres:18`
 when preparing the machine), Node, pnpm, `curl`, `setsid`, `grep`, and the native
 `agent-browser` 0.38.2+ native Linux ELF CLI with Chromium installed (`agent-browser install`).
 Shell/JavaScript launchers are refused before Docker starts. For an npm/pnpm installation:
@@ -23,6 +23,11 @@ Shell/JavaScript launchers are refused before Docker starts. For an npm/pnpm ins
 ```bash
 export REAL_STACK_BROWSER_BIN="$(realpath "$(agent-browser skills path core)/../../bin/agent-browser-linux-x64")"
 ```
+
+agent-browser 0.45.0 ships the binary in a platform package instead. To use it
+without touching a global install, run `npm install agent-browser@0.45.0` in an
+empty directory and set `REAL_STACK_BROWSER_BIN` to the absolute path of its
+`node_modules/@agent-browser/cli-linux-x64-gnu/bin/agent-browser`.
 
 An ELF `agent-browser` already on PATH needs no override. `timeout`, `od`, and `pgrep`
 are also required for bounded cleanup and its regression check.
@@ -46,9 +51,7 @@ than a success artifact. Artifacts contain synthetic data and no session token.
 
 Unlike `AI-WEEKLY-MENU.md`'s intercepting harness, this exercises the actual
 TanStack server functions, Better Auth session lookup, migrations, recipe catalog,
-menu persistence, and PostgreSQL attempt/lease accounting. Application responses are never intercepted or replaced with HTTP fixtures. The browser domain allowlist blocks non-local requests. Only the AI provider is mocked, with the app's
-existing development-only flag. Short-circuit mock failures deliberately bypass
-the guard; only `ok` exercises real guard accounting.
+menu persistence, and PostgreSQL attempt/lease accounting. Application responses are never intercepted or replaced with HTTP fixtures. The browser domain allowlist blocks non-local requests. Without a mock parameter, generation runs the deterministic planner with no provider transport. The development-only flag enables failure/empty scenarios. Short-circuit mock failures deliberately bypass the guard; normal generations exercise real guard accounting.
 
 The runner clears the inherited environment, never loads the workspace dotenv
 files, and copies app inputs to a temporary directory excluding `.env*` and build
@@ -68,8 +71,7 @@ networking and disabled QUIC. This covers Chromium background requests as well a
 the app tab; public-hostname and literal-public-IP fetch probes must fail. The
 scenario records successful app-tab requests and rejects any non-loopback origin.
 The Node preload `network.mjs` rejects non-local TCP, UDP and DNS calls before
-modules load, including Vite workers. A real Gateway socket probe must fail; the
-mock still takes its existing development-only branch. These are runtime network
+modules load, including Vite workers. A public socket probe must fail. These are runtime network
 boundaries, not an OS firewall against malicious native addons or arbitrary child
 binaries. Docker itself uses its local daemon socket and only a cached image.
 
@@ -93,7 +95,7 @@ run contains no non-loopback HTTP/DNS/TCP requests or UDP payloads, including Ch
 
 All eight migrations run. Migration 0005 seeds 26 recipes only for
 `manueljialt@gmail.com`, so it skips this fresh database; the helper instead adds
-a known synthetic lunch and dinner to its own synthetic user.
+a known synthetic lunch and dinner to its own synthetic user. After the quota checks, the menu scenario resets accounting and seeds nine fixed-ID recipes per slot plus a saved current-week lunch/dinner to verify history avoidance.
 
 Session setup uses the app's `auth.$context.internalAdapter` and DB modules.
 Better Auth 1.7.10's `two-factor/verify-two-factor.mjs`, `valid()` path, creates a
@@ -102,7 +104,7 @@ is no separate per-session 2FA flag. The helper reproduces that terminal state
 with `twoFactorEnabled=true`, an adapter-created session, and the cookie name from
 the auth context. It signs the token exactly as Better Call does: HMAC-SHA256,
 base64 signature, `token.signature`, URI encoded. The browser receives that cookie
-via its native cookie command with HttpOnly; no init script modifies the app.
+via its native cookie command with HttpOnly; no init script supplies authentication. The menu scenario's init script only observes request bodies.
 The real `/api/auth/get-session` must return the seeded identity with 2FA enabled
 and must reject a tampered signature before any UI scenario runs. This bypasses
 proof of possession of an OTP; it does not test the email/OTP login flow.
@@ -111,7 +113,7 @@ The scenario keeps one authenticated document for the user journey and changes t
 
 Known limit: Chromium performs kernel route lookups using `connect()` on UDP sockets (for example an IPv6 reachability probe). Those packet-free route probes are not blocked and are not egress; the trace distinguishes them from TCP connections and verifies that no payload is sent on non-loopback UDP sockets. This harness is for trusted scenarios and binaries, not a host-wide firewall.
 
-Not covered: live AI Gateway, email delivery, real OTP login UI, concurrent browser
+Not covered: email delivery, real OTP login UI, concurrent browser
 sessions, hour expiry, timezone rollover or production-mode deployment. The
 isolated PostgreSQL guard harness remains useful for lock/concurrency cases.
 
@@ -119,7 +121,7 @@ isolated PostgreSQL guard harness remains useful for lock/concurrency cases.
 
 1. Copy `real-stack/ai-weekly-menu.scenario.js` to a new `*.scenario.js`.
 2. Export an async default function receiving the helper object.
-3. `open('ok')` loads the planner once, then switches the mock URL and discards previews through the UI.
+3. `open(undefined, 'Generate menu')` loads the planner once, then switches the mock URL and discards previews through the UI.
 4. `browser(args)` runs native agent-browser CLI commands and rejects failures.
 5. `click(name)` clicks an exact accessible button name.
 6. `wait(expression)` waits for a DOM condition; `evaluate(expression)` reads DOM data.
@@ -128,10 +130,20 @@ isolated PostgreSQL guard harness remains useful for lock/concurrency cases.
 9. `emit(description, evidence)` records PASS evidence; `artifact` names screenshots.
 10. Run `pnpm e2e:real-stack e2e/real-stack/your-name.scenario.js`; cookie setup is automatic.
 
-The same scenario also covers the Decisions adapter with an in-process fake Gateway (`?mock=ok` / `decision-invalid`); see [WEEKLY-MENU-DECISIONS.md](WEEKLY-MENU-DECISIONS.md#real-stack-decisions-run-mock-transport-added-with-this-e2e).
+Current planner failure modes and backend checks are recorded in [DETERMINISTIC-WEEKLY-MENU.md](DETERMINISTIC-WEEKLY-MENU.md).
 
-## Legacy removal PR A
+## Deterministic planner verification
 
-Failure modes are recorded before code changes in [WEEKLY-MENU-DECISIONS.md](WEEKLY-MENU-DECISIONS.md#legacy-removal-pr-a-historical-mock-failure-modes-2026-11-06-before-pr-b). All successful development mock generations now plan candidates and use fake Decisions transport (a singleton needs no transport); the dedicated Decisions scenario uses the shared `ok` scenario. No persistence, guard/lease, quota, stale-week, identity or cleanup assertion is relaxed; any required recipe-order assertion changes will be recorded here.
+The scenario generates twice from fresh flows with variant 0, checks identical menus, then checks that Generate another sends variant 1 and changes the proposal. It checks covered slots, owned catalog IDs and meal-slot compatibility, current-week history avoidance, manual editing without extra generation, and exact persisted menu/schedule equality. A read-only fetch observer installed before hydration records actual request payloads; it never replaces responses.
 
-Changed timing assertions: `ok` generations wait for the closed dialog and settled preview without requiring a transient skeleton or the removed 1.5-second delay. The initial singleton has no transport to delay; the production UI suite retains skeleton coverage and the server-boundary test checks slow transport timing. All saved IDs and attempt counts remain exact.
+On success, the additional artifact is `e2e/artifacts/deterministic-weekly-menu-results.json`, with fixed synthetic IDs and no timestamps, durations, ports or generated database IDs. Preview/accepted screenshots use the same stem. Verify repeatability from frontend:
+
+```bash
+pnpm e2e:real-stack e2e/real-stack/ai-weekly-menu.scenario.js
+cp e2e/artifacts/deterministic-weekly-menu-results.json /tmp/deterministic-weekly-menu-first.json
+pnpm e2e:real-stack e2e/real-stack/ai-weekly-menu.scenario.js
+shasum /tmp/deterministic-weekly-menu-first.json e2e/artifacts/deterministic-weekly-menu-results.json
+cmp /tmp/deterministic-weekly-menu-first.json e2e/artifacts/deterministic-weekly-menu-results.json
+```
+
+Observed on 2026-12-03 on Linux (Node 24.15.0, Docker 29.9.3, agent-browser 0.45.0): two consecutive runs passed, including cleanup, and produced byte-identical deterministic artifacts (SHA-256 `54fd0f69b06b2a9ddb5354119ef965ad83341c7701360468b4d5603d99f141f7`). `check-cleanup.sh failure` and `check-cleanup.sh term` also passed. The checksum depends on the target week, so only compare runs made for the same week. macOS cannot run this harness (BSD realpath rejects `-m`).

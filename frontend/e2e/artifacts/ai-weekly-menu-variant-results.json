@@ -1,0 +1,49 @@
+[
+  {
+    "scenario": "Generate another without edits sends one request with previousMenu and shows the skeleton",
+    "verdict": "PASS"
+  },
+  {
+    "scenario": "Retry after generate preserves the edited proposal and confirmed schedule",
+    "verdict": "PASS"
+  },
+  {
+    "scenario": "Retry after in-progress preserves the edited proposal and confirmed schedule",
+    "verdict": "PASS"
+  },
+  {
+    "scenario": "rate-limited Generate another keeps the proposal; retry after a failed first generation has no previousMenu",
+    "verdict": "PASS"
+  },
+  {
+    "suite": "AI Weekly Menu browser checks",
+    "verdict": "PASS",
+    "evidence": {
+      "success": true,
+      "data": {
+        "lifecycle": {
+          "effectiveLaunch": {
+            "browserLaunched": true,
+            "engine": "chrome",
+            "launchHash": 13067613741551049000
+          },
+          "launched": false,
+          "relaunchedBrowser": false,
+          "restartedBackground": false,
+          "restoreStatus": "not_configured",
+          "reused": true,
+          "saveStatus": "not_attempted"
+        },
+        "origin": "http://127.0.0.1:3101/weekly-menu-planner?scenario=ready",
+        "result": {
+          "fixture": "ready",
+          "generationRequests": 3,
+          "saveRequests": 0,
+          "targetWeekStart": "2026-12-07"
+        }
+      },
+      "error": null
+    },
+    "scope": "Four variant contract scenarios only"
+  }
+]

@@ -1,0 +1,325 @@
+{
+  "scenario": "deterministic-weekly-menu",
+  "verdict": "PASS",
+  "userId": "real-stack-user",
+  "catalog": [
+    {
+      "id": "det-dinner-0",
+      "slots": [
+        "dinner"
+      ]
+    },
+    {
+      "id": "det-dinner-1",
+      "slots": [
+        "dinner"
+      ]
+    },
+    {
+      "id": "det-dinner-2",
+      "slots": [
+        "dinner"
+      ]
+    },
+    {
+      "id": "det-dinner-3",
+      "slots": [
+        "dinner"
+      ]
+    },
+    {
+      "id": "det-dinner-4",
+      "slots": [
+        "dinner"
+      ]
+    },
+    {
+      "id": "det-dinner-5",
+      "slots": [
+        "dinner"
+      ]
+    },
+    {
+      "id": "det-dinner-6",
+      "slots": [
+        "dinner"
+      ]
+    },
+    {
+      "id": "det-dinner-7",
+      "slots": [
+        "dinner"
+      ]
+    },
+    {
+      "id": "det-dinner-8",
+      "slots": [
+        "dinner"
+      ]
+    },
+    {
+      "id": "det-lunch-0",
+      "slots": [
+        "lunch"
+      ]
+    },
+    {
+      "id": "det-lunch-1",
+      "slots": [
+        "lunch"
+      ]
+    },
+    {
+      "id": "det-lunch-2",
+      "slots": [
+        "lunch"
+      ]
+    },
+    {
+      "id": "det-lunch-3",
+      "slots": [
+        "lunch"
+      ]
+    },
+    {
+      "id": "det-lunch-4",
+      "slots": [
+        "lunch"
+      ]
+    },
+    {
+      "id": "det-lunch-5",
+      "slots": [
+        "lunch"
+      ]
+    },
+    {
+      "id": "det-lunch-6",
+      "slots": [
+        "lunch"
+      ]
+    },
+    {
+      "id": "det-lunch-7",
+      "slots": [
+        "lunch"
+      ]
+    },
+    {
+      "id": "det-lunch-8",
+      "slots": [
+        "lunch"
+      ]
+    }
+  ],
+  "historyRecipeIds": [
+    "det-lunch-0",
+    "det-dinner-0"
+  ],
+  "variants": [
+    0,
+    0,
+    1
+  ],
+  "first": [
+    [
+      null,
+      "det-dinner-1"
+    ],
+    [
+      "det-lunch-2",
+      "det-dinner-2"
+    ],
+    [
+      "det-lunch-3",
+      "det-dinner-3"
+    ],
+    [
+      "det-lunch-4",
+      "det-dinner-4"
+    ],
+    [
+      "det-lunch-5",
+      "det-dinner-5"
+    ],
+    [
+      "det-lunch-6",
+      "det-dinner-6"
+    ],
+    [
+      "det-lunch-7",
+      "det-dinner-7"
+    ]
+  ],
+  "repeated": [
+    [
+      null,
+      "det-dinner-1"
+    ],
+    [
+      "det-lunch-2",
+      "det-dinner-2"
+    ],
+    [
+      "det-lunch-3",
+      "det-dinner-3"
+    ],
+    [
+      "det-lunch-4",
+      "det-dinner-4"
+    ],
+    [
+      "det-lunch-5",
+      "det-dinner-5"
+    ],
+    [
+      "det-lunch-6",
+      "det-dinner-6"
+    ],
+    [
+      "det-lunch-7",
+      "det-dinner-7"
+    ]
+  ],
+  "another": [
+    [
+      null,
+      "det-dinner-6"
+    ],
+    [
+      "det-lunch-4",
+      "det-dinner-5"
+    ],
+    [
+      "det-lunch-7",
+      "det-dinner-4"
+    ],
+    [
+      "det-lunch-6",
+      "det-dinner-3"
+    ],
+    [
+      "det-lunch-8",
+      "det-dinner-2"
+    ],
+    [
+      "det-lunch-1",
+      "det-dinner-1"
+    ],
+    [
+      "det-lunch-5",
+      "det-dinner-8"
+    ]
+  ],
+  "edited": [
+    [
+      null,
+      "det-dinner-6"
+    ],
+    [
+      "det-lunch-4",
+      "det-dinner-0"
+    ],
+    [
+      "det-lunch-7",
+      "det-dinner-4"
+    ],
+    [
+      "det-lunch-6",
+      "det-dinner-3"
+    ],
+    [
+      "det-lunch-8",
+      "det-dinner-2"
+    ],
+    [
+      "det-lunch-1",
+      "det-dinner-1"
+    ],
+    [
+      "det-lunch-5",
+      "det-dinner-8"
+    ]
+  ],
+  "persisted": [
+    {
+      "day": "Monday",
+      "context": "office",
+      "scope": "dinner",
+      "lunch_recipe_id": null,
+      "dinner_recipe_id": "det-dinner-6"
+    },
+    {
+      "day": "Tuesday",
+      "context": null,
+      "scope": "both",
+      "lunch_recipe_id": "det-lunch-4",
+      "dinner_recipe_id": "det-dinner-0"
+    },
+    {
+      "day": "Wednesday",
+      "context": null,
+      "scope": "both",
+      "lunch_recipe_id": "det-lunch-7",
+      "dinner_recipe_id": "det-dinner-4"
+    },
+    {
+      "day": "Thursday",
+      "context": null,
+      "scope": "both",
+      "lunch_recipe_id": "det-lunch-6",
+      "dinner_recipe_id": "det-dinner-3"
+    },
+    {
+      "day": "Friday",
+      "context": null,
+      "scope": "both",
+      "lunch_recipe_id": "det-lunch-8",
+      "dinner_recipe_id": "det-dinner-2"
+    },
+    {
+      "day": "Saturday",
+      "context": null,
+      "scope": "both",
+      "lunch_recipe_id": "det-lunch-1",
+      "dinner_recipe_id": "det-dinner-1"
+    },
+    {
+      "day": "Sunday",
+      "context": null,
+      "scope": "both",
+      "lunch_recipe_id": "det-lunch-5",
+      "dinner_recipe_id": "det-dinner-8"
+    }
+  ],
+  "assertions": [
+    {
+      "name": "same user, week, schedule and variant 0 produce identical menus",
+      "verdict": "PASS"
+    },
+    {
+      "name": "both fresh flows carry variant 0 without a mock parameter",
+      "verdict": "PASS"
+    },
+    {
+      "name": "Generate another carries variant 1 and changes the proposal",
+      "verdict": "PASS"
+    },
+    {
+      "name": "covered slots stay empty; every home assignment belongs to the owned catalog and fits its slot",
+      "verdict": "PASS"
+    },
+    {
+      "name": "current-week recipes are avoided with ample fresh alternatives",
+      "verdict": "PASS"
+    },
+    {
+      "name": "manual edit changes only one slot without another generation request or attempt",
+      "verdict": "PASS"
+    },
+    {
+      "name": "Accept persists exactly the visible edited menu and schedule in PostgreSQL",
+      "verdict": "PASS"
+    }
+  ]
+}
