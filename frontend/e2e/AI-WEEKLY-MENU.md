@@ -12,7 +12,7 @@ The complete production-build UI run passed all 54 scenarios (55 PASS result ent
 
 Use agent-browser 0.45.0 for the CLI runner below. Version 0.38.2 reproduced the known pointer-driven meal swap timeout on two full runs (3 PASS, 1 FAIL each); a subsequent partial run (6 PASS, 1 SKIP, 1 FAIL) encountered a daemon read error during an in-page swap. A focused run of all four variant contract scenarios passed and is recorded in `artifacts/ai-weekly-menu-variant-results.json`. The tour screenshot now uses the existing absolute-path screenshot helper so it does not depend on the daemon working directory.
 
-Real-stack execution was attempted twice and is BLOCKED on macOS before setup: BSD realpath rejects `-m`, and the runner also mandates Linux ELF agent-browser and setsid. There is no authorized Linux host for this run; no deterministic real-stack artifact or byte-equality evidence was produced. See [REAL-STACK.md](REAL-STACK.md) for the exact Linux commands. Historical dated verification sections below do not describe the current deterministic planner.
+The real-stack scenario cannot run on macOS (BSD realpath rejects `-m`, and the runner mandates a Linux ELF agent-browser and `setsid`). It passed twice in a row on Linux on 2026-12-03 with byte-identical deterministic artifacts; see [REAL-STACK.md](REAL-STACK.md). Historical dated verification sections below do not describe the current deterministic planner.
 
 ## Failure cases documented before production implementation
 

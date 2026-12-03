@@ -25,6 +25,10 @@ The 0.38.2 CLI reproduced the known pointer-driven meal swap timeout on two full
 - `frontend/e2e/artifacts/ai-weekly-menu-variant-results.json`: focused variant run, 5 PASS entries; summary explicitly scopes it to four scenarios.
 - `frontend/e2e/artifacts/deterministic-weekly-menu-results.json`: **NOT PRODUCED / BLOCKED**, pending Linux execution.
 
+## Linux follow-up — 2026-12-03
+
+The blocked real-stack verification below has since run on Linux. Three harness defects were fixed: preview days were matched to saved rows by visible label (now by `data-day` index); the history fixture seeded only Monday of the saved current week, which the app rejects as unreadable (now all seven days); and the second fresh flow waited for "Regenerate menu" while viewing the unsaved next week (now "Generate menu"). Two consecutive runs then passed with byte-identical `deterministic-weekly-menu-results.json` (SHA-256 `54fd0f69b06b2a9ddb5354119ef965ad83341c7701360468b4d5603d99f141f7`), using agent-browser 0.45.0. Both cleanup checks passed. The text below is the original macOS report.
+
 ## Linux execution still required
 
 Both requested invocations of `pnpm e2e:real-stack e2e/real-stack/ai-weekly-menu.scenario.js` were attempted on macOS and exited 1 before setup: `realpath: illegal option -- m`, `FAIL real-stack runner at line 8`. Docker Desktop was started, but this runner also requires native Linux ELF agent-browser and `setsid`. The coordinator instructed this worker to preserve isolation and report this as blocked; no authorized Linux host was available. No real-stack assertions, new database persistence evidence, deterministic artifact, `shasum` equality or `cmp` equality were verified. Existing tracked real-stack artifacts are historical, not evidence for this change.

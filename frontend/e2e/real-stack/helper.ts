@@ -209,7 +209,19 @@ try {
       current.setUTCDate(current.getUTCDate() - ((current.getUTCDay() + 6) % 7))
       const weekStart = current.toISOString().slice(0, 10)
       await sql`insert into weekly_menu (id,user_id,week_start) values ('det-history',${userId},${weekStart})`
-      await sql`insert into weekly_menu_day (id,weekly_menu_id,user_id,day,context,scope,lunch_recipe_id,dinner_recipe_id) values ('det-history-monday','det-history',${userId},'Monday',null,'both','det-lunch-0','det-dinner-0')`
+      // A saved week is only readable with all seven days, as the app writes it.
+      for (const day of [
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday',
+      ]) {
+        const monday = day === 'Monday'
+        await sql`insert into weekly_menu_day (id,weekly_menu_id,user_id,day,context,scope,lunch_recipe_id,dinner_recipe_id) values (${`det-history-${day}`},'det-history',${userId},${day},null,'both',${monday ? 'det-lunch-0' : null},${monday ? 'det-dinner-0' : null})`
+      }
       return {
         historyRecipeIds: ['det-lunch-0', 'det-dinner-0'],
         catalog: Array.from(

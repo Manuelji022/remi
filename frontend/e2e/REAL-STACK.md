@@ -24,6 +24,11 @@ Shell/JavaScript launchers are refused before Docker starts. For an npm/pnpm ins
 export REAL_STACK_BROWSER_BIN="$(realpath "$(agent-browser skills path core)/../../bin/agent-browser-linux-x64")"
 ```
 
+agent-browser 0.45.0 ships the binary in a platform package instead. To use it
+without touching a global install, run `npm install agent-browser@0.45.0` in an
+empty directory and set `REAL_STACK_BROWSER_BIN` to the absolute path of its
+`node_modules/@agent-browser/cli-linux-x64-gnu/bin/agent-browser`.
+
 An ELF `agent-browser` already on PATH needs no override. `timeout`, `od`, and `pgrep`
 are also required for bounded cleanup and its regression check.
 
@@ -141,4 +146,4 @@ shasum /tmp/deterministic-weekly-menu-first.json e2e/artifacts/deterministic-wee
 cmp /tmp/deterministic-weekly-menu-first.json e2e/artifacts/deterministic-weekly-menu-results.json
 ```
 
-Observed on 2026-12-03: both required invocations failed before setup on macOS because BSD realpath rejects `-m` (run.sh line 8). Docker Desktop was started, but the runner also requires Linux ELF agent-browser and setsid. No new real-stack artifact or byte-identical checksum evidence was produced; the scenarios remain unverified on Linux.
+Observed on 2026-12-03 on Linux (Node 24.15.0, Docker 29.9.3, agent-browser 0.45.0): two consecutive runs passed, including cleanup, and produced byte-identical deterministic artifacts (SHA-256 `54fd0f69b06b2a9ddb5354119ef965ad83341c7701360468b4d5603d99f141f7`). `check-cleanup.sh failure` and `check-cleanup.sh term` also passed. The checksum depends on the target week, so only compare runs made for the same week. macOS cannot run this harness (BSD realpath rejects `-m`).
