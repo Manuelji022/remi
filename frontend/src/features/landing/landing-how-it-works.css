@@ -323,8 +323,7 @@
     border: 1.5px dashed var(--color-ink);
   }
 
-  .landing-how-plan,
-  .landing-how-toast {
+  .landing-how-plan {
     position: absolute;
     display: flex;
     align-items: center;
@@ -341,27 +340,6 @@
     block-size: var(--size-control-lg);
     padding-inline: var(--spacing-5);
     font-size: var(--text-callout);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .landing-how-toast {
-    inset-block-end: var(--spacing-4);
-    inset-inline-end: var(--spacing-4);
-    gap: 14px;
-    block-size: var(--size-control);
-    padding-inline: 18px var(--spacing-2);
-    font-size: 14px;
-    font-weight: var(--font-weight-medium);
-  }
-
-  .landing-how-toast > span {
-    display: flex;
-    align-items: center;
-    block-size: 30px;
-    padding-inline: var(--spacing-3);
-    border-radius: var(--radius-pill);
-    background: var(--color-gray-800);
-    font-size: var(--text-caption);
     font-weight: var(--font-weight-semibold);
   }
 
@@ -611,11 +589,6 @@
     .landing-how-plan {
       inset-block-start: var(--spacing-8);
       inset-inline-start: var(--spacing-8);
-    }
-
-    .landing-how-toast {
-      inset-block-end: var(--spacing-8);
-      inset-inline-end: var(--spacing-8);
     }
 
     .landing-how-ticket {

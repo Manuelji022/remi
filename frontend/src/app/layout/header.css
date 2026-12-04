@@ -28,7 +28,7 @@
     flex: none;
     min-block-size: var(--size-hit);
     border-radius: var(--radius-mark);
-    color: var(--color-action);
+    color: var(--color-pop);
     font-family: var(--font-display);
     font-size: 24px;
     font-weight: var(--font-weight-extrabold);
@@ -110,10 +110,6 @@
      Start for free shows on phone too. Paper: Landing page / Nav. */
   .site-header[data-landing] {
     background: var(--color-bg-page);
-  }
-
-  .site-header[data-landing] .header-logo {
-    color: var(--color-pop);
   }
 
   /* Section links: desktop only, centred between wordmark and buttons. On

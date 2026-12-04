@@ -6,7 +6,6 @@ import './landing-faq.css'
 const ITEMS = [
   { question: 'landing.faqCostQuestion', answer: 'landing.faqCostAnswer' },
   { question: 'landing.faqAwayQuestion', answer: 'landing.faqAwayAnswer' },
-  { question: 'landing.faqSharedQuestion', answer: 'landing.faqSharedAnswer' },
   {
     question: 'landing.faqRecipesQuestion',
     answer: 'landing.faqRecipesAnswer',

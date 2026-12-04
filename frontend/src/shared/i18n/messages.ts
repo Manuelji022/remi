@@ -473,8 +473,6 @@ export const messages = {
     'landing.howNoteSubtitle': 'The one that never fails',
     'landing.howTypedDish': 'Potato omele',
     'landing.howPlanWeek': 'Plan week',
-    'landing.howWeekPlanned': 'Week planned',
-    'landing.howUndo': 'Undo',
     'landing.howDayMon': 'Mon',
     'landing.howDayTue': 'Tue',
     'landing.howDayWed': 'Wed',
@@ -541,9 +539,6 @@ export const messages = {
     'landing.faqAwayQuestion': 'What if I’m eating out or have leftovers?',
     'landing.faqAwayAnswer':
       'Mark that day as “Eat out” in the weekly schedule and choose whether you’ll have lunch or dinner at home. Remi won’t plan the other one. There’s no leftovers option yet, but before you save a new menu you can leave that meal without a recipe.',
-    'landing.faqSharedQuestion': 'Can I use it with my partner or family?',
-    'landing.faqSharedAnswer':
-      'For now, each account is for one person: there are no shared accounts or invites yet. You can still plan the menu with everyone at home in mind.',
     'landing.faqRecipesQuestion': 'Do I have to find new recipes?',
     'landing.faqRecipesAnswer':
       'No. Remi works with the dishes you already cook. One lunch and one dinner are enough to start, and with five or more your week gets more variety.',
@@ -1023,8 +1018,6 @@ export const messages = {
     'landing.howNoteSubtitle': 'El que siempre sale bien',
     'landing.howTypedDish': 'Tortilla de pata',
     'landing.howPlanWeek': 'Planear semana',
-    'landing.howWeekPlanned': 'Semana planeada',
-    'landing.howUndo': 'Deshacer',
     'landing.howDayMon': 'Lun',
     'landing.howDayTue': 'Mar',
     'landing.howDayWed': 'Mié',
@@ -1091,9 +1084,6 @@ export const messages = {
     'landing.faqAwayQuestion': '¿Y si un día como fuera o tengo sobras?',
     'landing.faqAwayAnswer':
       'Marca ese día como «Comer fuera» en la agenda semanal y elige si en casa harás la comida o la cena. Remi no planifica la otra. Para las sobras aún no hay una opción propia, pero antes de guardar un menú nuevo puedes dejar esa comida sin receta.',
-    'landing.faqSharedQuestion': '¿Puedo usarlo con mi pareja o mi familia?',
-    'landing.faqSharedAnswer':
-      'De momento, cada cuenta es para una persona: todavía no hay cuentas compartidas ni invitaciones. Eso sí, puedes montar el menú pensando en toda la casa.',
     'landing.faqRecipesQuestion': '¿Tengo que buscar recetas nuevas?',
     'landing.faqRecipesAnswer':
       'No. Remi trabaja con los platos que ya cocinas. Para empezar basta con uno de comida y otro de cena, y con cinco o más tu semana será más variada.',
