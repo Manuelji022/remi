@@ -216,7 +216,7 @@ export const weeklyMenuDay = pgTable(
     ),
     check(
       'weeklyMenuDay_scope_check',
-      sql`${table.scope} in ('lunch', 'dinner', 'both')`,
+      sql`${table.scope} in ('lunch', 'dinner', 'both', 'none')`,
     ),
   ],
 )
