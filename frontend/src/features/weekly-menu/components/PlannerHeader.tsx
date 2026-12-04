@@ -9,7 +9,6 @@ interface PlannerHeaderProps {
   isWriting: boolean
   canWrite: boolean
   hasPreview: boolean
-  preferenceCount: number
   shoppingCount: number
   isShoppingDisabled: boolean
   isShoppingOpen: boolean
@@ -22,7 +21,6 @@ interface PlannerHeaderProps {
     onUnlock: (weekStart: string) => void
   }
   onNavigate: (offset: number) => void
-  onOpenPreferences: () => void
   onOpenShopping: () => void
   onAddRecipes: () => void
   onGenerateMenu: () => void
@@ -31,7 +29,7 @@ interface PlannerHeaderProps {
 
 export function PlannerHeader(props: PlannerHeaderProps) {
   const { t } = useI18n()
-  const preferencesRef = useRef<HTMLButtonElement>(null)
+  const generateRef = useRef<HTMLButtonElement | null>(null)
   const { weekOffset, lock } = props
   const kicker =
     weekOffset === 0
@@ -91,13 +89,16 @@ export function PlannerHeader(props: PlannerHeaderProps) {
             isLocked={lock.isLocked}
             onUnlock={() => {
               lock.onUnlock(lock.weekStart)
-              preferencesRef.current?.focus()
+              generateRef.current?.focus()
             }}
           />
         )}
       </div>
       <Button
-        ref={props.onGenerateButtonRef}
+        ref={(button) => {
+          generateRef.current = button
+          props.onGenerateButtonRef(button)
+        }}
         className="planner-generate"
         variant="brand"
         size="xl"
@@ -123,15 +124,6 @@ export function PlannerHeader(props: PlannerHeaderProps) {
       <div className="planner-tools" aria-label={t('planner.actionsLabel')}>
         <Button leadingIcon="add" onClick={props.onAddRecipes}>
           {t('planner.addRecipes')}
-        </Button>
-        <Button
-          ref={preferencesRef}
-          leadingIcon="settings"
-          count={hasAction(props.preferenceCount)}
-          onClick={props.onOpenPreferences}
-          disabled={!props.canWrite || props.isWriting || props.hasPreview}
-        >
-          {t('planner.preferences')}
         </Button>
         <Button
           leadingIcon="shopping-list"

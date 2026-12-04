@@ -11,16 +11,15 @@ node e2e/harness.runner.js e2e/<name>.browser.js <session> e2e/artifacts/<result
 agent-browser --session <session> close
 ```
 
-| Harness `<name>`          | Port | Path                                  | Session            | Results                        |
-| ------------------------- | ---- | ------------------------------------- | ------------------ | ------------------------------ |
-| `week-lock`               | 3102 | `/weekly-menu-planner?scenario=ready` | `remi-week-lock`   | `week-lock-results.json`       |
-| `ai-weekly-menu`          | 3101 | `/weekly-menu-planner?scenario=ready` | `remi-ai-menu`     | `ai-weekly-menu-results.json`  |
-| `planner-reliability`     | 3101 | `/weekly-menu-planner`                | `remi-reliability` | `results.json`                 |
-| `recipe-menu-consistency` | 3101 | `/weekly-menu-planner`                | `remi-recipe`      | `recipe-menu-consistency.json` |
+| Harness `<name>`      | Port | Path                                  | Session            | Results                       |
+| --------------------- | ---- | ------------------------------------- | ------------------ | ----------------------------- |
+| `week-lock`           | 3102 | `/weekly-menu-planner?scenario=ready` | `remi-week-lock`   | `week-lock-results.json`      |
+| `ai-weekly-menu`      | 3101 | `/weekly-menu-planner?scenario=ready` | `remi-ai-menu`     | `ai-weekly-menu-results.json` |
+| `planner-reliability` | 3101 | `/weekly-menu-planner`                | `remi-reliability` | `results.json`                |
 
 The runner exits non-zero if any scenario fails. Harnesses drive the UI by accessible role and
-name where possible (the shopping list is a dialog opened by the header's "Shopping list" button, day-context chips are `button[aria-pressed]`,
-planning scope is a `radiogroup`, "New recipe" opens in a dialog sheet); the remaining CSS
+name where possible (the shopping list is a dialog opened by the header's "Shopping list" button, and each meal
+on the plan-week screen is a `radiogroup`); the remaining CSS
 selectors are layout hooks without an accessible equivalent.
 
 # Planner reliability verification results

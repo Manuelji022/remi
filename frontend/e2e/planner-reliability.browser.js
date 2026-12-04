@@ -7,8 +7,6 @@ const shell = 'document.querySelector(".planner-shell")'
 const primary = (label) =>
   `Array.from(document.querySelectorAll('button')).find(button => button.textContent.trim() === ${JSON.stringify(label)})`
 const grid = 'document.querySelector(".planner-day-grid")'
-const dialog = 'document.querySelector("dialog[aria-labelledby=preferences-panel-title]")'
-const save = `Array.from(${dialog}.querySelectorAll('button')).find(button => ['Save preferences', 'Saving preferences...'].includes(button.textContent.trim()))`
 const retryButton = `document.querySelector('[role="alert"] button')`
 const currentDinner = `${grid}?.innerText.includes('Saved dinner ' + ${fixture}.reads.find(r=>r.kind==='load').weekStart)`
 const click = (name) => ['find', 'role', 'button', 'click', '--name', name, '--exact']
@@ -144,32 +142,6 @@ await scenario('failed generation retains menu and retry reaches a preview', [
   assert(`${grid}.innerText.includes('Saved dinner') && ${fixture}.writes.length===0`, 'discard restores the saved menu without persistence'),
 ])
 
-await scenario('schedule failure retains draft; pending retry is guarded and succeeds', [
-  open('ready'),
-  wait(currentDinner),
-  click('Next week'),
-  wait(`${grid}.innerText.includes('Saved dinner')`),
-  click('Preferences'),
-  ['click', '#preferences-schedule-panel .panel-day-card:first-child button[aria-pressed]:first-child'],
-  evaluate(`${fixture}.failSave=true`),
-  click('Save preferences'),
-  text('Could not confirm your preferences were saved.'),
-  assert(
-    `${dialog}.querySelector('.panel-day-card:first-child button[aria-pressed]:first-child').getAttribute('aria-pressed')==='true' && !document.querySelector('.day-card-header .badge') && ${fixture}.writes.at(-1).payload.includes('saved-dinner')`,
-    'failed save preserves draft, assigned dinner, and last loaded menu',
-  ),
-  evaluate(`${fixture}.failSave=false;${fixture}.hold.save=true`),
-  click('Save preferences'),
-  wait(`Boolean(${fixture}.release.save)`),
-  assert(
-    `${save}.disabled && ${dialog}.querySelector('fieldset').disabled && ${dialog}.innerText.includes('Saving preferences...') && ${fixture}.writes.length===2`,
-    'pending schedule save is visible and guarded',
-  ),
-  evaluate(`${fixture}.hold.save=false;${fixture}.release.save()`),
-  text('Preferences saved.'),
-  assert(`!${dialog} && ${grid}.innerText.includes('Saved dinner') && document.querySelector('.day-card-header .badge')?.textContent==='Office'`, 'retry confirms saved schedule'),
-])
-
 for (const failed of [false, true]) {
   await scenario(`late ${failed ? 'failed' : 'successful'} read cannot replace another week`, [
     open('ready'),
@@ -243,7 +215,7 @@ await scenario('successful empty read permits first generation', [
   text('Nothing planned this week.'),
 ])
 
-await scenario('Spanish load/save failures and recovery are localized', [
+await scenario('Spanish load failure and recovery are localized', [
   open('load-error', '/es'),
   text('No se pudo cargar esta semana'),
   evaluate(`${fixture}.failLoad=false`),
@@ -251,14 +223,4 @@ await scenario('Spanish load/save failures and recovery are localized', [
   wait(currentDinner),
   click('Semana siguiente'),
   wait(`${grid}.innerText.includes('Saved dinner')`),
-  click('Preferencias'),
-  ['click', '#preferences-schedule-panel .panel-day-card:first-child button[aria-pressed]:first-child'],
-  evaluate(`${fixture}.failSave=true`),
-  click('Guardar preferencias'),
-  text('No se pudo confirmar el guardado de tus preferencias.'),
-  assert(`${dialog}.querySelector('.panel-day-card:first-child button[aria-pressed]:first-child').getAttribute('aria-pressed')==='true'`, 'Spanish failure retains draft'),
-  evaluate(`${fixture}.failSave=false`),
-  click('Guardar preferencias'),
-  text('Preferencias guardadas.'),
-  assert(`!${dialog} && document.querySelector('.day-card-header .badge')?.textContent==='Oficina'`, 'Spanish retry succeeds'),
 ])

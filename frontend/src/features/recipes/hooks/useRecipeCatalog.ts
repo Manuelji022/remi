@@ -7,20 +7,7 @@ import {
 } from '#/features/recipes/functions'
 import type { Recipe, RecipeInput } from '#/features/recipes/recipe'
 
-interface UseRecipeCatalogOptions {
-  userId: string | undefined
-  legacyPending?: boolean
-  /** Refreshes whatever else shows recipes, such as the planner week. */
-  onRecipeMutation?: () => Promise<void>
-  onRecipeMutationPendingChange?: (pending: boolean) => void
-}
-
-export function useRecipeCatalog({
-  userId,
-  legacyPending = false,
-  onRecipeMutation,
-  onRecipeMutationPendingChange,
-}: UseRecipeCatalogOptions) {
+export function useRecipeCatalog({ userId }: { userId: string | undefined }) {
   const [recipes, setRecipes] = useState<Recipe[] | null>(null)
   const [actionFailed, setActionFailed] = useState(false)
   const [isAddingRecipe, setIsAddingRecipe] = useState(false)
@@ -49,7 +36,7 @@ export function useRecipeCatalog({
     return () => {
       cancelled = true
     }
-  }, [userId, legacyPending])
+  }, [userId])
 
   function addRecipe(input: RecipeInput) {
     return write(
@@ -75,28 +62,17 @@ export function useRecipeCatalog({
 
     addingRecipe.current = true
     setIsAddingRecipe(true)
-    onRecipeMutationPendingChange?.(true)
 
     try {
-      let recipe: Recipe
-      try {
-        recipe = await request()
-      } catch (error) {
-        setActionFailed(true)
-        throw error
-      }
-
+      const recipe = await request()
       setRecipes((current) => merge(current ?? [], recipe))
       setActionFailed(false)
-      try {
-        await onRecipeMutation?.()
-      } catch {
-        setActionFailed(true)
-      }
+    } catch (error) {
+      setActionFailed(true)
+      throw error
     } finally {
       addingRecipe.current = false
       setIsAddingRecipe(false)
-      onRecipeMutationPendingChange?.(false)
     }
   }
 
@@ -105,7 +81,6 @@ export function useRecipeCatalog({
     if (deletingIds.current.has(recipeId)) return false
 
     deletingIds.current.add(recipeId)
-    onRecipeMutationPendingChange?.(true)
 
     try {
       await deleteRecipe({ data: { id: recipeId } })
@@ -114,18 +89,12 @@ export function useRecipeCatalog({
           current?.filter((recipe) => recipe.id !== recipeId) ?? null,
       )
       setActionFailed(false)
-      try {
-        await onRecipeMutation?.()
-      } catch {
-        setActionFailed(true)
-      }
       return true
     } catch {
       setActionFailed(true)
       return false
     } finally {
       deletingIds.current.delete(recipeId)
-      onRecipeMutationPendingChange?.(false)
     }
   }
 

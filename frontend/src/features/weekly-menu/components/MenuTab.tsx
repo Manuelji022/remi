@@ -2,7 +2,7 @@ import { Fragment, useId, useMemo, useState } from 'react'
 import { DayCard } from './DayCard'
 import { GhostWeek } from './GhostWeek'
 import { PastDaysToggle } from './PastDaysToggle'
-import { Button, EmptyState } from '#/components/primitives'
+import { EmptyState } from '#/components/primitives'
 import { DAYS, isWeekend } from '#/features/weekly-menu/constants'
 import type { Day } from '#/features/weekly-menu/constants'
 import { dayTiming, showMenuDay } from '#/features/weekly-menu/week'
@@ -18,8 +18,6 @@ interface MenuTabProps {
   /** What the empty week needs: its dates and the way to set its schedule. */
   emptyWeek?: {
     weekStart: string
-    canSetSchedule: boolean
-    onSetSchedule: () => void
   }
   recipeNames: Record<string, string>
   isSignedIn: boolean
@@ -74,22 +72,7 @@ export function MenuTab({
     return (
       <>
         {emptyWeek && <GhostWeek weekStart={emptyWeek.weekStart} />}
-        <EmptyState
-          icon="let-remi-choose"
-          title={t('planner.emptyTitle')}
-          action={
-            emptyWeek && (
-              <Button
-                variant="secondary"
-                leadingIcon="week"
-                disabled={!emptyWeek.canSetSchedule}
-                onClick={emptyWeek.onSetSchedule}
-              >
-                {t('planner.setSchedule')}
-              </Button>
-            )
-          }
-        >
+        <EmptyState icon="let-remi-choose" title={t('planner.emptyTitle')}>
           <p>{t('planner.emptyBody')}</p>
           {!isSignedIn && <p>{t('planner.aiSignInRequired')}</p>}
         </EmptyState>

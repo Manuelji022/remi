@@ -1,11 +1,5 @@
 import type { useAiMenuGeneration } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
 import type { usePlannerWeek } from '#/features/weekly-menu/hooks/usePlannerWeek'
-import type { Preferences } from '#/features/weekly-menu/types'
-import {
-  applySchedule,
-  assignRecipesToWeek,
-  emptyMenu,
-} from '#/features/weekly-menu/week'
 
 // Plain selectors behind the planner view-state hooks (no React state).
 
@@ -37,7 +31,6 @@ export function selectCanAcceptPreview(flags: {
   previewCatalogReady: boolean
   isSessionPending: boolean
   isHydrated: boolean
-  isRecipeMutationPending: boolean
   isWriting: boolean
 }) {
   return Boolean(
@@ -46,7 +39,6 @@ export function selectCanAcceptPreview(flags: {
     flags.previewCatalogReady &&
     !flags.isSessionPending &&
     flags.isHydrated &&
-    !flags.isRecipeMutationPending &&
     !flags.isWriting,
   )
 }
@@ -73,16 +65,12 @@ export function selectWriteState(
   currentAction: PlannerWeek['action'] | null,
   aiGeneration: AiGeneration,
 ) {
-  const isSavingPreferences =
-    currentAction?.kind === 'save' && currentAction.status === 'pending'
   const isAcceptingPreview =
     currentAction?.kind === 'accept' && currentAction.status === 'pending'
   return {
-    isSavingPreferences,
     isAcceptingPreview,
     isWriting:
       aiGeneration.isGenerating ||
-      isSavingPreferences ||
       isAcceptingPreview ||
       aiGeneration.isPreparing ||
       aiGeneration.isSaving,
@@ -94,13 +82,11 @@ export function selectLoadState({
   data,
   isHydrated,
   isSessionPending,
-  isRecipeMutationPending,
 }: {
   userId: string | undefined
   data: PlannerWeek['data']
   isHydrated: boolean
   isSessionPending: boolean
-  isRecipeMutationPending: boolean
 }) {
   const isLoading =
     !isHydrated ||
@@ -111,10 +97,7 @@ export function selectLoadState({
     isLoading,
     loadFailed,
     canWrite:
-      !isLoading &&
-      !loadFailed &&
-      !isRecipeMutationPending &&
-      (!userId || data?.status === 'ready'),
+      !isLoading && !loadFailed && (!userId || data?.status === 'ready'),
   }
 }
 
@@ -134,24 +117,12 @@ export function selectVisibleMenu({
   userId,
   readyData,
   currentPreview,
-  guestGridOpen,
-  savedPreferences,
-  viewedWeek,
 }: {
   userId: string | undefined
   readyData: ReadyData | null
   currentPreview: CurrentPreview
-  guestGridOpen: boolean
-  savedPreferences: Preferences
-  viewedWeek: string
 }) {
   if (currentPreview) return currentPreview.menu
-  if (userId) {
-    return readyData?.week.hasSavedMenu ? readyData.week.menu : null
-  }
-  if (!guestGridOpen) return null
-  return assignRecipesToWeek(
-    applySchedule(emptyMenu(viewedWeek), savedPreferences),
-    [],
-  )
+  if (!userId) return null
+  return readyData?.week.hasSavedMenu ? readyData.week.menu : null
 }

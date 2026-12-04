@@ -9,7 +9,6 @@ import { describe, expect, it } from 'vitest'
 import {
   MenuInputError,
   applySchedule,
-  assignRecipesToWeek,
   emptyMenu,
   parseCalendarWeek,
   scheduleFromMenu,
@@ -57,14 +56,6 @@ describe('days with nothing to cook', () => {
 
     expect(saved.days.Monday.lunchRecipeId).toBeNull()
     expect(saved.days.Monday.dinnerRecipeId).toBeNull()
-
-    const assigned = assignRecipesToWeek(saved, [
-      { id: 'recipe-a', slots: ['lunch', 'dinner'] },
-      { id: 'recipe-b', slots: ['lunch', 'dinner'] },
-    ])
-    expect(assigned.days.Monday.lunchRecipeId).toBeNull()
-    expect(assigned.days.Monday.dinnerRecipeId).toBeNull()
-    expect(assigned.days.Tuesday.lunchRecipeId).toBe('recipe-a')
   })
 
   it('rejects a stored day with nothing to cook and a recipe', () => {

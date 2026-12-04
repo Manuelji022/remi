@@ -1,41 +1,35 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { importLegacyRecipes } from '#/features/recipes/migrate'
 import type { RecipeInput } from '#/features/recipes/recipe'
 
-/** Imports legacy local recipes for the signed-in user once the panel is open; re-runs when the account changes. */
+/** Imports recipes an older version kept in this browser into the signed-in
+ *  account; re-runs when the account changes. A failed import stays in the
+ *  browser and is tried again on the next visit. */
 export function useLegacyRecipeMigration({
-  isActive,
   userId,
   legacyCustomRecipes,
   onMigrated,
 }: {
-  isActive: boolean
   userId: string | undefined
   legacyCustomRecipes: RecipeInput[]
   onMigrated: () => void
 }) {
-  const [migrationFailed, setMigrationFailed] = useState(false)
-
   useEffect(() => {
-    if (!isActive || !userId || legacyCustomRecipes.length === 0) return
+    if (!userId || legacyCustomRecipes.length === 0) return
 
     const controller = { cancelled: false }
 
     void importLegacyRecipes(legacyCustomRecipes, () => controller.cancelled)
       .then((imported) => {
         if (!imported || controller.cancelled) return
-        setMigrationFailed(false)
         onMigrated()
       })
       .catch(() => {
-        if (controller.cancelled) return
-        setMigrationFailed(true)
+        // Kept in the browser; the next visit tries again.
       })
 
     return () => {
       controller.cancelled = true
     }
-  }, [isActive, userId, legacyCustomRecipes, onMigrated])
-
-  return migrationFailed
+  }, [userId, legacyCustomRecipes, onMigrated])
 }
