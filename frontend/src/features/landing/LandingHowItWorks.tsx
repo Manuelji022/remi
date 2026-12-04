@@ -180,10 +180,6 @@ function WeekVisual() {
         <Icon name="let-remi-choose" />
         {t('landing.howPlanWeek')}
       </span>
-      <span className="landing-how-toast">
-        {t('landing.howWeekPlanned')}
-        <span>{t('landing.howUndo')}</span>
-      </span>
     </>
   )
 }
