@@ -150,34 +150,6 @@ export function homePlannedSlotTypes(
   )
 }
 
-const NO_PRIOR_RECIPE_IDS: ReadonlySet<string> = new Set()
-
-export function assignRecipesToWeek(
-  menu: CalendarWeekMenu,
-  orderedPool: readonly { id: string; slots: readonly MealSlot[] }[],
-  priorRecipeIds: ReadonlySet<string> = NO_PRIOR_RECIPE_IDS,
-): CalendarWeekMenu {
-  const queues = recipeQueues(orderedPool, priorRecipeIds)
-  const days = {} as Record<Day, DayPlan>
-
-  for (const day of DAYS) {
-    const current = menu.days[day]
-    const planned = planDay(emptyDay(), current.context, current.scope)
-    days[day] = {
-      context: planned.context,
-      scope: planned.scope,
-      lunchRecipeId: scopeIncludes(planned.scope, 'lunch')
-        ? (queues.lunch.shift() ?? null)
-        : null,
-      dinnerRecipeId: scopeIncludes(planned.scope, 'dinner')
-        ? (queues.dinner.shift() ?? null)
-        : null,
-    }
-  }
-
-  return { weekStart: menu.weekStart, days }
-}
-
 export function scheduleFromMenu(menu: {
   days: Record<Day, Pick<DayPlan, 'context' | 'scope'>>
 }): Preferences {
@@ -314,30 +286,6 @@ function showSlot(
   if (name) return { kind: 'recipe', name }
 
   return { kind: 'unplanned' }
-}
-
-function recipeQueues(
-  orderedPool: readonly { id: string; slots: readonly MealSlot[] }[],
-  priorRecipeIds: ReadonlySet<string>,
-): {
-  lunch: string[]
-  dinner: string[]
-} {
-  const seen = new Set<string>()
-  const fresh = { lunch: [] as string[], dinner: [] as string[] }
-  const usedLastWeek = { lunch: [] as string[], dinner: [] as string[] }
-
-  for (const recipe of orderedPool) {
-    if (seen.has(recipe.id)) continue
-    seen.add(recipe.id)
-    const buckets = priorRecipeIds.has(recipe.id) ? usedLastWeek : fresh
-    for (const slot of recipe.slots) buckets[slot].push(recipe.id)
-  }
-
-  return {
-    lunch: [...fresh.lunch, ...usedLastWeek.lunch],
-    dinner: [...fresh.dinner, ...usedLastWeek.dinner],
-  }
 }
 
 export function scopeIncludes(scope: PlanningScope, slot: MealSlot): boolean {

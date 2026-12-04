@@ -2,8 +2,6 @@ import { useNavigate } from '@tanstack/react-router'
 import './weekly-menu-planner.css'
 import { useEffect, useState } from 'react'
 import { PlannerHeader } from '../components/PlannerHeader'
-import { PreferencesPanel } from '../components/preferences-panel'
-import type { PreferencesPanelTab } from '../components/preferences-panel/types'
 import { PlannerContent } from '../components/PlannerContent'
 import { PlannerDialogs } from '../components/PlannerDialogs'
 import { PlannerFeedback } from '../components/PlannerFeedback'
@@ -17,6 +15,7 @@ import { useAiMenuGeneration } from '#/features/weekly-menu/hooks/useAiMenuGener
 import { useFirstRunTour } from '#/features/weekly-menu/hooks/useFirstRunTour'
 import { useGenerateOnArrival } from '#/features/weekly-menu/hooks/useGenerateOnArrival'
 import { useGuestPlannerState } from '#/features/weekly-menu/hooks/useGuestPlannerState'
+import { useLegacyRecipeMigration } from '#/features/weekly-menu/hooks/useLegacyRecipeMigration'
 import {
   usePlannerWeekNavigation,
   usePreviewDiscardGuard,
@@ -34,7 +33,6 @@ import { viewWeekStart } from '#/features/weekly-menu/week'
 export function WeeklyMenuPlanner() {
   const [isShoppingOpen, setIsShoppingOpen] = useState(false)
   const { checkedIngredients, toggleIngredient } = useCheckedIngredients()
-  const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
   const {
     weekOffset,
     setWeekOffset,
@@ -42,23 +40,16 @@ export function WeeklyMenuPlanner() {
     setUnlockedWeek,
     onPreviewWeek,
   } = usePlannerWeekNavigation()
-  const {
-    isHydrated,
-    guestPreferences,
-    setGuestPreferences,
-    legacyCustomRecipes,
-    clearLegacyCustomRecipes,
-  } = useGuestPlannerState()
-  const [isRecipeMutationPending, setIsRecipeMutationPending] = useState(false)
-  const [guestGridOpen, setGuestGridOpen] = useState(false)
-  const [preferencesTab, setPreferencesTab] =
-    useState<PreferencesPanelTab>('schedule')
+  const { isHydrated, legacyCustomRecipes, clearLegacyCustomRecipes } =
+    useGuestPlannerState()
   const { data: session, isPending: isSessionPending } = authClient.useSession()
   const userId = session?.user.id
   const navigate = useNavigate()
   const { locale } = useI18n()
   const onboardingPath = getLocalizedPath('/onboarding', locale)
   const signupPath = getLocalizedPath('/signup', locale)
+  const openOnboardingRecipes = () =>
+    void navigate({ to: onboardingPath, search: { step: 'recipes' } })
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const aiGeneration = useAiMenuGeneration({ userId, timeZone, onPreviewWeek })
   const currentPreview =
@@ -70,7 +61,6 @@ export function WeeklyMenuPlanner() {
     userId,
     weekStart: viewedWeek,
     enabled: isHydrated && !isSessionPending,
-    preferencesOpen: isPreferencesOpen,
   })
   const {
     readyData,
@@ -78,7 +68,6 @@ export function WeeklyMenuPlanner() {
     scheduleDialog,
     generatingTargetWeek,
     isGenerating,
-    isSavingPreferences,
     isAcceptingPreview,
     isSavingPreview,
     tourUserId,
@@ -87,7 +76,6 @@ export function WeeklyMenuPlanner() {
     loadFailed,
     canWrite,
     previewCatalogReady,
-    saveError,
     previewSaveError,
     canAcceptPreview,
     canGenerateAnother,
@@ -95,7 +83,6 @@ export function WeeklyMenuPlanner() {
     userId,
     isSessionPending,
     isHydrated,
-    isRecipeMutationPending,
     viewedWeek,
     aiGeneration,
     currentPreview,
@@ -103,10 +90,8 @@ export function WeeklyMenuPlanner() {
   })
   const tour = useFirstRunTour(tourUserId)
   const {
-    savedPreferences,
     weekRange,
     displayedWeekOffset,
-    activePreferenceCount,
     visibleMenu,
     isLocked,
     shoppingEnabled,
@@ -116,8 +101,6 @@ export function WeeklyMenuPlanner() {
     readyData,
     currentPreview,
     generatingTargetWeek,
-    guestPreferences,
-    guestGridOpen,
     weekOffset,
     unlockedWeek,
     viewedWeek,
@@ -149,9 +132,7 @@ export function WeeklyMenuPlanner() {
     canWrite,
     isWriting,
     canGenerateAnother,
-    setGuestGridOpen,
-    setPreferencesTab,
-    setIsPreferencesOpen,
+    onOpenRecipes: openOnboardingRecipes,
   })
 
   useGenerateOnArrival(
@@ -159,33 +140,26 @@ export function WeeklyMenuPlanner() {
     generation.handleGenerateMenu,
   )
 
+  useLegacyRecipeMigration({
+    userId,
+    legacyCustomRecipes,
+    onMigrated: clearLegacyCustomRecipes,
+  })
+
   useEffect(() => {
-    setIsPreferencesOpen(false)
     setIsShoppingOpen(false)
   }, [userId, viewedWeek])
 
-  const {
-    handleRetryLoad,
-    handleOpenPreferences,
-    acceptPreview,
-    handleSavePreferences,
-    handlePreviewRecipeChange,
-  } = usePlannerActions({
-    userId,
-    plannerWeek,
-    aiGeneration,
-    readyData,
-    currentPreview,
-    hasVisibleMenu: Boolean(visibleMenu),
-    viewedWeek,
-    unlockedWeek,
-    canWrite,
-    isWriting,
-    setWeekOffset,
-    setPreferencesTab,
-    setIsPreferencesOpen,
-    setGuestPreferences,
-  })
+  const { handleRetryLoad, acceptPreview, handlePreviewRecipeChange } =
+    usePlannerActions({
+      userId,
+      plannerWeek,
+      aiGeneration,
+      readyData,
+      currentPreview,
+      isWriting,
+      setWeekOffset,
+    })
 
   return (
     <main className="planner-page" id="main">
@@ -196,7 +170,6 @@ export function WeeklyMenuPlanner() {
           isWriting={isWriting}
           canWrite={canWrite}
           hasPreview={Boolean(currentPreview)}
-          preferenceCount={activePreferenceCount}
           shoppingCount={lines.length}
           isShoppingDisabled={!shoppingEnabled || isWriting}
           isShoppingOpen={isShoppingOpen}
@@ -216,14 +189,9 @@ export function WeeklyMenuPlanner() {
             onUnlock: setUnlockedWeek,
           }}
           onNavigate={handleWeekNavigation}
-          onOpenPreferences={handleOpenPreferences}
           onOpenShopping={() => setIsShoppingOpen(true)}
           onAddRecipes={() =>
-            void navigate(
-              userId
-                ? { to: onboardingPath, search: { step: 'recipes' } }
-                : { to: signupPath },
-            )
+            userId ? openOnboardingRecipes() : void navigate({ to: signupPath })
           }
           onGenerateMenu={
             // Planning saves to an account, so guests sign up first.
@@ -278,7 +246,6 @@ export function WeeklyMenuPlanner() {
           onAccept={() => void acceptPreview()}
           viewedWeek={viewedWeek}
           canWrite={canWrite}
-          onSetSchedule={handleOpenPreferences}
           onUpdateRecipe={handlePreviewRecipeChange}
         />
       </section>
@@ -304,27 +271,6 @@ export function WeeklyMenuPlanner() {
         onDiscardPreview={discardPreview}
         isDiscardSaving={isSavingPreview}
         isSaveUnconfirmed={Boolean(previewSaveError)}
-      />
-
-      <PreferencesPanel
-        isOpen={isPreferencesOpen}
-        initialTab={preferencesTab}
-        isSaving={isSavingPreferences}
-        isRecipeMutationPending={isRecipeMutationPending}
-        onRecipeMutation={plannerWeek.refreshAfterRecipeMutation}
-        onRecipeMutationPendingChange={setIsRecipeMutationPending}
-        scheduleLocked={isLocked}
-        saveDisabled={
-          isLocked || !canWrite || isWriting || Boolean(currentPreview)
-        }
-        saveError={saveError}
-        legacyCustomRecipes={legacyCustomRecipes}
-        onClose={() => {
-          if (!isSavingPreferences) setIsPreferencesOpen(false)
-        }}
-        onLegacyRecipesMigrated={clearLegacyCustomRecipes}
-        onSave={handleSavePreferences}
-        savedPrefs={savedPreferences}
       />
     </main>
   )

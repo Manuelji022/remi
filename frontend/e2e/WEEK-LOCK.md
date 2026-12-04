@@ -105,3 +105,7 @@ Review regression cases (recorded before fixes): an already-open Sunday schedule
 must not save after its target becomes current on Monday; keyboard unlock must
 focus Preferences; hold timing must measure actual button removal and reject a
 600 ms confirmation rather than merely measuring the harness sleeps.
+
+## Update 2026-12-04
+
+The Preferences panel was removed. The scenarios that opened it ("locked schedule cannot edit or save", "unlocked schedule can edit and save", "already-open Sunday schedule cannot save its now-current target on Monday") were deleted with it, the DST scenario now checks the lock itself, and keyboard unlock focuses the header's Plan week button. Guests no longer see a week, so the guest lock scenario was removed too.

@@ -4,7 +4,6 @@ const lock = `document.querySelector('.week-lock-button')`
 const f = 'window.weekLockFixture'
 const wait = condition => ['wait', '--fn', `Boolean(${condition})`]
 const click = name => ['find', 'role', 'button', 'click', '--name', name, '--exact']
-const saveButton = `Array.from(document.querySelector('dialog[aria-labelledby=preferences-panel-title]').querySelectorAll('button')).find(button => button.textContent.includes('Save preferences'))`
 const acceptButton = `Array.from(document.querySelector('.planner-ai-preview-actions').querySelectorAll('button')).find(button => button.textContent.includes('Accept and save menu'))`
 const ev = code => ['eval', `(async () => { ${code}; return true })()`]
 const check = (condition, message) => ev(`if (!(${condition})) throw new Error(${JSON.stringify(message)})`)
@@ -71,7 +70,7 @@ for (const value of ['Enter', ' ']) {
     ...open(), locked(), ['focus', '.week-lock-button'],
     ev(`const b=${lock}; const started=performance.now(); window.holdElapsed=null; const observer=new MutationObserver(() => { if (!${lock} && window.holdElapsed===null) { window.holdElapsed=performance.now()-started; observer.disconnect() } }); observer.observe(b.parentElement, { childList:true }); ${key('keydown', value)}; ${sleep(500)}; ${key('keydown', value, true)}; if (!${lock} || !(${fillScale()} > 0.3)) throw new Error('unlocked before 500ms or fill not progressing'); ${sleep(600)}; if (${lock}) { observer.disconnect(); throw new Error('repeat delayed confirmation') } ${key('keydown', value, true)}; ${key('keyup', value)}`),
     unlocked(), check(`window.holdElapsed>=990 && window.holdElapsed<1500`, 'actual lock removal occurs near 1000ms, never at 600ms'),
-    check(`document.activeElement?.textContent.includes('Preferences') || document.activeElement?.textContent.includes('Preferencias')`, 'keyboard unlock focuses Preferences'),
+    check(`document.activeElement?.textContent.includes('Plan week') || document.activeElement?.textContent.includes('Planificar semana')`, 'keyboard unlock focuses Plan week'),
   ])
   await scenario(`${JSON.stringify(value)} keyup and blur cancel`, [
     ...open(), locked(), ['focus', '.week-lock-button'],
@@ -87,34 +86,6 @@ await scenario('navigation relocks current and past weeks; next week has no lock
 ])
 await scenario('reload discards unlock', [
   ...open(), locked(), hold(), unlocked(), ['reload'], locked(),
-])
-await scenario('locked schedule cannot edit or save; recipe controls remain usable', [
-  ...open(), locked(), click('Preferences'), wait(`document.querySelector('#preferences-schedule-panel')`),
-  check(`document.querySelector('.panel-content').disabled && ${saveButton}.disabled && document.querySelector('[role="note"]').textContent.includes('locked')`, 'schedule fieldset and save are disabled with note'),
-  ev(`document.querySelector('.panel-day-card button').click()`),
-  // agent-browser refuses to click a disabled control, so dispatch the click natively: a disabled Save must stay inert.
-  ev(`${saveButton}.click()`),
-  check(`${f}.saveRequests.length===0`, 'disabled save makes no transport request'),
-  ['find', 'role', 'tab', 'click', '--name', 'My Recipes', '--exact'], wait(`document.querySelector('#preferences-recipes-tab[aria-selected="true"]')`),
-  check(`!document.querySelector('.panel-content').disabled`, 'recipes fieldset stays enabled'),
-  // Recipe creation lives in a Sheet opened by "Add recipe"; it must stay usable on a locked week.
-  check(`[...document.querySelectorAll('.panel-content button')].every(button => !button.disabled)`, 'recipe actions are enabled'),
-  click('Add recipe'), ['wait', '--text', 'New recipe'],
-  check(`(() => { const label = [...document.querySelectorAll('label')].find(l => l.textContent.trim() === "What\\'s the dish called?"); return label && label.control && !label.control.disabled })()`, 'new recipe name field is enabled'),
-])
-await scenario('unlocked schedule can edit and save', [
-  ...open(), locked(), hold(), unlocked(), click('Preferences'),
-  wait(`document.querySelector('.panel-day-card button') !== null`),
-  ['click', '.panel-day-card:first-child button[aria-pressed]:first-child'], click('Save preferences'),
-  wait(`${f}.saveRequests.length===1`), check(`JSON.stringify(${f}.saveRequests[0]).includes('office')`, 'unlocked edit is persisted'),
-])
-await scenario('already-open Sunday schedule cannot save its now-current target on Monday', [
-  ...open('rollover'), locked(), click('Next week'), unlocked(), click('Preferences'),
-  wait(`document.querySelector('.panel-day-card button') !== null`),
-  ['click', '.panel-day-card:first-child button[aria-pressed]:first-child'],
-  check(`!${saveButton}.disabled`, 'future schedule starts editable'),
-  ev(`${f}.advanceClock(120000); ${sleep(300)}`), click('Save preferences'),
-  check(`new Date().getDay()===1 && ${f}.saveRequests.length===0`, 'fresh save-boundary date rejects the stale enabled Save action'),
 ])
 await scenario('AI Generate from a locked week still opens next-week schedule', [
   ...open(), locked(), click('Plan week'), wait(`document.querySelector('dialog.plan-week')`),
@@ -156,8 +127,8 @@ await scenario('DST Sunday uses local civil Monday; subsequent Monday relocks ne
   ...open('dst'), locked(), click('Next week'), unlocked(),
   check(`Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/Madrid' && ${f}.currentWeekStart==='2026-03-23' && ${f}.targetWeekStart==='2026-03-30'`, 'DST calendar boundaries are Mondays'),
   ev(`${f}.advanceClock(13*60*60*1000)`),
-  click('Previous week'), locked(), click('Preferences'), wait(`document.querySelector('.panel-content') !== null`),
-  check(`new Date().getDay()===1 && document.querySelector('.panel-content').disabled`, 'Monday rerender locks previously future week'),
+  click('Previous week'), locked(),
+  check(`new Date().getDay()===1`, 'Monday rerender locks previously future week'),
 ])
 await scenario('Spanish label, instructions, and unlocked announcement', [
   ...open('ready', '/es'), locked(),
@@ -227,14 +198,12 @@ await scenario('phone preview rows keep 44px swap buttons apart', [
   ['set', 'viewport', '1440', '1200'],
 ])
 const headings = `[...document.querySelectorAll('h2')].map(h => h.textContent).join('|')`
-await scenario('empty week shows a hidden outline and opens the schedule', [
+await scenario('empty week shows a hidden outline', [
   ...open('empty'), wait(`${headings}.includes('Nothing planned this week.')`),
-  check(`[...document.querySelectorAll('button')].filter(b => b.textContent.trim()==='Generate menu').length===1`, 'one Generate menu button'),
+  check(`[...document.querySelectorAll('button')].filter(b => b.textContent.trim()==='Plan week').length===1`, 'one Plan week button'),
   check(`(() => { const outline=[...document.querySelectorAll('[aria-hidden="true"]')].find(el => el.textContent.includes('Mon 2')); return outline?.checkVisibility() && outline.textContent.includes('Sun 8') && !document.querySelector('article') })()`, 'the outline carries the viewed week and no day articles'),
-  click('Set when you eat at home'), wait(`document.querySelector('[role="tab"][aria-selected="true"]')?.textContent.includes('Weekly Schedule')`),
-  check(`${f}.saveRequests.length===0 && ${f}.generationRequests.length===0`, 'opening the schedule writes nothing'),
   ['set', 'viewport', '390', '844'], ...open('empty', '/es'), wait(`${headings}.includes('No hay nada planificado esta semana.')`),
-  check(`[...document.querySelectorAll('button')].some(b => b.textContent.trim()==='Elige cuándo comes en casa') && document.documentElement.scrollWidth<=390`, 'Spanish phone empty week, no sideways scroll'),
+  check(`document.documentElement.scrollWidth<=390`, 'Spanish phone empty week, no sideways scroll'),
   ['set', 'viewport', '1440', '1200'],
 ])
 await scenario('generating shows the seven dates of the week being planned', [

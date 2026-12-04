@@ -43,7 +43,6 @@ interface PlannerContentProps {
   onAccept: () => void
   viewedWeek: string
   canWrite: boolean
-  onSetSchedule: () => void
   onUpdateRecipe: PreviewProps['onUpdateRecipe']
 }
 
@@ -105,8 +104,6 @@ export function PlannerContent(props: PlannerContentProps) {
         menu={props.visibleMenu}
         emptyWeek={{
           weekStart: props.viewedWeek,
-          canSetSchedule: props.canWrite && !props.isWriting,
-          onSetSchedule: props.onSetSchedule,
         }}
         recipeNames={props.readyData?.week.recipeNames ?? {}}
         isSignedIn={Boolean(props.userId)}

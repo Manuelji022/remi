@@ -15,8 +15,6 @@ import type {
   CalendarWeekMenu,
   LoadedMenuWeek,
 } from '#/features/weekly-menu/week'
-import { applySchedule } from '#/features/weekly-menu/week'
-import type { Preferences } from '#/features/weekly-menu/types'
 
 export type PlannerWeekIdentity = { userId: string; weekStart: string }
 export type PlannerWeekData = PlannerWeekIdentity &
@@ -25,7 +23,7 @@ export type PlannerWeekData = PlannerWeekIdentity &
     | { status: 'ready'; week: LoadedMenuWeek; recipes: Recipe[] }
   )
 export type PlannerAction = PlannerWeekIdentity & {
-  kind: 'save' | 'accept'
+  kind: 'accept'
   status: 'pending' | 'error' | 'success'
 }
 type ScopedPlannerAction = {
@@ -38,12 +36,10 @@ export function usePlannerWeek({
   userId,
   weekStart,
   enabled,
-  preferencesOpen,
 }: {
   userId?: string
   weekStart: string
   enabled: boolean
-  preferencesOpen: boolean
 }) {
   const [data, setData] = useState<PlannerWeekData | null>(null)
   const [action, setAction] = useState<ScopedPlannerAction | null>(null)
@@ -51,7 +47,6 @@ export function usePlannerWeek({
   const generationRef = useRef(0)
   const writeScopeRef = useRef(0)
   const identityRef = useRef({ userId, weekStart, enabled })
-  const previousPreferencesOpen = useRef(preferencesOpen)
   const writeInFlightRef = useRef<PlannerAction | null>(null)
   useLayoutEffect(() => {
     identityRef.current = { userId, weekStart, enabled }
@@ -111,37 +106,11 @@ export function usePlannerWeek({
       ++generationRef.current
     }
   }, [userId, weekStart, enabled, loadAttempt, load])
-  useEffect(() => {
-    const wasOpen = previousPreferencesOpen.current
-    previousPreferencesOpen.current = preferencesOpen
-    if (!wasOpen || preferencesOpen || !userId || !enabled) return
-    const generation = generationRef.current
-    void listRecipes()
-      .then((recipes) => {
-        if (generation !== generationRef.current) return
-        setData((current) =>
-          current?.status === 'ready' &&
-          current.userId === userId &&
-          current.weekStart === weekStart
-            ? { ...current, recipes }
-            : current,
-        )
-      })
-      .catch(() => {
-        if (generation === generationRef.current)
-          setData({ userId, weekStart, status: 'error' })
-      })
-  }, [preferencesOpen, userId, weekStart, enabled])
-
   const retry = useCallback(() => {
     setData(null)
     setLoadAttempt((attempt) => attempt + 1)
   }, [])
   const clearAction = useCallback(() => setAction(null), [])
-  const refreshAfterRecipeMutation = useCallback(async () => {
-    setAction(null)
-    await load(true)
-  }, [load])
   const ownsAccept = useCallback((identity: PlannerWeekIdentity) => {
     const pending = writeInFlightRef.current
     return (
@@ -226,11 +195,6 @@ export function usePlannerWeek({
     },
     [],
   )
-  const savePreferences = useCallback(
-    (preferences: Preferences, menu: CalendarWeekMenu) =>
-      persist(applySchedule(menu, preferences), 'save'),
-    [persist],
-  )
   const acceptPreview = useCallback(
     (menu: CalendarWeekMenu, recipes: Recipe[]) =>
       persist(menu, 'accept', recipes),
@@ -250,8 +214,6 @@ export function usePlannerWeek({
     data: dataForView,
     action: actionForView,
     retry,
-    refreshAfterRecipeMutation,
-    savePreferences,
     acceptPreview,
     ownsAccept,
     clearAction,

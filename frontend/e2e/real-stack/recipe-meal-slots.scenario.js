@@ -1,13 +1,13 @@
 export default async function scenario({ assert, browser, click, evaluate, open, saved, wait, emit, artifact }) {
   const readyButton = (label) =>
     `[...document.querySelectorAll('button')].some(button => button.textContent.trim() === ${JSON.stringify(label)} && !button.disabled)`
+  const recipeList = `document.querySelector('aside')?.innerText ?? ''`
   await open('ok', 'Plan week')
-  await browser(['find', 'role', 'button', 'click', '--name', 'Preferences'])
-  await browser(['find', 'role', 'tab', 'click', '--name', 'My Recipes', '--exact'])
-  await wait(readyButton('Add recipe'))
-  await click('Add recipe')
-  const nameInput = 'dialog[open] input[name=recipeName]'
-  const mealInput = (meal) => `dialog[open] input[type="checkbox"][value="${meal}"]`
+  // Recipes are managed on the onboarding recipe step, opened from the header.
+  await click('Add recipes')
+  await browser(['wait', '--text', 'What do you cook at home?'])
+  const nameInput = 'input[name=recipeName]'
+  const mealInput = (meal) => `input[type="checkbox"][value="${meal}"]`
   await wait(`document.querySelector('${mealInput('dinner')}')?.checked && !document.querySelector('${mealInput('lunch')}')?.checked`)
   await browser(['fill', nameInput, 'Shared recipe'])
   await browser(['focus', mealInput('lunch')])
@@ -16,17 +16,18 @@ export default async function scenario({ assert, browser, click, evaluate, open,
   await browser(['screenshot', artifact.replace(/\.json$/, '-form.png')])
   await browser(['focus', nameInput])
   await browser(['press', 'Enter'])
-  await wait(`[...document.querySelectorAll('.panel-recipe-card')].some(card => card.textContent.includes('Shared recipe') && card.textContent.includes('Lunch and dinner')) && document.querySelector('${nameInput}')?.value === ''`)
-  await click('Close')
-  await wait(`!document.querySelector('${nameInput}') && document.querySelector('button[aria-label="Delete Synthetic lunch"]') !== null`)
+  await wait(`${recipeList}.includes('Shared recipe') && document.querySelector('${nameInput}')?.value === ''`)
   emit('Saving one new recipe keeps both meal choices')
   for (const meal of ['lunch', 'dinner']) {
-    await click(`Delete Synthetic ${meal}`)
-    await wait(`!document.querySelector('button[aria-label="Delete Synthetic ${meal}"]') && ${readyButton('Cancel')}`)
+    await click(`Edit Synthetic ${meal}`)
+    await click('Delete recipe')
+    await click('Delete')
+    await wait(`!document.querySelector('dialog[open]') && !${recipeList}.includes('Synthetic ${meal}')`)
   }
-  await click('Cancel')
+  emit('The synthetic recipes are deleted from their edit sheet')
 
-  await wait(`!document.querySelector('dialog[open]') && ${readyButton('Plan week')}`)
+  await evaluate(`location.assign('/weekly-menu-planner'); true`)
+  await wait(readyButton('Plan week'))
   await click('Plan week')
   await wait(readyButton('Generate menu'))
   await click('Generate menu')

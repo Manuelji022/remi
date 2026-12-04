@@ -649,8 +649,8 @@ await scenario('empty catalog shows the recipes-needed notice and never generate
   click('Plan week'),
   text('Add recipes first'),
   click('Add recipes'),
-  wait(`document.querySelector('#preferences-recipes-tab[aria-selected="true"]') !== null`),
-  assert(`!${noticeDialog} && !${dialog} && ${generationCount}===0`, 'Add recipes opens Preferences on the recipes section'),
+  wait(`location.pathname==='/onboarding' && new URLSearchParams(location.search).get('step')==='recipes'`),
+  assert(`${generationCount}===0`, 'Add recipes opens the onboarding recipe step'),
 ])
 
 await scenario('partial catalog blocks only the missing type, per confirmed schedule', [
@@ -684,8 +684,8 @@ await scenario('partial catalog alert offers Add recipes', [
   click('Generate menu'),
   wait(`${dialog}.querySelector('[role="alert"]') !== null`),
   click('Add recipes'),
-  wait(`document.querySelector('#preferences-recipes-tab[aria-selected="true"]') !== null`),
-  assert(`!${dialog} && ${generationCount}===0`, 'inline Add recipes closes the dialog and opens the recipes section'),
+  wait(`location.pathname==='/onboarding' && new URLSearchParams(location.search).get('step')==='recipes'`),
+  assert(`${generationCount}===0`, 'inline Add recipes leaves the schedule for the onboarding recipe step'),
 ])
 
 await scenario('confirming closes the dialog and shows a target-week skeleton until the preview replaces it', [

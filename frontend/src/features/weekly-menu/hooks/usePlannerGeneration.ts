@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import type { Dispatch, SetStateAction } from 'react'
 import { listRecipes } from '#/features/recipes/functions'
 import type { MealSlot, Recipe } from '#/features/recipes/recipe'
 import type { Day } from '#/features/weekly-menu/constants'
@@ -9,7 +8,6 @@ import type { useAiMenuGeneration } from '#/features/weekly-menu/hooks/useAiMenu
 import { hasManualEdits } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
 import type { useFirstRunTour } from '#/features/weekly-menu/hooks/useFirstRunTour'
 import type { usePlannerWeek } from '#/features/weekly-menu/hooks/usePlannerWeek'
-import type { PreferencesPanelTab } from '#/features/weekly-menu/components/preferences-panel/types'
 import {
   applySchedule,
   emptyMenu,
@@ -30,9 +28,7 @@ interface PlannerGenerationOptions {
   canWrite: boolean
   isWriting: boolean
   canGenerateAnother: boolean
-  setGuestGridOpen: (open: boolean) => void
-  setPreferencesTab: (tab: PreferencesPanelTab) => void
-  setIsPreferencesOpen: Dispatch<SetStateAction<boolean>>
+  onOpenRecipes: () => void
 }
 
 // AI generation and schedule orchestration for the planner: the recipe
@@ -47,9 +43,7 @@ export function usePlannerGeneration({
   canWrite,
   isWriting,
   canGenerateAnother,
-  setGuestGridOpen,
-  setPreferencesTab,
-  setIsPreferencesOpen,
+  onOpenRecipes,
 }: PlannerGenerationOptions) {
   const [showRecipesNotice, setShowRecipesNotice] = useState(false)
   const [missingRecipeSlots, setMissingRecipeSlots] = useState<MealSlot[]>([])
@@ -80,8 +74,7 @@ export function usePlannerGeneration({
     setShowRecipesNotice(false)
     setMissingRecipeSlots([])
     aiGeneration.dismiss()
-    setPreferencesTab('recipes')
-    setIsPreferencesOpen(true)
+    onOpenRecipes()
   }
 
   function rememberScheduleOpener(fallback?: HTMLElement | null) {
@@ -118,12 +111,9 @@ export function usePlannerGeneration({
 
   function handleGenerateMenu() {
     if (!canWrite || isWriting || currentPreview) return
+    // Guests are sent to sign-up before they get here.
+    if (!userId || precheckPendingRef.current) return
     plannerWeek.clearAction()
-    if (!userId) {
-      setGuestGridOpen(true)
-      return
-    }
-    if (precheckPendingRef.current) return
     rememberScheduleOpener()
     precheckPendingRef.current = true
     void (async () => {

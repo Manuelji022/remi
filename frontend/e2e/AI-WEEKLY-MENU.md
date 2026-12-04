@@ -152,7 +152,7 @@ Documented before implementation.
 10. **Focus lost after closing the notice.** Closing the "recipes needed" notice must return focus to the opener (Generate button).
 11. **Spurious skeleton on schedule-load failure.** Failing to load the schedule (prepare error) or cancelling the dialog must not show a skeleton or change the viewed week.
 12. **Inline alert mismatches.** The per-type alert must name the real missing type (lunch, dinner, or both), keep the dialog open with the schedule intact, and clear once the schedule is edited so the user can confirm again.
-13. **"Add recipes" does nothing.** The action must open Preferences on its recipes section from both the notice and the inline alert.
+13. **"Add recipes" does nothing.** The action must open the onboarding recipe step (`/onboarding?step=recipes`) from both the notice and the inline alert.
 14. **Skeleton announced repeatedly.** The container must be a single polite status region with `aria-busy`, not one region per card.
 
 ### Skeleton and precheck verification (2026-11-04)

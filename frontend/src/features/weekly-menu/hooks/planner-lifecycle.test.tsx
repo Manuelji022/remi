@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { usePlannerWeek } from './usePlannerWeek'
 import { useAiMenuGeneration } from './useAiMenuGeneration'
 import { emptyMenu } from '../week'
-import { updateSchedulePlanningScope } from '../schedule-domain'
 import { nextCalendarWeekStart } from '../ai-schedule'
 import type { AiPreview } from './useAiMenuGeneration'
 
@@ -76,7 +75,6 @@ describe('usePlannerWeek write ownership', () => {
           userId: 'one',
           weekStart,
           enabled,
-          preferencesOpen: false,
         }),
       )
       await view.render()
@@ -111,7 +109,6 @@ describe('usePlannerWeek write ownership', () => {
           userId,
           weekStart,
           enabled: true,
-          preferencesOpen: false,
         }),
       )
       await view.render()
@@ -128,12 +125,6 @@ describe('usePlannerWeek write ownership', () => {
 })
 
 describe('unchanged AI schedule regeneration', () => {
-  it('keeps sparse/default preferences identical when selecting the effective scope', () => {
-    const preferences = { dayContexts: {}, planningScopes: {} }
-    expect(updateSchedulePlanningScope(preferences, 'Monday', 'both')).toBe(
-      preferences,
-    )
-  })
   it.each(['throw', 'stale-week'])(
     'retains an edited preview after %s',
     async (reason) => {
