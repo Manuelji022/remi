@@ -133,6 +133,24 @@ await scenario('an unchanged edit closes without asking', async () => {
   await wait(`!document.querySelector('dialog[open]')`)
 })
 
+await scenario('a recipe is deleted from its edit sheet, after a failed try', async () => {
+  await run('fill', 'input[name=recipeName]', '')
+  await run('fill', 'input[name=recipeName]', 'Throwaway toast')
+  await run('press', 'Enter')
+  await wait(`document.querySelector('aside').innerText.includes('Throwaway toast') && ${nameField}.value === ''`)
+  await run('eval', 'window.onboardingFixture.failDelete = true')
+  await run('find', 'role', 'button', 'click', '--name', 'Edit Throwaway toast', '--exact')
+  await run('find', 'role', 'button', 'click', '--name', 'Delete recipe', '--exact')
+  await run('wait', '--text', 'Delete Throwaway toast?')
+  await run('find', 'role', 'button', 'click', '--name', 'Delete', '--exact')
+  await run('wait', '--text', "Couldn't delete the recipe. Try again.")
+  await check(`document.querySelector('aside').innerText.includes('Throwaway toast')`, 'a failed delete keeps the recipe')
+  await run('eval', 'window.onboardingFixture.failDelete = false')
+  await run('find', 'role', 'button', 'click', '--name', 'Delete', '--exact')
+  await wait(`!document.querySelector('dialog[open]') && !document.querySelector('aside').innerText.includes('Throwaway toast')`)
+  await check(`window.onboardingFixture.deletes.length === 1 && window.onboardingFixture.recipes.length === 5`, 'the recipe is deleted once')
+})
+
 await scenario('phone: ingredients start collapsed and the list opens from the bar', async () => {
   await run('set', 'viewport', '390', '844')
   await check(`!document.querySelector('.recipe-ingredient-name').checkVisibility()`, 'ingredients are collapsed')

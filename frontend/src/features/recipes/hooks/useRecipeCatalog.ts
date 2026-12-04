@@ -100,8 +100,9 @@ export function useRecipeCatalog({
     }
   }
 
+  /** Resolves true once the recipe is deleted. */
   async function deleteRecipeFromCatalog(recipeId: string) {
-    if (deletingIds.current.has(recipeId)) return
+    if (deletingIds.current.has(recipeId)) return false
 
     deletingIds.current.add(recipeId)
     onRecipeMutationPendingChange?.(true)
@@ -118,8 +119,10 @@ export function useRecipeCatalog({
       } catch {
         setActionFailed(true)
       }
+      return true
     } catch {
       setActionFailed(true)
+      return false
     } finally {
       deletingIds.current.delete(recipeId)
       onRecipeMutationPendingChange?.(false)

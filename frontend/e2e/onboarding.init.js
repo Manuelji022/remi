@@ -10,7 +10,9 @@
     recipes: read('recipes', []),
     signedOut: read('signedOut', false),
     failRecipes: read('failRecipes', false),
+    failDelete: false,
     posts: [],
+    deletes: [],
     set(key, value) {
       fixture[key] = value
       window.sessionStorage.setItem(`onboarding:${key}`, JSON.stringify(value))
@@ -126,6 +128,18 @@
           : [...fixture.recipes, recipe],
       )
       return json({ result: recipe })
+    }
+    // A request with only an id deletes that recipe.
+    if (data?.id && Object.keys(data).length === 1) {
+      if (fixture.failDelete) {
+        return new Response('synthetic failure', { status: 500 })
+      }
+      fixture.deletes.push(data.id)
+      fixture.set(
+        'recipes',
+        fixture.recipes.filter((item) => item.id !== data.id),
+      )
+      return json({ result: { id: data.id } })
     }
     return json({ result: {} })
   }

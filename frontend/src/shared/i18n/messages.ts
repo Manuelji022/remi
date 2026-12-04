@@ -342,6 +342,13 @@ export const messages = {
     'preferences.save': 'Save preferences',
     'preferences.saving': 'Saving preferences...',
     'recipeForm.name': "What's the dish called?",
+    'recipeForm.delete': 'Delete recipe',
+    'recipeForm.deleteTitle': 'Delete {name}?',
+    'recipeForm.deleteBody':
+      'It leaves your recipes. Menus that used it keep the day, with that meal unplanned.',
+    'recipeForm.keepRecipe': 'Keep recipe',
+    'recipeForm.confirmDelete': 'Delete',
+    'recipeForm.deleteError': "Couldn't delete the recipe. Try again.",
     'recipeForm.namePlaceholder': 'E.g. Lentil stew',
     'recipeForm.slot': 'When do you usually eat it?',
     'recipeForm.lunchHint': 'At midday',
@@ -917,6 +924,14 @@ export const messages = {
     'preferences.save': 'Guardar preferencias',
     'preferences.saving': 'Guardando preferencias...',
     'recipeForm.name': '¿Cómo se llama el plato?',
+    'recipeForm.delete': 'Eliminar receta',
+    'recipeForm.deleteTitle': '¿Eliminar {name}?',
+    'recipeForm.deleteBody':
+      'Sale de tus recetas. Los menús que la usaban conservan el día, con esa comida sin planificar.',
+    'recipeForm.keepRecipe': 'Conservar receta',
+    'recipeForm.confirmDelete': 'Eliminar',
+    'recipeForm.deleteError':
+      'No se pudo eliminar la receta. Inténtalo de nuevo.',
     'recipeForm.namePlaceholder': 'Ej. Lentejas con chorizo',
     'recipeForm.slot': '¿Cuándo la sueles comer?',
     'recipeForm.lunchHint': 'Al mediodía',

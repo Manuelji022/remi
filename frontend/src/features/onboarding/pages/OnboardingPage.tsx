@@ -76,6 +76,7 @@ export function OnboardingPage({ step }: { step: OnboardingStep }) {
         isSaving={catalog.isAddingRecipe}
         onAddRecipe={catalog.addRecipe}
         onEditRecipe={catalog.editRecipe}
+        onDeleteRecipe={catalog.deleteRecipe}
         onContinue={() => goTo('done')}
         recipes={recipes}
       />

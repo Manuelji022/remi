@@ -72,7 +72,7 @@ interface RecipeCatalogContentProps {
   error: boolean
   isAddingRecipe: boolean
   onAddRecipe: (input: RecipeInput) => Promise<void>
-  onDeleteRecipe: (recipeId: string) => Promise<void>
+  onDeleteRecipe: (recipeId: string) => Promise<boolean>
   onEditRecipe: (recipeId: string, input: RecipeInput) => Promise<void>
   recipes: Recipe[] | null
   sessionPending: boolean
@@ -129,7 +129,7 @@ interface RecipeCatalogListProps {
   error: boolean
   isAddingRecipe: boolean
   onAddRecipe: (input: RecipeInput) => Promise<void>
-  onDeleteRecipe: (recipeId: string) => Promise<void>
+  onDeleteRecipe: (recipeId: string) => Promise<boolean>
   onEditRecipe: (recipeId: string, input: RecipeInput) => Promise<void>
   recipes: Recipe[]
 }
