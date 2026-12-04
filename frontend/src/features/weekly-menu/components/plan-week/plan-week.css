@@ -274,6 +274,12 @@
     background: var(--color-bg-page);
   }
 
+  .plan-week-total,
+  .plan-week-map,
+  .plan-week-facts {
+    display: none;
+  }
+
   .plan-week-compact {
     margin: 0;
     color: var(--color-text-secondary);
@@ -281,7 +287,9 @@
     line-height: var(--leading-callout);
   }
 
-  .plan-week-compact strong {
+  .plan-week-compact strong,
+  .plan-week-split strong,
+  .plan-week-facts strong {
     color: var(--color-text-primary);
     font-weight: var(--font-weight-semibold);
   }
@@ -419,6 +427,96 @@
       padding: 28px;
       border: 0;
       border-radius: var(--radius-surface);
+    }
+
+    .plan-week-compact {
+      display: none;
+    }
+
+    .plan-week-total {
+      display: grid;
+      gap: var(--spacing-1);
+    }
+
+    .plan-week-total p {
+      margin: 0;
+    }
+
+    .plan-week-will-plan,
+    .plan-week-split {
+      color: var(--color-text-secondary);
+      font-size: var(--text-callout);
+      line-height: var(--leading-callout);
+    }
+
+    .plan-week-will-plan {
+      font-weight: var(--font-weight-medium);
+    }
+
+    .plan-week-dishes {
+      font-family: var(--font-display);
+      font-size: 56px;
+      font-weight: var(--font-weight-extrabold);
+      letter-spacing: var(--tracking-display);
+      line-height: 56px;
+    }
+
+    .plan-week-map {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--spacing-4);
+      border-radius: var(--radius-inner);
+      background: var(--color-bg-surface);
+    }
+
+    .plan-week-map > div {
+      display: grid;
+      justify-items: center;
+      gap: var(--spacing-1-5);
+    }
+
+    .plan-week-map span {
+      color: var(--color-text-dimmed);
+      font-size: 12px;
+      font-weight: var(--font-weight-semibold);
+      line-height: 16px;
+    }
+
+    .plan-week-map i {
+      inline-size: 32px;
+      block-size: 22px;
+      border-radius: var(--spacing-1-5);
+      background: var(--color-bg-fill);
+    }
+
+    .plan-week-map i[data-meal='lunch'][data-home='true'] {
+      background: var(--color-mint-300);
+    }
+
+    .plan-week-map i[data-meal='dinner'][data-home='true'] {
+      background: var(--color-lilac-300);
+    }
+
+    .plan-week-facts {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      color: var(--color-text-secondary);
+      font-size: var(--text-callout);
+      line-height: var(--leading-callout);
+      list-style: none;
+    }
+
+    .plan-week-facts li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .plan-week-facts .icon {
+      flex-shrink: 0;
+      margin-block-start: 2px;
     }
 
     .plan-week-footer {

@@ -255,8 +255,12 @@ await scenario('days with nothing to cook reach generation as none', [
   pickMeal('Saturday', 'lunch', 'Out'),
   pickMeal('Saturday', 'dinner', 'Out'),
   assert(
-    `${dialog}.querySelector('.plan-week-compact strong').textContent==='10 dishes'`,
+    `${dialog}.querySelector('.plan-week-dishes').textContent==='10 dishes'`,
     'the summary counts only meals cooked at home',
+  ),
+  assert(
+    `${dialog}.querySelector('.plan-week-facts').innerText.replace(/\\s+/g,' ').trim()==='1 office day · no lunch to cook Eating out 3 times · Monday dinner, Saturday lunch, and Saturday dinner' && ${dialog}.querySelectorAll('.plan-week-map i[data-home="false"]').length===4`,
+    'the summary lists office days and meals out in week order, and the map marks them',
   ),
   click('Generate menu'),
   wait(`${preview} !== null`),
