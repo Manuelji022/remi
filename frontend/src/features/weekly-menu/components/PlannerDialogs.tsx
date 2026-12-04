@@ -1,24 +1,21 @@
 import type { ComponentProps } from 'react'
 import type { usePlannerGeneration } from '#/features/weekly-menu/hooks/usePlannerGeneration'
-import { dateFromWeekStart } from '#/features/weekly-menu/planner-view'
-import { useI18n } from '#/shared/i18n'
-import { AiGenerationScheduleDialog } from './AiGenerationScheduleDialog'
+import type { AiGenerationState } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
+import { PlanWeekScreen } from './plan-week/PlanWeekScreen'
 import { DiscardPreviewDialog } from './DiscardPreviewDialog'
 import { GenerateAnotherDialog } from './GenerateAnotherDialog'
 import { RecipesNeededDialog } from './RecipesNeededDialog'
 
-type ScheduleDialogProps = ComponentProps<typeof AiGenerationScheduleDialog>
+type ScheduleScreenProps = ComponentProps<typeof PlanWeekScreen>
 
 interface PlannerDialogsProps {
   generation: ReturnType<typeof usePlannerGeneration>
-  tour: ScheduleDialogProps['tour']
+  tour: ScheduleScreenProps['tour']
   // Set while a schedule is being confirmed or generated.
-  scheduleDialog: {
-    draft: ScheduleDialogProps['preferences']
-    replacesSavedMenu: boolean
-    targetWeekStart: string
-  } | null
-  isGenerating: boolean
+  scheduleDialog: Extract<
+    AiGenerationState,
+    { phase: 'confirming' | 'generating' }
+  > | null
   hasPreview: boolean
   showDiscard: boolean
   onKeepPreview: () => void
@@ -31,7 +28,6 @@ export function PlannerDialogs({
   generation,
   tour,
   scheduleDialog,
-  isGenerating,
   hasPreview,
   showDiscard,
   onKeepPreview,
@@ -39,26 +35,23 @@ export function PlannerDialogs({
   isDiscardSaving,
   isSaveUnconfirmed,
 }: PlannerDialogsProps) {
-  const { formatWeekRange } = useI18n()
-  const schedule = isGenerating ? null : scheduleDialog
+  // Generating closes the screen: the planner shows its own progress.
+  const schedule =
+    scheduleDialog?.phase === 'confirming' ? scheduleDialog : null
   return (
     <>
       {schedule && (
-        <AiGenerationScheduleDialog
+        <PlanWeekScreen
           tour={tour}
-          isPending={false}
-          missingRecipeSlots={generation.missingRecipeSlots}
+          schedule={schedule.draft}
+          targetWeekStart={schedule.targetWeekStart}
           replacesSavedMenu={schedule.replacesSavedMenu}
-          onAddRecipes={generation.openRecipes}
-          preferences={schedule.draft}
-          targetWeekRange={formatWeekRange(
-            dateFromWeekStart(schedule.targetWeekStart),
-          )}
+          missingRecipeSlots={generation.missingRecipeSlots}
           returnFocusTo={generation.scheduleOpenerRef.current}
+          onAddRecipes={generation.openRecipes}
           onCancel={generation.cancelScheduleConfirmation}
           onConfirm={() => void generation.confirmGenerationSchedule()}
-          onUpdateDayContext={generation.updateScheduleDayContext}
-          onUpdatePlanningScope={generation.updateSchedulePlanningScope}
+          onChangeMeals={generation.updateScheduleMeals}
         />
       )}
 

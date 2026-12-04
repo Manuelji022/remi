@@ -198,7 +198,9 @@ describe('unchanged AI schedule regeneration', () => {
     await act(async () => {
       await view.current.openSchedule({ targetWeekStart: target })
     })
-    await act(() => view.current.updateContext('Monday', 'office'))
+    await act(() =>
+      view.current.updateMeals('Monday', { lunch: 'office', dinner: 'home' }),
+    )
     await act(async () => {
       await view.current.confirm()
     })
@@ -237,7 +239,9 @@ describe('unchanged AI schedule regeneration', () => {
         preview,
       })
     })
-    await act(() => view.current.updateContext('Monday', 'office'))
+    await act(() =>
+      view.current.updateMeals('Monday', { lunch: 'office', dinner: 'home' }),
+    )
     await act(() => view.current.dismiss())
 
     expect(view.current.preview).toEqual(preview)

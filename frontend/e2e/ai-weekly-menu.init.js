@@ -256,16 +256,18 @@
       days.map((day) => {
         const context = schedule[day]?.context ?? dayContexts[day] ?? null
         const preferredScope = schedule[day]?.scope ?? planningScopes[day] ?? 'both'
+        // Mirrors planDay in week.ts: `none` is a day with nothing to cook.
         const scope = context === 'office'
-          ? 'dinner'
+          ? preferredScope === 'none' ? 'none' : 'dinner'
           : context === 'eatOut'
             ? preferredScope === 'both' ? 'dinner' : preferredScope
-            : preferredScope
+            : preferredScope === 'none' ? 'both' : preferredScope
+        const cooks = (slot) => scope === 'both' || scope === slot
         return [day, {
           context,
           scope,
-          lunchRecipeId: scope !== 'dinner' && !unavailable.includes('lunch') ? rotate(previousMenu?.days?.[day]?.lunchRecipeId, 'saved-lunch') : null,
-          dinnerRecipeId: scope !== 'lunch' && !unavailable.includes('dinner') ? rotate(previousMenu?.days?.[day]?.dinnerRecipeId, 'saved-dinner') : null,
+          lunchRecipeId: cooks('lunch') && !unavailable.includes('lunch') ? rotate(previousMenu?.days?.[day]?.lunchRecipeId, 'saved-lunch') : null,
+          dinnerRecipeId: cooks('dinner') && !unavailable.includes('dinner') ? rotate(previousMenu?.days?.[day]?.dinnerRecipeId, 'saved-dinner') : null,
         }]
       }),
     )

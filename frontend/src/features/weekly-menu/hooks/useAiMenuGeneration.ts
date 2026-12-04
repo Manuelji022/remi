@@ -15,11 +15,9 @@ import {
 import { DAYS } from '../constants'
 import type { Day } from '../constants'
 import type { MealSlot, Recipe } from '#/features/recipes/recipe'
-import type { DayContext, PlanningScope, Preferences } from '../types'
-import {
-  updateScheduleDayContext,
-  updateSchedulePlanningScope,
-} from '../schedule-domain'
+import type { Preferences } from '../types'
+import { dayMealsOf, setDayMeals } from '../schedule-domain'
+import type { DayMeals } from '../schedule-domain'
 import type { CalendarWeekMenu } from '../week'
 import { scheduleFromMenu } from '../week'
 
@@ -107,8 +105,7 @@ type Action =
       preview?: AiPreview
     }
   | { type: 'draft'; draft: Preferences; invalidatePreview?: boolean }
-  | { type: 'update-context'; day: Day; context: DayContext }
-  | { type: 'update-scope'; day: Day; scope: PlanningScope }
+  | { type: 'update-meals'; day: Day; meals: DayMeals }
   | {
       type: 'update-recipe'
       day: Day
@@ -158,35 +155,18 @@ function reducer(state: AiGenerationState, action: Action): AiGenerationState {
               : {}),
           }
         : state
-    case 'update-context': {
+    case 'update-meals': {
       if (state.phase !== 'confirming') return state
-      const nextWithContext = updateScheduleDayContext(
-        state.draft,
-        action.day,
-        action.context,
+      // Choosing what is already chosen keeps an edited preview.
+      const current = dayMealsOf(state.draft, action.day)
+      if (
+        current.lunch === action.meals.lunch &&
+        current.dinner === action.meals.dinner
       )
+        return state
       return {
         ...state,
-        draft: nextWithContext,
-        ...(state.mode === 'edit' && nextWithContext !== state.draft
-          ? {
-              preview: undefined,
-              originalPreview: state.originalPreview ?? state.preview,
-            }
-          : {}),
-      }
-    }
-    case 'update-scope': {
-      if (state.phase !== 'confirming') return state
-      const nextWithScope = updateSchedulePlanningScope(
-        state.draft,
-        action.day,
-        action.scope,
-      )
-      if (nextWithScope === state.draft) return state
-      return {
-        ...state,
-        draft: nextWithScope,
+        draft: setDayMeals(state.draft, action.day, action.meals),
         ...(state.mode === 'edit'
           ? {
               preview: undefined,
@@ -357,12 +337,8 @@ export function useAiMenuGeneration({
     [timeZone],
   )
 
-  const updateContext = (day: Day, context: DayContext) => {
-    dispatch({ type: 'update-context', day, context })
-  }
-
-  const updateScope = (day: Day, scope: PlanningScope) => {
-    dispatch({ type: 'update-scope', day, scope })
+  const updateMeals = (day: Day, meals: DayMeals) => {
+    dispatch({ type: 'update-meals', day, meals })
   }
 
   // Shared generation core: epoch/identity/in-flight guards, error mapping and
@@ -642,8 +618,7 @@ export function useAiMenuGeneration({
     preview,
     hasUnsavedPreview,
     openSchedule,
-    updateContext,
-    updateScope,
+    updateMeals,
     confirm,
     regenerate,
     canRegenerate,

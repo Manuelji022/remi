@@ -24,7 +24,7 @@
   // and saveWeeklyMenu. To refresh them, run `pnpm build` from frontend/, then search
   // `.output/server` for `name: "<function>"` and copy the adjacent `id` field. Or
   // open a fresh build, filter the browser Network panel to `/_serverFn/`, and record
-  // the URLs for page load (load/list), Confirm schedule and generate, and Save preferences.
+  // the URLs for page load (load/list), Generate menu, and Save preferences.
   const serverFunctions = {
     load: '/_serverFn/1f656ac1cee7da8b247b8ca1af6ebd86aeee64191d0500aa2b5a6cf8279f3290',
     recipes: '/_serverFn/69ce94eac4cfe29326de41e874fcb343a821cf3efd97d95b2f45c8cd0c3ff17e',

@@ -28,8 +28,8 @@ export default async function scenario({ assert, browser, click, evaluate, open,
 
   await wait(`!document.querySelector('dialog[open]') && ${readyButton('Generate menu')}`)
   await click('Generate menu')
-  await wait(readyButton('Confirm schedule and generate'))
-  await click('Confirm schedule and generate')
+  await wait(readyButton('Generate menu'))
+  await click('Generate menu')
   await wait(readyButton('Accept and save menu'))
   assert.deepEqual(await saved(), [])
   const previewIds = await evaluate(`Array.from(document.querySelectorAll('.planner-ai-preview .meal-slot[data-recipe-id]'), slot => slot.dataset.recipeId)`)

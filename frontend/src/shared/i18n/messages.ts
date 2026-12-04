@@ -200,11 +200,6 @@ export const messages = {
     'planner.tourAcceptTitle': 'Accept when you like it',
     'planner.tourAcceptBody':
       'Accepting saves the week and replaces its previous menu, if there was one.',
-    'planner.aiScheduleKicker': 'Weekly Menu',
-    'planner.aiScheduleTitle': 'Review next week’s schedule',
-    'planner.aiScheduleBody':
-      'Review all seven days and confirm which meals still need planning at home. Generating creates a preview; your saved menu stays unchanged until you accept it.',
-    'planner.aiConfirmSchedule': 'Confirm schedule and generate',
     'planner.aiGenerateError':
       'Could not generate next week’s menu. Your saved menu is unchanged. Review and confirm the schedule to retry.',
     'planner.aiStaleWeekError':
@@ -259,6 +254,27 @@ export const messages = {
     'planner.aiSignInRequired':
       'Sign in to generate a menu. Guest planning stays available here.',
     'planner.generateMenu': 'Generate menu',
+    'planWeek.title': 'What does your week look like?',
+    'planWeek.bodySaved':
+      'This is the schedule of the menu you already have. Tap a meal to change it and Remi will only plan what you cook at home.',
+    'planWeek.bodyNone':
+      'Tap a meal to change it and Remi will only plan what you cook at home.',
+    'planWeek.weekRange': 'Week of {start} to {end}',
+    'planWeek.cancel': 'Cancel',
+    'planWeek.day': 'Day',
+    'planWeek.home': 'Home',
+    'planWeek.office': 'Office',
+    'planWeek.out': 'Out',
+    'planWeek.legendHome': 'I cook',
+    'planWeek.lunchOf': '{day} lunch',
+    'planWeek.dinnerOf': '{day} dinner',
+    'planWeek.dishesOne': '1 dish',
+    'planWeek.dishesOther': '{count} dishes',
+    'planWeek.lunchesOne': '1 lunch',
+    'planWeek.lunchesOther': '{count} lunches',
+    'planWeek.dinnersOne': '1 dinner',
+    'planWeek.dinnersOther': '{count} dinners',
+    'planWeek.nothingToCook': 'Nothing to cook at home this week.',
     'planner.regenerateMenu': 'Regenerate menu',
     'planner.buildingTitle': 'Building your Weekly Menu',
     'planner.buildingBody': 'Assigning saved recipes to this week.',
@@ -743,11 +759,6 @@ export const messages = {
     'planner.tourAcceptTitle': 'Acepta cuando te guste',
     'planner.tourAcceptBody':
       'Al aceptar, guardas la semana y sustituyes el menú anterior, si lo había.',
-    'planner.aiScheduleKicker': 'Menú semanal',
-    'planner.aiScheduleTitle': 'Revisa la agenda de la próxima semana',
-    'planner.aiScheduleBody':
-      'Revisa los siete días y confirma qué comidas todavía necesitan planificación en casa. La generación crea una vista previa; el menú guardado no cambia hasta que la aceptes.',
-    'planner.aiConfirmSchedule': 'Confirmar agenda y generar',
     'planner.aiGenerateError':
       'No se pudo generar el menú de la próxima semana. El menú guardado no ha cambiado. Revisa y confirma la agenda para volver a intentarlo.',
     'planner.aiStaleWeekError':
@@ -802,6 +813,27 @@ export const messages = {
     'planner.aiSignInRequired':
       'Inicia sesión para generar un menú. Aquí puedes seguir planificando como invitado.',
     'planner.generateMenu': 'Generar menú',
+    'planWeek.title': '¿Cómo es tu semana?',
+    'planWeek.bodySaved':
+      'Este es el horario del menú que ya tienes. Toca una comida para cambiarla y Remi solo planificará lo que cocinas en casa.',
+    'planWeek.bodyNone':
+      'Toca una comida para cambiarla y Remi solo planificará lo que cocinas en casa.',
+    'planWeek.weekRange': 'Semana del {start} al {end}',
+    'planWeek.cancel': 'Cancelar',
+    'planWeek.day': 'Día',
+    'planWeek.home': 'Casa',
+    'planWeek.office': 'Oficina',
+    'planWeek.out': 'Fuera',
+    'planWeek.legendHome': 'Cocino',
+    'planWeek.lunchOf': 'Comida del {day}',
+    'planWeek.dinnerOf': 'Cena del {day}',
+    'planWeek.dishesOne': '1 plato',
+    'planWeek.dishesOther': '{count} platos',
+    'planWeek.lunchesOne': '1 comida',
+    'planWeek.lunchesOther': '{count} comidas',
+    'planWeek.dinnersOne': '1 cena',
+    'planWeek.dinnersOther': '{count} cenas',
+    'planWeek.nothingToCook': 'Esta semana no cocinas nada en casa.',
     'planner.regenerateMenu': 'Regenerar menú',
     'planner.buildingTitle': 'Construyendo tu Menú Semanal',
     'planner.buildingBody': 'Asignando las recetas guardadas a esta semana.',

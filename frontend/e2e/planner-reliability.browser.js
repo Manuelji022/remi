@@ -15,7 +15,7 @@ const click = (name) => ['find', 'role', 'button', 'click', '--name', name, '--e
 const evaluate = (source) => ['eval', source]
 const wait = (condition) => ['wait', '--fn', condition]
 const text = (value) => ['wait', '--text', value]
-const confirmSchedule = [text('Review next week’s schedule'), click('Confirm schedule and generate')]
+const confirmSchedule = [text('What does your week look like?'), click('Generate menu')]
 const open = (fixtureScenario, locale = '') => [
   'open',
   `${base}${locale}/weekly-menu-planner?scenario=${fixtureScenario}`,
@@ -98,9 +98,9 @@ for (const flag of ['failRecipes', 'failLoad']) {
     open('ready'),
     wait(currentDinner),
     click('Regenerate menu'),
-    text('Review next week’s schedule'),
+    text('What does your week look like?'),
     evaluate(`${fixture}.${flag}=true`),
-    click('Confirm schedule and generate'),
+    click('Generate menu'),
     text('Could not generate next week’s menu'),
     wait(`${retryButton} && !${retryButton}.disabled`),
     assert(
@@ -124,9 +124,9 @@ await scenario('failed generation retains menu and retry reaches a preview', [
   ),
   evaluate(`${fixture}.failGeneration=false`),
   click('Retry generation'),
-  text('Review next week’s schedule'),
+  text('What does your week look like?'),
   evaluate(`${fixture}.hold.generation=true`),
-  click('Confirm schedule and generate'),
+  click('Generate menu'),
   wait(`Boolean(${fixture}.release.generation)`),
   assert(
     `Array.from(document.querySelectorAll('button')).some(button => button.textContent.includes('Generating') && button.disabled) && ${fixture}.generations===2 && ${fixture}.writes.length===0`,
@@ -191,9 +191,9 @@ for (const kind of ['generation', 'load']) {
     open('ready'),
     wait(currentDinner),
     click('Regenerate menu'),
-    text('Review next week’s schedule'),
+    text('What does your week look like?'),
     evaluate(`${fixture}.hold.${kind}=true`),
-    click('Confirm schedule and generate'),
+    click('Generate menu'),
     wait(`Boolean(${fixture}.release.${kind})`),
     assert(
       `Array.from(document.querySelectorAll('button')).some(button => button.textContent.includes('Generating') && button.disabled) && ${fixture}.generations===1 && ${fixture}.writes.length===0`,

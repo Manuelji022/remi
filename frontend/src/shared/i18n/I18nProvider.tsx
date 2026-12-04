@@ -23,6 +23,8 @@ interface I18nContextValue {
   locale: Locale
   t: (key: MessageKey, params?: Record<string, string | number>) => string
   formatWeekRange: (date?: Date) => { start: string; end: string }
+  /** Day and short month, as in the week range ("30 nov"). */
+  formatShortDate: (date: Date) => string
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null)
@@ -61,7 +63,11 @@ export function I18nProvider({
       }
     }
 
-    return { locale, t, formatWeekRange }
+    function formatShortDate(date: Date) {
+      return WEEK_RANGE_FORMATTERS[locale].format(date)
+    }
+
+    return { locale, t, formatWeekRange, formatShortDate }
   }, [locale])
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>

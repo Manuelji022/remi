@@ -103,7 +103,7 @@ await scenario('Continue shows the counted recipes, and Add more goes back', asy
 await scenario('Generate my first menu opens the planner and its schedule dialog once', async () => {
   await finish()
   await run('find', 'role', 'button', 'click', '--name', 'Generate my first menu')
-  await wait(`location.pathname === '/weekly-menu-planner' && location.search === '' && document.querySelector('dialog[open][aria-labelledby="ai-generation-title"]') !== null`)
+  await wait(`location.pathname === '/weekly-menu-planner' && location.search === '' && document.querySelector('dialog.plan-week[open]') !== null`)
   await run('reload')
   await run('wait', '--text', 'Preferences')
   await wait(`[...document.querySelectorAll('button')].some(button => button.textContent.includes('Generate') && !button.disabled)`)

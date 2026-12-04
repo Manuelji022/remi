@@ -16,6 +16,7 @@ import {
   Eye,
   EyeOff,
   Globe,
+  House,
   Info,
   Leaf,
   Lightbulb,
@@ -60,6 +61,7 @@ const ICONS = {
   unlock: LockOpen,
   'let-remi-choose': Shuffle,
   add: Plus,
+  home: House,
   office: Briefcase,
   'eating-out': Utensils,
   // Shopping
