@@ -4,6 +4,12 @@
 
 This feature uses an authenticated server function to load an owned recipe catalog and four full saved history weeks, then allocates recipes deterministically. Browser checks below mock the application HTTP boundary. Existing PGlite store tests exercise ownership, classification, and persistence.
 
+## Plan-week screen verification (2026-12-04)
+
+The schedule dialog is replaced by the full-screen plan-week view (`dialog.plan-week`): one radiogroup per meal (`Monday lunch`: Home / Office / Out; `Monday dinner`: Home / Out) and a summary with the Generate button. Lunch at the office with dinner out, and both meals out, are sent as `scope: 'none'`. New scenario: "days with nothing to cook reach generation as none".
+
+The complete production-build UI run passed all 53 scenarios (54 PASS result entries including the summary), with zero failures, on agent-browser 0.45.0 at 1440 × 1200 against `127.0.0.1:3101`. Evidence: `artifacts/ai-weekly-menu-results.json`.
+
 ## Deterministic planner verification (2026-12-03)
 
 The current UI harness records and validates the numeric variant on every generation request. Explicit assertions cover variant 0 for fresh generation and retry after initial failure, variant 1 for Generate another, and `[0,1,1,1]` across failed regeneration and repeated retries. The fixture decoder supports numeric Seroval nodes; successful generation no longer depends on removed server mock scenarios or a local-fallback notice.

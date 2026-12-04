@@ -316,13 +316,6 @@
     border-radius: var(--radius-surface);
   }
 
-  .planner-ai-schedule-fields {
-    min-inline-size: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
   /* The ticket inside the shopping drawer, Paper: Shopping ticket. */
   /* The perforations are dashed gray-300 hairlines. */
   .shopping-ticket-progress {

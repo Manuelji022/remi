@@ -281,7 +281,6 @@ export function WeeklyMenuPlanner() {
         generation={generation}
         tour={tour}
         scheduleDialog={scheduleDialog}
-        isGenerating={isGenerating}
         hasPreview={Boolean(currentPreview)}
         showDiscard={isDiscardDialogOpen}
         onKeepPreview={keepPreview}

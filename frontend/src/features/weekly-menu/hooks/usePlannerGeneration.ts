@@ -3,11 +3,8 @@ import type { Dispatch, SetStateAction } from 'react'
 import { listRecipes } from '#/features/recipes/functions'
 import type { MealSlot, Recipe } from '#/features/recipes/recipe'
 import type { Day } from '#/features/weekly-menu/constants'
-import type {
-  DayContext,
-  PlanningScope,
-  Preferences,
-} from '#/features/weekly-menu/types'
+import type { Preferences } from '#/features/weekly-menu/types'
+import type { DayMeals } from '#/features/weekly-menu/schedule-domain'
 import type { useAiMenuGeneration } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
 import { hasManualEdits } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
 import type { useFirstRunTour } from '#/features/weekly-menu/hooks/useFirstRunTour'
@@ -143,14 +140,9 @@ export function usePlannerGeneration({
     })()
   }
 
-  function updateScheduleDayContext(day: Day, context: DayContext) {
+  function updateScheduleMeals(day: Day, meals: DayMeals) {
     setMissingRecipeSlots([])
-    aiGeneration.updateContext(day, context)
-  }
-
-  function updateSchedulePlanningScope(day: Day, scope: PlanningScope) {
-    setMissingRecipeSlots([])
-    aiGeneration.updateScope(day, scope)
+    aiGeneration.updateMeals(day, meals)
   }
 
   function cancelScheduleConfirmation() {
@@ -216,8 +208,7 @@ export function usePlannerGeneration({
     openGenerationSchedule,
     editSchedule,
     handleGenerateMenu,
-    updateScheduleDayContext,
-    updateSchedulePlanningScope,
+    updateScheduleMeals,
     cancelScheduleConfirmation,
     confirmGenerationSchedule,
     startGenerateAnother,

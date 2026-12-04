@@ -6,7 +6,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   await rm(`${stem}.json`, { force: true })
   const preview = "document.querySelector('.planner-ai-preview')"
   const skeleton = "document.querySelector('.planner-ai-skeleton')"
-  const dialog = "document.querySelector('dialog[aria-labelledby=\"ai-generation-title\"][open]')"
+  const dialog = "document.querySelector('dialog.plan-week[open]')"
   const textButton = (scope, label) =>
     `Array.from(${scope}.querySelectorAll('button')).find(button => button.textContent.trim() === ${JSON.stringify(label)})`
   const readyButton = textButton('document', 'Generate menu')
@@ -18,7 +18,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
     await clickGeneration(label)
     await wait(`${dialog} !== null`)
     if (first) emit('authenticated planner: Generate opens schedule dialog')
-    await click('Confirm schedule and generate')
+    await click('Generate menu')
     if (!mock) {
       await wait(`${dialog} === null`)
       if (first) emit('confirmation closes dialog and settles to preview')
@@ -70,7 +70,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   await clickGeneration('Regenerate menu')
   await wait(`${dialog} !== null`)
   await withRecipeTableHidden(async () => {
-    await click('Confirm schedule and generate')
+    await click('Generate menu')
     await browser(['wait', '--text', errors.error])
     await wait(`${skeleton} === null`)
   })
@@ -93,8 +93,8 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
     await open(undefined, label)
     await click(label)
     await wait(`${dialog} !== null`)
-    await evaluate(`Array.from(document.querySelector('dialog .panel-day-card').querySelectorAll('button')).find(b => b.textContent.includes('Office')).click(); true`)
-    await click('Confirm schedule and generate')
+    await evaluate(`Array.from(document.querySelector('[role="radiogroup"][aria-label="Monday lunch"]').querySelectorAll('[role="radio"]')).find(b => b.textContent === 'Office').click(); true`)
+    await click('Generate menu')
     await wait(`${preview} !== null && ${textButton(preview, 'Accept and save menu')} && !${textButton(preview, 'Accept and save menu')}.disabled`)
     return read()
   }

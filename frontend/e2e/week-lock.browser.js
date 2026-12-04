@@ -117,18 +117,18 @@ await scenario('already-open Sunday schedule cannot save its now-current target 
   check(`new Date().getDay()===1 && ${f}.saveRequests.length===0`, 'fresh save-boundary date rejects the stale enabled Save action'),
 ])
 await scenario('AI Generate from a locked week still opens next-week schedule', [
-  ...open(), locked(), click('Regenerate menu'), wait(`document.querySelector('dialog[aria-labelledby="ai-generation-title"]')`),
+  ...open(), locked(), click('Regenerate menu'), wait(`document.querySelector('dialog.plan-week')`),
   check(`${f}.generationRequests.length===0 && ${f}.saveRequests.length===0`, 'dialog opening does not generate or save'),
 ])
 await scenario('no lock overlays the AI generation skeleton or preview', [
   ...open(), locked(), click('Regenerate menu'),
-  ev(`${f}.holdGeneration=true`), click('Confirm schedule and generate'),
+  ev(`${f}.holdGeneration=true`), click('Generate menu'),
   wait(`document.querySelector('.planner-ai-skeleton') !== null`), unlocked(),
   ev(`${f}.holdGeneration=false; ${f}.releaseGeneration()`),
   wait(`document.querySelector('.planner-ai-preview-menu') !== null`), unlocked(),
 ])
 await scenario('Sunday pinned preview stays editable and acceptable on Monday with no lock', [
-  ...open('rollover'), locked(), click('Regenerate menu'), click('Confirm schedule and generate'),
+  ...open('rollover'), locked(), click('Regenerate menu'), click('Generate menu'),
   wait(`document.querySelector('.planner-ai-preview-menu') !== null`), unlocked(),
   ev(`${f}.advanceClock(120000)`),
   check(`new Date().getDay()===1`, 'controlled local Sunday to Monday'),
@@ -199,8 +199,8 @@ await scenario('past and next weeks are never stacked, and a reload stacks again
 ])
 await scenario('an AI preview keeps every day on screen once some are past', [
   ...open(), locked(), click('Regenerate menu'),
-  wait(`[...document.querySelectorAll('dialog[open] button')].some(b => b.textContent === 'Confirm schedule and generate' && !b.disabled)`),
-  click('Confirm schedule and generate'), wait(`document.querySelector('[aria-label="Swap Monday dinner"]:not(:disabled)')`),
+  wait(`[...document.querySelectorAll('dialog[open] button')].some(b => b.textContent === 'Generate menu' && !b.disabled)`),
+  click('Generate menu'), wait(`document.querySelector('[aria-label="Swap Monday dinner"]:not(:disabled)')`),
   // Tuesday of the previewed week, then any edit to render again.
   ev(`${f}.advanceClock(6*24*60*60*1000); document.querySelector('[aria-label="Swap Monday dinner"]').click(); ${sleep(300)}; document.querySelector('[role="menu"]:popover-open [role="menuitemradio"]:last-of-type').click(); ${sleep(300)}`),
   check(`document.querySelector('article[aria-current="date"] h3').getAttribute('aria-label').startsWith('Tuesday')`, 'the preview now has a past Monday'),
@@ -228,8 +228,8 @@ await scenario('phone heads the days after today with Rest of the week', [
 ])
 await scenario('phone preview rows keep 44px swap buttons apart', [
   ['set', 'viewport', '390', '844'], ...open(), locked(), click('Regenerate menu'),
-  wait(`[...document.querySelectorAll('dialog[open] button')].some(b => b.textContent === 'Confirm schedule and generate' && !b.disabled)`),
-  click('Confirm schedule and generate'), wait(`document.querySelector('[aria-label="Swap Monday dinner"]:not(:disabled)')`),
+  wait(`[...document.querySelectorAll('dialog[open] button')].some(b => b.textContent === 'Generate menu' && !b.disabled)`),
+  click('Generate menu'), wait(`document.querySelector('[aria-label="Swap Monday dinner"]:not(:disabled)')`),
   check(`(() => { const r=[...document.querySelectorAll('button[aria-label^="Swap "]')].map(b => b.getBoundingClientRect()); return r.length===14 && r.every(a => a.height>=44) && r.every((a,i) => r.slice(i+1).every(b => a.bottom<=b.top+1 || b.bottom<=a.top+1)) })()`, 'no two swap targets overlap'),
   ['set', 'viewport', '1440', '1200'],
 ])
@@ -246,8 +246,8 @@ await scenario('empty week shows a hidden outline and opens the schedule', [
 ])
 await scenario('generating shows the seven dates of the week being planned', [
   ...open(), locked(), click('Regenerate menu'), ev(`${f}.holdGeneration=true`),
-  wait(`[...document.querySelectorAll('dialog[open] button')].some(b => b.textContent === 'Confirm schedule and generate' && !b.disabled)`),
-  click('Confirm schedule and generate'), wait(`document.querySelector('[role="status"][aria-busy="true"] article') && ${f}.releaseGeneration`),
+  wait(`[...document.querySelectorAll('dialog[open] button')].some(b => b.textContent === 'Generate menu' && !b.disabled)`),
+  click('Generate menu'), wait(`document.querySelector('[role="status"][aria-busy="true"] article') && ${f}.releaseGeneration`),
   check(`(() => { const busy=document.querySelector('[role="status"][aria-busy="true"]'), days=[...busy.querySelectorAll('article')]; return days.length===7 && days[0].textContent.includes('Mon 9') && days[6].textContent.includes('Sun 15') && busy.textContent.includes('Building next week’s menu…') })()`, 'seven target-week notes under the status line'),
   ev(`${f}.holdGeneration=false; ${f}.releaseGeneration()`),
   wait(`document.querySelector('[aria-label="Swap Monday dinner"]')`),
