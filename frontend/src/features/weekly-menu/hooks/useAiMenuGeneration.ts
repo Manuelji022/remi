@@ -19,7 +19,7 @@ import type { Preferences } from '../types'
 import { dayMealsOf, setDayMeals } from '../schedule-domain'
 import type { DayMeals } from '../schedule-domain'
 import type { CalendarWeekMenu } from '../week'
-import { scheduleFromMenu } from '../week'
+import { scheduleFromMenu, shiftWeekStart } from '../week'
 
 // Highest `variant` the server accepts.
 const MAX_VARIANT = 999
@@ -43,6 +43,10 @@ export function hasManualEdits(preview: AiPreview): boolean {
     )
   })
 }
+/** Where the draft schedule came from: the target week's own saved menu, a
+ *  copy of the current week, or nothing saved (every meal at home). */
+export type ScheduleSource = 'saved' | 'current' | 'none'
+
 export type AiGenerationState =
   | { phase: 'idle' }
   | {
@@ -57,6 +61,7 @@ export type AiGenerationState =
       targetWeekStart: string
       mode: 'new' | 'edit'
       draft: Preferences
+      source: ScheduleSource
       replacesSavedMenu: boolean
       preview?: AiPreview
       originalPreview?: AiPreview
@@ -101,6 +106,7 @@ type Action =
       targetWeekStart: string
       mode: 'new' | 'edit'
       draft: Preferences
+      source: ScheduleSource
       replacesSavedMenu: boolean
       preview?: AiPreview
     }
@@ -216,6 +222,24 @@ function reducer(state: AiGenerationState, action: Action): AiGenerationState {
   }
 }
 
+// A target week with no menu starts from this week's schedule, when there is
+// one. Not reading it is no reason to stop: the draft then starts at home.
+async function currentWeekSchedule(
+  target: string,
+): Promise<{ draft: Preferences; source: ScheduleSource }> {
+  try {
+    const week = await loadWeeklyMenu({
+      data: { weekStart: shiftWeekStart(target, -1) },
+    })
+    if (week.hasSavedMenu) {
+      return { draft: scheduleFromMenu(week.menu), source: 'current' }
+    }
+  } catch {
+    // Falls through to an all-at-home draft.
+  }
+  return { draft: { dayContexts: {}, planningScopes: {} }, source: 'none' }
+}
+
 export function useAiMenuGeneration({
   userId,
   timeZone,
@@ -292,6 +316,7 @@ export function useAiMenuGeneration({
           targetWeekStart: target,
           mode,
           draft: options.preferences ?? scheduleFromMenu(options.preview.menu),
+          source: options.preferences ? 'none' : 'saved',
           replacesSavedMenu: options.preview.replacesSavedMenu,
           preview: options.preview,
         })
@@ -307,16 +332,18 @@ export function useAiMenuGeneration({
       try {
         const week = await loadWeeklyMenu({ data: { weekStart: target } })
         if (!current()) return
+        const start = options.preferences
+          ? { draft: options.preferences, source: 'none' as const }
+          : week.hasSavedMenu
+            ? { draft: scheduleFromMenu(week.menu), source: 'saved' as const }
+            : await currentWeekSchedule(target)
+        if (!current()) return
         dispatch({
           type: 'confirm',
           userId: requester,
           targetWeekStart: target,
           mode,
-          draft:
-            options.preferences ??
-            (week.hasSavedMenu
-              ? scheduleFromMenu(week.menu)
-              : { dayContexts: {}, planningScopes: {} }),
+          ...start,
           replacesSavedMenu: week.hasSavedMenu,
         })
       } catch {

@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import type { useFirstRunTour } from '../../hooks/useFirstRunTour'
+import type { ScheduleSource } from '../../hooks/useAiMenuGeneration'
 import { TourCallout } from '../TourCallout'
 import { PlanWeekSummary } from './PlanWeekSummary'
 import { Button, Icon, SegmentedControl } from '#/components/primitives'
@@ -30,10 +31,16 @@ const PLACES = {
 >
 const LUNCH_PLACES: readonly LunchPlace[] = ['home', 'office', 'out']
 const DINNER_PLACES: readonly DinnerPlace[] = ['home', 'out']
+const BODY = {
+  current: 'planWeek.bodyCurrent',
+  saved: 'planWeek.bodySaved',
+  none: 'planWeek.bodyNone',
+} as const
 
 interface PlanWeekScreenProps {
   tour: ReturnType<typeof useFirstRunTour>
   schedule: Preferences
+  source: ScheduleSource
   targetWeekStart: string
   replacesSavedMenu: boolean
   missingRecipeSlots: readonly MealSlot[]
@@ -49,6 +56,7 @@ interface PlanWeekScreenProps {
 export function PlanWeekScreen({
   tour,
   schedule,
+  source,
   targetWeekStart,
   replacesSavedMenu,
   missingRecipeSlots,
@@ -110,11 +118,7 @@ export function PlanWeekScreen({
         <section className="plan-week-main">
           <div className="plan-week-heading">
             <h2 id={titleId}>{t('planWeek.title')}</h2>
-            <p>
-              {t(
-                replacesSavedMenu ? 'planWeek.bodySaved' : 'planWeek.bodyNone',
-              )}
-            </p>
+            <p>{t(BODY[source])}</p>
           </div>
 
           <ul className="plan-week-legend" aria-hidden="true">

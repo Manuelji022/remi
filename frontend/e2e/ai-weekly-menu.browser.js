@@ -219,17 +219,16 @@ await scenario('accept waits for the saved target menu and owned recipe catalog'
   assert(`${saveCount}===1`, 'the preview is accepted after its target recipe catalog is ready'),
 ])
 
-await scenario('an unsaved target schedule starts all-at-home, not from current week', [
+await scenario('an unsaved target schedule starts from the current week', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
   assert(`${shell}.querySelector('.day-card-header .badge')?.textContent==='Office'`, 'current week fixture has Office context'),
   click('Regenerate menu'),
   text("What does your week look like?"),
   assert(
-    `${mealIs('Monday', 'lunch', 'Home')} && ${mealIs('Monday', 'dinner', 'Home')}`,
-    'unsaved next week does not inherit the current week Office day',
+    `${mealIs('Monday', 'lunch', 'Office')} && ${mealIs('Monday', 'dinner', 'Home')} && ${dialog}.innerText.includes('We copied this week’s schedule')`,
+    'unsaved next week copies the current week Office schedule and says so',
   ),
-  pickMeal('Monday', 'lunch', 'Office'),
   pickMeal('Monday', 'dinner', 'Out'),
   assert(
     `${mealIs('Monday', 'lunch', 'Office')} && ${mealIs('Monday', 'dinner', 'Out')}`,
@@ -250,7 +249,6 @@ await scenario('days with nothing to cook reach generation as none', [
   wait(`${shell}.innerText.includes('Saved dinner')`),
   click('Regenerate menu'),
   text("What does your week look like?"),
-  pickMeal('Monday', 'lunch', 'Office'),
   pickMeal('Monday', 'dinner', 'Out'),
   pickMeal('Saturday', 'lunch', 'Out'),
   pickMeal('Saturday', 'dinner', 'Out'),
@@ -869,7 +867,7 @@ await scenario('Generate another without edits sends one request with previousMe
   wait(`${fixture}.pendingGeneration`),
   assert(`!${generateAnotherDialog} && ${skeleton} !== null && ${preview}===null && ${generationCount}===2`, 'no confirmation without manual edits; skeleton replaces the preview while held'),
   assert(
-    `${lastRequest}.variant===1 && ${lastRequest}.previousMenu.weekStart===${fixture}.targetWeekStart && ${lastRequest}.previousMenu.days.Monday.dinnerRecipeId==='saved-dinner' && ${lastRequest}.previousMenu.days.Monday.lunchRecipeId==='saved-lunch' && ${lastRequest}.weekStart===${fixture}.targetWeekStart`,
+    `${lastRequest}.variant===1 && ${lastRequest}.previousMenu.weekStart===${fixture}.targetWeekStart && ${lastRequest}.previousMenu.days.Monday.dinnerRecipeId==='saved-dinner' && ${lastRequest}.previousMenu.days.Monday.lunchRecipeId===null && ${lastRequest}.previousMenu.days.Tuesday.lunchRecipeId==='saved-lunch' && ${lastRequest}.weekStart===${fixture}.targetWeekStart`,
     'the request carries the shown proposal as previousMenu for the same week',
   ),
   evaluate(`${fixture}.holdGeneration=false; ${fixture}.releaseGeneration()`),
@@ -1001,7 +999,9 @@ await scenario('Generate another is disabled while the preview is being saved', 
 ])
 
 // Swap menu rows render inside the slot (a closed popover), so they can be read without opening it.
-const slotOptions = (slot) => `[...${preview}.querySelectorAll(${JSON.stringify(`.delay-1 .meal-slot:${slot} [role="menuitemradio"]`)})]`
+// Monday by default; its lunch is an office lunch (copied from this week), so
+// lunch options are read from Tuesday.
+const slotOptions = (slot, day = 'delay-1') => `[...${preview}.querySelectorAll(${JSON.stringify(`.${day} .meal-slot:${slot} [role="menuitemradio"]`)})]`
 const dinnerOptions = `${slotOptions('last-child')}.map(option => option.textContent)`
 
 await scenario('preview alternatives are alphabetical per locale, with No recipe last and the selection kept', [
@@ -1017,7 +1017,7 @@ await scenario('preview alternatives are alphabetical per locale, with No recipe
     'the generated recipe stays selected after sorting',
   ),
   assert(
-    `JSON.stringify(${slotOptions('first-child')}.map(option => option.textContent))===JSON.stringify(['Crispy lentil salad','Lemon chickpea pasta','No recipe'])`,
+    `JSON.stringify(${slotOptions('first-child', 'delay-2')}.map(option => option.textContent))===JSON.stringify(['Crispy lentil salad','Lemon chickpea pasta','No recipe'])`,
     'lunch alternatives are alphabetical too',
   ),
 ])

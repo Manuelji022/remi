@@ -255,6 +255,8 @@ export const messages = {
       'Sign in to generate a menu. Guest planning stays available here.',
     'planner.generateMenu': 'Generate menu',
     'planWeek.title': 'What does your week look like?',
+    'planWeek.bodyCurrent':
+      'We copied this week’s schedule. Tap a meal to change it and Remi will only plan what you cook at home.',
     'planWeek.bodySaved':
       'This is the schedule of the menu you already have. Tap a meal to change it and Remi will only plan what you cook at home.',
     'planWeek.bodyNone':
@@ -822,6 +824,8 @@ export const messages = {
       'Inicia sesión para generar un menú. Aquí puedes seguir planificando como invitado.',
     'planner.generateMenu': 'Generar menú',
     'planWeek.title': '¿Cómo es tu semana?',
+    'planWeek.bodyCurrent':
+      'Hemos copiado tu horario de esta semana. Toca una comida para cambiarla y Remi solo planificará lo que cocinas en casa.',
     'planWeek.bodySaved':
       'Este es el horario del menú que ya tienes. Toca una comida para cambiarla y Remi solo planificará lo que cocinas en casa.',
     'planWeek.bodyNone':
