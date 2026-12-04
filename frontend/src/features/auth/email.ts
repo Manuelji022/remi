@@ -80,7 +80,7 @@ function getEmailLayout({
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
-<body style="margin:0;padding:0;background-color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;color:#1d1d1f;">
+<body style="margin:0;padding:0;background-color:#f5f5f7;color:#1d1d1f;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f5f5f7;">
     <tr>
       <td align="center" style="padding:48px 16px;">
