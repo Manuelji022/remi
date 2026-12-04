@@ -11,6 +11,7 @@ interface AddRecipesStepProps {
   onAddRecipe: (recipe: RecipeInput) => Promise<void>
   onContinue: () => void
   onEditRecipe: (id: string, recipe: RecipeInput) => Promise<void>
+  onDeleteRecipe: (id: string) => Promise<boolean>
   /** Oldest first, as the server lists them. */
   recipes: Recipe[]
 }
@@ -20,6 +21,7 @@ export function AddRecipesStep({
   onAddRecipe,
   onContinue,
   onEditRecipe,
+  onDeleteRecipe,
   recipes,
 }: AddRecipesStepProps) {
   const { t } = useI18n()
@@ -55,6 +57,7 @@ export function AddRecipesStep({
           isSaving={isSaving}
           onClose={() => setEditing(undefined)}
           onSave={(input) => onEditRecipe(editing.id, input)}
+          onDelete={() => onDeleteRecipe(editing.id)}
           recipe={editing}
         />
       )}

@@ -9,6 +9,7 @@
 {"scenario":"Generate my first menu opens the planner and its schedule dialog once","verdict":"PASS"},
 {"scenario":"editing a listed recipe saves it and keeps the half-typed one","verdict":"PASS"},
 {"scenario":"an unchanged edit closes without asking","verdict":"PASS"},
+{"scenario":"a recipe is deleted from its edit sheet, after a failed try","verdict":"PASS"},
 {"scenario":"phone: ingredients start collapsed and the list opens from the bar","verdict":"PASS"},
 {"scenario":"phone: Back returns to welcome without sideways scroll","verdict":"PASS"},
 {"scenario":"Spanish copy and counts","verdict":"PASS"},
