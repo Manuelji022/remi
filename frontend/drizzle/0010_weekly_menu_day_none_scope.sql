@@ -1,0 +1,2 @@
+ALTER TABLE "weekly_menu_day" DROP CONSTRAINT "weeklyMenuDay_scope_check";--> statement-breakpoint
+ALTER TABLE "weekly_menu_day" ADD CONSTRAINT "weeklyMenuDay_scope_check" CHECK ("weekly_menu_day"."scope" in ('lunch', 'dinner', 'both', 'none'));

@@ -17,16 +17,17 @@ export function getBlockedPlanningScopes(
 ): ReadonlyArray<PlanningScope> {
   if (dayContext === 'office') return ['lunch', 'both']
   if (dayContext === 'eatOut') return ['both']
-  return []
+  return ['none']
 }
 
 export function getPlanningScopeForContext(
   dayContext: DayContext | null,
   currentScope: PlanningScope,
 ): PlanningScope {
-  return getBlockedPlanningScopes(dayContext).includes(currentScope)
-    ? 'dinner'
-    : currentScope
+  if (!getBlockedPlanningScopes(dayContext).includes(currentScope)) {
+    return currentScope
+  }
+  return dayContext ? 'dinner' : 'both'
 }
 
 export function updateScheduleDayContext(

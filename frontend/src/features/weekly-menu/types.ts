@@ -2,7 +2,12 @@ import { z } from 'zod'
 import { DAYS } from './constants'
 import { mealSlotSchema } from '#/features/recipes/recipe'
 
-export const planningScopeSchema = z.union([mealSlotSchema, z.literal('both')])
+// `none`: nothing is cooked at home that day; its context says why.
+export const planningScopeSchema = z.union([
+  mealSlotSchema,
+  z.literal('both'),
+  z.literal('none'),
+])
 export const dayContextSchema = z.enum(['office', 'eatOut'])
 export const preferencesSchema = z.object({
   dayContexts: z.partialRecord(z.enum(DAYS), dayContextSchema.nullable()),

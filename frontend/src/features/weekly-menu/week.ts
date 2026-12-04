@@ -256,13 +256,21 @@ function planDay(
   if (context === 'office') {
     return {
       context: 'office',
-      scope: 'dinner',
+      scope: scope === 'none' ? 'none' : 'dinner',
       lunchRecipeId: null,
-      dinnerRecipeId: current.dinnerRecipeId,
+      dinnerRecipeId: scope === 'none' ? null : current.dinnerRecipeId,
     }
   }
 
   if (context === 'eatOut') {
+    if (scope === 'none') {
+      return {
+        context: 'eatOut',
+        scope: 'none',
+        lunchRecipeId: null,
+        dinnerRecipeId: null,
+      }
+    }
     const eatOutScope = scope === 'lunch' ? 'lunch' : 'dinner'
     return eatOutScope === 'lunch'
       ? {
@@ -279,11 +287,13 @@ function planDay(
         }
   }
 
+  // Nothing to cook needs a reason: with no context the day stays open.
+  const homeScope = scope === 'none' ? 'both' : scope
   return {
     context: null,
-    scope,
-    lunchRecipeId: scope === 'dinner' ? null : current.lunchRecipeId,
-    dinnerRecipeId: scope === 'lunch' ? null : current.dinnerRecipeId,
+    scope: homeScope,
+    lunchRecipeId: homeScope === 'dinner' ? null : current.lunchRecipeId,
+    dinnerRecipeId: homeScope === 'lunch' ? null : current.dinnerRecipeId,
   }
 }
 
@@ -293,9 +303,10 @@ function showSlot(
   recipeNames: Readonly<Record<string, string>>,
 ): ShownMeal {
   if (!scopeIncludes(plan.scope, slot)) {
-    return plan.context
-      ? { kind: 'covered', context: plan.context }
-      : { kind: 'outside' }
+    if (!plan.context) return { kind: 'outside' }
+    // The office only covers lunch; an uncooked dinner that day is eaten out.
+    const context = slot === 'dinner' ? 'eatOut' : plan.context
+    return { kind: 'covered', context }
   }
 
   const recipeId = slot === 'lunch' ? plan.lunchRecipeId : plan.dinnerRecipeId

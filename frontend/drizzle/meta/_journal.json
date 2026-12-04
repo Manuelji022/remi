@@ -71,6 +71,13 @@
       "when": 1796304748616,
       "tag": "0009_drop_ai_generation_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796397900874,
+      "tag": "0010_weekly_menu_day_none_scope",
+      "breakpoints": true
     }
   ]
 }
