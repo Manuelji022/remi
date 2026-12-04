@@ -6,6 +6,11 @@ import { twoFactor } from 'better-auth/plugins/two-factor'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { db, schema } from '#/shared/db'
 import { sendOtpEmail, sendResetPasswordEmail } from '#/features/auth/email'
+import {
+  localizeResetPasswordUrl,
+  resolveEmailLocale,
+} from '#/features/auth/email-locale'
+import { localeSchema } from '#/shared/i18n/messages'
 
 const baseURL = process.env.BETTER_AUTH_URL
 const appName = 'Remi'
@@ -29,12 +34,28 @@ export const auth = betterAuth({
     provider: 'pg',
     schema,
   }),
+  user: {
+    additionalFields: {
+      preferredLocale: {
+        type: 'string',
+        required: false,
+        input: true,
+        validator: { input: localeSchema },
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
     revokeSessionsOnPasswordReset: true,
-    sendResetPassword: async ({ user, url }) => {
-      await sendResetPasswordEmail({ appName, to: user.email, url })
+    sendResetPassword: async ({ user, url }, request) => {
+      const locale = resolveEmailLocale(user, request?.headers)
+      await sendResetPasswordEmail({
+        appName,
+        to: user.email,
+        locale,
+        url: localizeResetPasswordUrl(url, locale),
+      })
     },
   },
   databaseHooks: {
@@ -54,8 +75,16 @@ export const auth = betterAuth({
   plugins: [
     twoFactor({
       otpOptions: {
-        async sendOTP({ user, otp }) {
-          await sendOtpEmail({ appName, otp, to: user.email })
+        async sendOTP({ user, otp }, ctx) {
+          await sendOtpEmail({
+            appName,
+            otp,
+            to: user.email,
+            locale: resolveEmailLocale(
+              user,
+              ctx?.headers ?? ctx?.request?.headers,
+            ),
+          })
         },
       },
     }),

@@ -1,6 +1,7 @@
 import './header.css'
+import { EmailLanguageMenuGroup } from './EmailLanguageMenuGroup'
 import { useLocation } from '@tanstack/react-router'
-import { Button, Menu, MenuItem } from '#/components/primitives'
+import { Button, Menu, MenuDivider, MenuItem } from '#/components/primitives'
 import { LocalizedLink, useI18n } from '#/shared/i18n'
 import { authClient } from '#/features/auth/auth-client'
 import { useSignOut } from '#/features/auth/use-sign-out'
@@ -71,6 +72,10 @@ export function Header() {
               )}
               wide
             >
+              <EmailLanguageMenuGroup
+                preferredLocale={session.user.preferredLocale}
+              />
+              <MenuDivider />
               <MenuItem icon="log-out" onSelect={() => void signOut()}>
                 {t('auth.logout')}
               </MenuItem>

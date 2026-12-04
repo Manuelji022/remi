@@ -1,6 +1,51 @@
 import '@tanstack/react-start/server-only'
 
 import { Resend } from 'resend'
+import type { Locale } from '#/shared/i18n/messages'
+
+type EmailCopy = {
+  otpSubject: (appName: string) => string
+  otpText: (appName: string, otp: string) => string
+  otpHeading: string
+  otpExpiryIntro: string
+  otpExpiryDuration: string
+  ignore: string
+  resetSubject: (appName: string) => string
+  resetText: (url: string) => string
+  resetHeading: string
+  resetButton: string
+}
+
+const emailCopy: Record<Locale, EmailCopy> = {
+  en: {
+    otpSubject: (appName) => `${appName} verification code`,
+    otpText: (appName, otp) =>
+      `Your ${appName} verification code is ${otp}. It expires in 3 minutes. If you did not request this code, you can ignore this email.`,
+    otpHeading: 'Your verification code',
+    otpExpiryIntro: 'This code expires in',
+    otpExpiryDuration: '3 minutes',
+    ignore: 'If you did not request this, you can safely ignore this email.',
+    resetSubject: (appName) => `${appName} - Reset your password`,
+    resetText: (url) =>
+      `Click the following link to reset your password: ${url}\n\nIf you did not request this, you can safely ignore it.`,
+    resetHeading: 'Click below to reset your password.',
+    resetButton: 'Reset password',
+  },
+  es: {
+    otpSubject: (appName) => `${appName} - Código de verificación`,
+    otpText: (appName, otp) =>
+      `Tu código de verificación de ${appName} es ${otp}. Caduca en 3 minutos. Si no has solicitado este código, puedes ignorar este correo.`,
+    otpHeading: 'Tu código de verificación',
+    otpExpiryIntro: 'Este código caduca en',
+    otpExpiryDuration: '3 minutos',
+    ignore: 'Si no lo has solicitado, puedes ignorar este correo.',
+    resetSubject: (appName) => `${appName} - Restablece tu contraseña`,
+    resetText: (url) =>
+      `Haz clic en el siguiente enlace para restablecer tu contraseña: ${url}\n\nSi no lo has solicitado, puedes ignorar este correo.`,
+    resetHeading: 'Haz clic abajo para restablecer tu contraseña.',
+    resetButton: 'Restablecer contraseña',
+  },
+}
 
 const resendApiKey = process.env.RESEND_API_KEY
 const otpEmailFrom = process.env.OTP_EMAIL_FROM
@@ -23,12 +68,14 @@ function escapeHtml(value: string) {
 function getEmailLayout({
   appName,
   content,
+  locale,
 }: {
   appName: string
   content: string
+  locale: Locale
 }) {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${locale}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -53,27 +100,41 @@ function getEmailLayout({
 </html>`
 }
 
-function getOtpEmailHtml({ appName, otp }: { appName: string; otp: string }) {
+function getOtpEmailHtml({
+  appName,
+  otp,
+  locale,
+}: {
+  appName: string
+  otp: string
+  locale: Locale
+}) {
+  const copy = emailCopy[locale]
   return getEmailLayout({
     appName,
-    content: `<p style="margin:0 0 24px;font-size:15px;line-height:1.4;color:#6e6e73;">Your verification code</p>
+    locale,
+    content: `<p style="margin:0 0 24px;font-size:15px;line-height:1.4;color:#6e6e73;">${escapeHtml(copy.otpHeading)}</p>
               <div style="display:inline-block;padding:16px 24px;border:1px solid #d2d2d7;border-radius:12px;background:#f5f5f7;font-size:32px;font-weight:700;letter-spacing:0.15em;color:#1d1d1f;font-variant-numeric:tabular-nums;">${escapeHtml(otp)}</div>
-              <p style="margin:24px 0 0;font-size:13px;line-height:1.4;color:#6e6e73;">This code expires in <strong style="color:#1d1d1f;">3 minutes</strong>. If you did not request this, you can safely ignore this email.</p>`,
+              <p style="margin:24px 0 0;font-size:13px;line-height:1.4;color:#6e6e73;">${escapeHtml(copy.otpExpiryIntro)} <strong style="color:#1d1d1f;">${escapeHtml(copy.otpExpiryDuration)}</strong>. ${escapeHtml(copy.ignore)}</p>`,
   })
 }
 
 function getResetPasswordEmailHtml({
   appName,
   url,
+  locale,
 }: {
   appName: string
   url: string
+  locale: Locale
 }) {
+  const copy = emailCopy[locale]
   return getEmailLayout({
     appName,
-    content: `<p style="margin:0 0 24px;font-size:15px;line-height:1.4;color:#6e6e73;">Click below to reset your password.</p>
-              <a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 20px;border-radius:12px;background:#0071e3;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;line-height:1.4;">Reset password</a>
-              <p style="margin:24px 0 0;font-size:13px;line-height:1.4;color:#6e6e73;">If you did not request this, you can safely ignore this email.</p>`,
+    locale,
+    content: `<p style="margin:0 0 24px;font-size:15px;line-height:1.4;color:#6e6e73;">${escapeHtml(copy.resetHeading)}</p>
+              <a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 20px;border-radius:12px;background:#0071e3;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;line-height:1.4;">${escapeHtml(copy.resetButton)}</a>
+              <p style="margin:24px 0 0;font-size:13px;line-height:1.4;color:#6e6e73;">${escapeHtml(copy.ignore)}</p>`,
   })
 }
 
@@ -81,10 +142,12 @@ export async function sendOtpEmail({
   appName,
   otp,
   to,
+  locale,
 }: {
   appName: string
   otp: string
   to: string
+  locale: Locale
 }) {
   if (!resend || !otpEmailFrom) {
     throw new Error('Missing RESEND_API_KEY or OTP_EMAIL_FROM')
@@ -93,9 +156,9 @@ export async function sendOtpEmail({
   await resend.emails.send({
     from: otpEmailFrom,
     to,
-    subject: `${appName} verification code`,
-    text: `Your ${appName} verification code is ${otp}. It expires in 3 minutes. If you did not request this code, you can ignore this email.`,
-    html: getOtpEmailHtml({ appName, otp }),
+    subject: emailCopy[locale].otpSubject(appName),
+    text: emailCopy[locale].otpText(appName, otp),
+    html: getOtpEmailHtml({ appName, otp, locale }),
   })
 }
 
@@ -103,10 +166,12 @@ export async function sendResetPasswordEmail({
   appName,
   to,
   url,
+  locale,
 }: {
   appName: string
   to: string
   url: string
+  locale: Locale
 }) {
   if (!resend || !otpEmailFrom) {
     throw new Error('Missing RESEND_API_KEY or OTP_EMAIL_FROM')
@@ -115,8 +180,8 @@ export async function sendResetPasswordEmail({
   await resend.emails.send({
     from: otpEmailFrom,
     to,
-    subject: `${appName} - Reset your password`,
-    text: `Click the following link to reset your password: ${url}\n\nIf you did not request this, you can safely ignore it.`,
-    html: getResetPasswordEmailHtml({ appName, url }),
+    subject: emailCopy[locale].resetSubject(appName),
+    text: emailCopy[locale].resetText(url),
+    html: getResetPasswordEmailHtml({ appName, url, locale }),
   })
 }

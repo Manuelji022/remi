@@ -10,7 +10,7 @@ import {
   useToast,
 } from '#/components/primitives'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
-import { authClient } from '#/features/auth/auth-client'
+import { authClient, localeFetchOptions } from '#/features/auth/auth-client'
 import { AuthLayout } from '#/features/auth/components/AuthLayout'
 
 type FormSubmitEvent = Parameters<
@@ -36,6 +36,7 @@ export function ForgotPasswordPage() {
       const result = await authClient.requestPasswordReset({
         email,
         redirectTo,
+        fetchOptions: localeFetchOptions(locale),
       })
 
       if (result.error) {
