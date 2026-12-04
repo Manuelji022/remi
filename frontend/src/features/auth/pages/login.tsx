@@ -10,7 +10,11 @@ import {
   TextLink,
 } from '#/components/primitives'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
-import { OTP_EMAIL_STORAGE_KEY, authClient } from '#/features/auth/auth-client'
+import {
+  OTP_EMAIL_STORAGE_KEY,
+  authClient,
+  localeFetchOptions,
+} from '#/features/auth/auth-client'
 import { AuthLayout } from '#/features/auth/components/AuthLayout'
 import { PasswordInput } from '#/features/auth/components/PasswordInput'
 
@@ -39,6 +43,7 @@ export function LoginPage() {
       const result = await authClient.signIn.email({
         email,
         password,
+        fetchOptions: localeFetchOptions(locale),
       })
 
       if (result.error) {

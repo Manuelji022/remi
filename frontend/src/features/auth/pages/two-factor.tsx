@@ -3,7 +3,11 @@ import type { ComponentProps } from 'react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Banner, Button, Field, TextLink } from '#/components/primitives'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
-import { OTP_EMAIL_STORAGE_KEY, authClient } from '#/features/auth/auth-client'
+import {
+  OTP_EMAIL_STORAGE_KEY,
+  authClient,
+  localeFetchOptions,
+} from '#/features/auth/auth-client'
 import { AuthLayout } from '#/features/auth/components/AuthLayout'
 import { OtpInput } from '#/features/auth/components/OtpInput'
 import { pathAfterSignIn } from '#/features/onboarding/path-after-sign-in'
@@ -30,6 +34,7 @@ export function TwoFactorPage() {
     try {
       const result = await authClient.twoFactor.sendOtp({
         trustDevice: false,
+        fetchOptions: localeFetchOptions(locale),
       })
 
       if (result.error) {

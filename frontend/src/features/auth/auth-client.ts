@@ -1,9 +1,19 @@
 import { createAuthClient } from 'better-auth/react'
-import { twoFactorClient } from 'better-auth/client/plugins'
+import {
+  inferAdditionalFields,
+  twoFactorClient,
+} from 'better-auth/client/plugins'
+import type { auth } from '#/features/auth/auth'
+import type { Locale } from '#/shared/i18n'
 
 export const authClient = createAuthClient({
-  plugins: [twoFactorClient()],
+  plugins: [inferAdditionalFields<typeof auth>(), twoFactorClient()],
 })
+
+/** Tells the server which language the page that triggers an email is in. */
+export function localeFetchOptions(locale: Locale) {
+  return { headers: { 'x-remi-locale': locale } }
+}
 
 /** Tab-scoped. Lets the code page name the address the code went to. */
 export const OTP_EMAIL_STORAGE_KEY = 'remi:otpEmail'
