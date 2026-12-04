@@ -44,6 +44,7 @@ export function PlannerDialogs({
         <PlanWeekScreen
           tour={tour}
           schedule={schedule.draft}
+          source={schedule.source}
           targetWeekStart={schedule.targetWeekStart}
           replacesSavedMenu={schedule.replacesSavedMenu}
           missingRecipeSlots={generation.missingRecipeSlots}
