@@ -36,3 +36,5 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Check formatting
         run: pnpm --filter frontend check
+      - name: Run React Doctor
+        run: pnpm --dir frontend dlx react-doctor@0.9.23 --yes --blocking error --verbose --no-score --no-supply-chain
