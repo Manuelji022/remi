@@ -1,7 +1,7 @@
 export default async function scenario({ assert, browser, click, evaluate, open, saved, wait, emit, artifact }) {
   const readyButton = (label) =>
     `[...document.querySelectorAll('button')].some(button => button.textContent.trim() === ${JSON.stringify(label)} && !button.disabled)`
-  await open('ok', 'Generate menu')
+  await open('ok', 'Plan week')
   await browser(['find', 'role', 'button', 'click', '--name', 'Preferences'])
   await browser(['find', 'role', 'tab', 'click', '--name', 'My Recipes', '--exact'])
   await wait(readyButton('Add recipe'))
@@ -26,8 +26,8 @@ export default async function scenario({ assert, browser, click, evaluate, open,
   }
   await click('Cancel')
 
-  await wait(`!document.querySelector('dialog[open]') && ${readyButton('Generate menu')}`)
-  await click('Generate menu')
+  await wait(`!document.querySelector('dialog[open]') && ${readyButton('Plan week')}`)
+  await click('Plan week')
   await wait(readyButton('Generate menu'))
   await click('Generate menu')
   await wait(readyButton('Accept and save menu'))

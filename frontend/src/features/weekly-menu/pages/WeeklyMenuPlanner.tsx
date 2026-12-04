@@ -1,3 +1,4 @@
+import { useNavigate } from '@tanstack/react-router'
 import './weekly-menu-planner.css'
 import { useEffect, useState } from 'react'
 import { PlannerHeader } from '../components/PlannerHeader'
@@ -11,6 +12,7 @@ import {
   useCheckedIngredients,
 } from '../components/ShoppingDrawer'
 import { authClient } from '#/features/auth/auth-client'
+import { getLocalizedPath, useI18n } from '#/shared/i18n'
 import { useAiMenuGeneration } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
 import { useFirstRunTour } from '#/features/weekly-menu/hooks/useFirstRunTour'
 import { useGenerateOnArrival } from '#/features/weekly-menu/hooks/useGenerateOnArrival'
@@ -53,6 +55,10 @@ export function WeeklyMenuPlanner() {
     useState<PreferencesPanelTab>('schedule')
   const { data: session, isPending: isSessionPending } = authClient.useSession()
   const userId = session?.user.id
+  const navigate = useNavigate()
+  const { locale } = useI18n()
+  const onboardingPath = getLocalizedPath('/onboarding', locale)
+  const signupPath = getLocalizedPath('/signup', locale)
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const aiGeneration = useAiMenuGeneration({ userId, timeZone, onPreviewWeek })
   const currentPreview =
@@ -196,7 +202,6 @@ export function WeeklyMenuPlanner() {
           isShoppingOpen={isShoppingOpen}
           isGenerating={isGenerating}
           isPreparingSchedule={aiGeneration.isPreparing}
-          hasMenu={Boolean(visibleMenu)}
           lock={{
             // Same cases where the menu itself is on screen.
             isVisible:
@@ -213,7 +218,19 @@ export function WeeklyMenuPlanner() {
           onNavigate={handleWeekNavigation}
           onOpenPreferences={handleOpenPreferences}
           onOpenShopping={() => setIsShoppingOpen(true)}
-          onGenerateMenu={generation.handleGenerateMenu}
+          onAddRecipes={() =>
+            void navigate(
+              userId
+                ? { to: onboardingPath, search: { step: 'recipes' } }
+                : { to: signupPath },
+            )
+          }
+          onGenerateMenu={
+            // Planning saves to an account, so guests sign up first.
+            userId
+              ? generation.handleGenerateMenu
+              : () => void navigate({ to: signupPath })
+          }
           onGenerateButtonRef={(button) => {
             generation.scheduleHeaderButtonRef.current = button
           }}

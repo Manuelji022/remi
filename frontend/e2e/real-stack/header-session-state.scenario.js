@@ -10,7 +10,7 @@ export default async function scenario({
 }) {
   const auth = "document.querySelector('.header-auth')"
 
-  await open('ok', 'Generate menu')
+  await open('ok', 'Plan week')
   const base = await evaluate('location.origin')
   await wait(`${auth}?.innerText.includes('Synthetic E2E')`)
   // The account menu is a popover: Log out is only on screen once it opens.

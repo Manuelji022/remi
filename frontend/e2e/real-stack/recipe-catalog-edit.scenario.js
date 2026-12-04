@@ -11,7 +11,7 @@ export default async function scenario({ browser, click, open, wait, emit, artif
     await wait(`document.querySelector('button[aria-label="Edit Synthetic dinner"]') !== null`)
   }
 
-  await open('ok', 'Generate menu')
+  await open('ok', 'Plan week')
   await openCatalog()
   await click('Edit Synthetic dinner')
   await wait(`${selected('dinner')} && !${selected('lunch')}`)
