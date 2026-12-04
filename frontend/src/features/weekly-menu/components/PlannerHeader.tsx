@@ -15,7 +15,6 @@ interface PlannerHeaderProps {
   isShoppingOpen: boolean
   isGenerating: boolean
   isPreparingSchedule: boolean
-  hasMenu: boolean
   lock: {
     isVisible: boolean
     isLocked: boolean
@@ -25,6 +24,7 @@ interface PlannerHeaderProps {
   onNavigate: (offset: number) => void
   onOpenPreferences: () => void
   onOpenShopping: () => void
+  onAddRecipes: () => void
   onGenerateMenu: () => void
   onGenerateButtonRef: (button: HTMLButtonElement | null) => void
 }
@@ -116,13 +116,14 @@ export function PlannerHeader(props: PlannerHeaderProps) {
         ) : (
           <>
             <Icon name="let-remi-choose" size="lg" />
-            {props.hasMenu
-              ? t('planner.regenerateMenu')
-              : t('planner.generateMenu')}
+            {t('planner.planWeek')}
           </>
         )}
       </Button>
       <div className="planner-tools" aria-label={t('planner.actionsLabel')}>
+        <Button leadingIcon="add" onClick={props.onAddRecipes}>
+          {t('planner.addRecipes')}
+        </Button>
         <Button
           ref={preferencesRef}
           leadingIcon="settings"

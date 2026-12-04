@@ -70,13 +70,13 @@ await scenario('failed read is not an empty week; retry restores existing data',
   ['snapshot', '-i'],
   text('Could not load this week'),
   assert(
-    `${primary('Generate menu')}.disabled && !${shell}.innerText.includes('Nothing planned this week.') && ${fixture}.writes.length===0`,
+    `${primary('Plan week')}.disabled && !${shell}.innerText.includes('Nothing planned this week.') && ${fixture}.writes.length===0`,
     'failed read blocks writes and does not render the empty state',
   ),
   evaluate(`${fixture}.failLoad=false`),
   click('Retry loading'),
   wait(currentDinner),
-  assert(`!${primary('Regenerate menu')}.disabled && ${fixture}.writes.length===0`, 'safe load recovery'),
+  assert(`!${primary('Plan week')}.disabled && ${fixture}.writes.length===0`, 'safe load recovery'),
 ])
 
 for (const kind of ['auth', 'load']) {
@@ -84,12 +84,12 @@ for (const kind of ['auth', 'load']) {
     open(`${kind}-pending`),
     wait(`Boolean(${fixture}.release.${kind})`),
     assert(
-      `${primary('Generate menu')}.disabled && ${fixture}.writes.length===0 && ${shell}.innerText.includes('Loading this week')`,
+      `${primary('Plan week')}.disabled && ${fixture}.writes.length===0 && ${shell}.innerText.includes('Loading this week')`,
       'pending read blocks actions',
     ),
     evaluate(`${fixture}.hold.${kind}=false;${fixture}.release.${kind}()`),
     wait(currentDinner),
-    assert(`!${primary('Regenerate menu')}.disabled && ${fixture}.writes.length===0`, 'read completion restores actions'),
+    assert(`!${primary('Plan week')}.disabled && ${fixture}.writes.length===0`, 'read completion restores actions'),
   ])
 }
 
@@ -97,7 +97,7 @@ for (const flag of ['failRecipes', 'failLoad']) {
   await scenario(`generation ${flag} fails before any save POST`, [
     open('ready'),
     wait(currentDinner),
-    click('Regenerate menu'),
+    click('Plan week'),
     text('What does your week look like?'),
     evaluate(`${fixture}.${flag}=true`),
     click('Generate menu'),
@@ -114,7 +114,7 @@ await scenario('failed generation retains menu and retry reaches a preview', [
   open('ready'),
   wait(currentDinner),
   evaluate(`${fixture}.failGeneration=true`),
-  click('Regenerate menu'),
+  click('Plan week'),
   ...confirmSchedule,
   text('Could not generate next week’s menu'),
   wait(`${retryButton} && !${retryButton}.disabled`),
@@ -182,7 +182,7 @@ for (const failed of [false, true]) {
     wait(currentDinner),
     evaluate(`${fixture}.release.load()`),
     wait(`${fixture}.completed.filter(r=>r.kind==='load').length===3`),
-    assert(`${currentDinner} && !${shell}.querySelector('[role=alert]') && !${primary('Regenerate menu')}.disabled`, 'late result does not change selected week'),
+    assert(`${currentDinner} && !${shell}.querySelector('[role=alert]') && !${primary('Plan week')}.disabled`, 'late result does not change selected week'),
   ])
 }
 
@@ -190,7 +190,7 @@ for (const kind of ['generation', 'load']) {
   await scenario(`sign-out invalidates pending generation ${kind}`, [
     open('ready'),
     wait(currentDinner),
-    click('Regenerate menu'),
+    click('Plan week'),
     text('What does your week look like?'),
     evaluate(`${fixture}.hold.${kind}=true`),
     click('Generate menu'),
@@ -214,7 +214,7 @@ for (const kind of ['generation', 'load']) {
 await scenario('catalog failure is actionable and retry restores shopping', [
   open('recipes-error'),
   text('Could not load this week'),
-  assert(`${primary('Generate menu')}.disabled && ${fixture}.writes.length===0`, 'catalog failure blocks writes'),
+  assert(`${primary('Plan week')}.disabled && ${fixture}.writes.length===0`, 'catalog failure blocks writes'),
   evaluate(`${fixture}.failRecipes=false`),
   click('Retry loading'),
   wait(currentDinner),
@@ -232,9 +232,9 @@ await scenario('catalog failure is actionable and retry restores shopping', [
 
 await scenario('successful empty read permits first generation', [
   open('empty'),
-  wait(`!${primary('Generate menu')}.disabled`),
+  wait(`!${primary('Plan week')}.disabled`),
   assert(`${shell}.innerText.includes('Nothing planned this week.') && ${fixture}.writes.length===0`, 'successful absence is distinct from read failure'),
-  click('Generate menu'),
+  click('Plan week'),
   ...confirmSchedule,
   text('Review and tweak'),
   assert(`Boolean(${grid}) && ${fixture}.generations===1 && ${fixture}.writes.length===0`, 'first generation reaches a preview without saving'),

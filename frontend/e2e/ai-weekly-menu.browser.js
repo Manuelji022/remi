@@ -108,8 +108,8 @@ async function scenario(name, steps) {
         continue
       }
       if (step[0] === 'find' && step.includes('Generate menu')) {
-        // Signed in, the button is the plan-week screen's; a guest's is the header's.
-        commands.push(['wait', '--fn', `document.querySelector('dialog.plan-week[open]') !== null || ${fixture}.userId===null`], step)
+        // Generate menu is the plan-week screen's button.
+        commands.push(['wait', '--fn', `document.querySelector('dialog.plan-week[open]') !== null`], step)
       } else if (['click', 'select'].includes(step[0])) {
         commands.push(['scrollintoview', step[1]], step)
       } else {
@@ -124,8 +124,8 @@ async function scenario(name, steps) {
 await scenario('schedule dialog contains keyboard focus and Escape restores its opener', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  evaluate(`window.__dialogOpener = [...document.querySelectorAll('button')].find(button => button.textContent.trim()==='Regenerate menu')`),
-  click('Regenerate menu'),
+  evaluate(`window.__dialogOpener = [...document.querySelectorAll('button')].find(button => button.textContent.trim()==='Plan week')`),
+  click('Plan week'),
   text("What does your week look like?"),
   ['press', 'Tab'],
   assert(`${dialog} && ${dialog}.contains(document.activeElement)`, 'keyboard Tab remains inside the schedule dialog'),
@@ -138,8 +138,8 @@ await scenario('schedule dialog contains keyboard focus and Escape restores its 
 await scenario('schedule preparation retains the opener for Escape focus restoration', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  evaluate(`window.__dialogOpener = [...document.querySelectorAll('button')].find(button => button.textContent.trim()==='Regenerate menu'); ${fixture}.holdTargetLoad=true`),
-  click('Regenerate menu'),
+  evaluate(`window.__dialogOpener = [...document.querySelectorAll('button')].find(button => button.textContent.trim()==='Plan week'); ${fixture}.holdTargetLoad=true`),
+  click('Plan week'),
   wait(`${fixture}.pendingTargetLoad`),
   assert(`!${dialog} && window.__dialogOpener.disabled`, 'the dialog opener becomes disabled while schedule preparation is pending'),
   evaluate(`${fixture}.releaseTargetLoad()`),
@@ -151,8 +151,8 @@ await scenario('schedule preparation retains the opener for Escape focus restora
 await scenario('generation retry restores Escape focus to the stable schedule header trigger', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  evaluate(`window.__stableScheduleTarget = [...document.querySelectorAll('button.planner-generate')].find(button => button.textContent.trim() === 'Regenerate menu'); ${fixture}.failGeneration=true`),
-  click('Regenerate menu'),
+  evaluate(`window.__stableScheduleTarget = [...document.querySelectorAll('button.planner-generate')].find(button => button.textContent.trim() === 'Plan week'); ${fixture}.failGeneration=true`),
+  click('Plan week'),
   click('Generate menu'),
   text('Could not generate next week’s menu'),
   wait(`document.querySelector('[role="alert"] button') && !document.querySelector('[role="alert"] button').disabled`),
@@ -167,7 +167,7 @@ await scenario('generation retry restores Escape focus to the stable schedule he
 await scenario('schedule confirmation is required; accept alone persists next week', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   text("What does your week look like?"),
   assert(
     `${dialog} && ${dialog}.querySelectorAll('tbody tr').length===7 && ${generationCount}===0 && ${saveCount}===0`,
@@ -203,7 +203,7 @@ await scenario('schedule confirmation is required; accept alone persists next we
 await scenario('accept waits for the saved target menu and owned recipe catalog', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   text("What does your week look like?"),
   evaluate(`${fixture}.holdTargetLoad=true`),
   click('Generate menu'),
@@ -223,7 +223,7 @@ await scenario('an unsaved target schedule starts from the current week', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
   assert(`${shell}.querySelector('.day-card-header .badge')?.textContent==='Office'`, 'current week fixture has Office context'),
-  click('Regenerate menu'),
+  click('Plan week'),
   text("What does your week look like?"),
   assert(
     `${mealIs('Monday', 'lunch', 'Office')} && ${mealIs('Monday', 'dinner', 'Home')} && ${dialog}.innerText.includes('We copied this week’s schedule')`,
@@ -247,7 +247,7 @@ await scenario('an unsaved target schedule starts from the current week', [
 await scenario('days with nothing to cook reach generation as none', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   text("What does your week look like?"),
   pickMeal('Monday', 'dinner', 'Out'),
   pickMeal('Saturday', 'lunch', 'Out'),
@@ -271,7 +271,7 @@ await scenario('days with nothing to cook reach generation as none', [
 await scenario('saved target-week schedule is prefilled for all seven-day confirmation', [
   open('target-saved'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   text("What does your week look like?"),
   assert(
     `${mealIs('Monday', 'lunch', 'Office')} && ${mealIs('Monday', 'dinner', 'Home')} && ${mealIs('Tuesday', 'lunch', 'Home')} && ${mealIs('Tuesday', 'dinner', 'Out')}`,
@@ -283,7 +283,7 @@ await scenario('saved target-week schedule is prefilled for all seven-day confir
 await scenario('discard and edit schedule guard the fresh preview', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   click('Generate menu'),
   wait(`${preview} !== null`),
   click('Discard preview'),
@@ -349,7 +349,7 @@ await scenario('route navigation protects a preview stashed by schedule editing'
       node.click()
     }
     await waitFor('saved menu', () => ${shell}?.innerText.includes('Saved dinner'))
-    button('Regenerate menu')
+    button('Plan week')
     await waitFor('schedule dialog', () => ${dialog}?.open)
     button('Generate menu')
     await waitFor('editable dinner', () => Boolean(${preview}?.querySelector(${JSON.stringify(firstDayDinnerSelector)})))
@@ -381,7 +381,7 @@ await scenario('route navigation protects a preview stashed by schedule editing'
 await scenario('unchanged selected scope and failed regeneration preserve manual edits', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   click('Generate menu'),
   wait(`${preview} !== null`),
   waitPreviewAcceptable(),
@@ -406,7 +406,7 @@ for (const fail of [false, true]) {
   await scenario(`route discard is blocked while acceptance settles (failure=${fail})`, [
     open('ready'),
     wait(`${shell}.innerText.includes('Saved dinner')`),
-    click('Regenerate menu'),
+    click('Plan week'),
     click('Generate menu'),
     wait(`${preview} !== null`),
     waitPreviewAcceptable(),
@@ -438,7 +438,7 @@ for (const fail of [false, true]) {
 await scenario('same-target retry retains the confirmed draft schedule after provider failure', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   text("What does your week look like?"),
   pickMeal('Sunday', 'dinner', 'Out'),
   evaluate(`${fixture}.failGeneration=true`),
@@ -463,7 +463,7 @@ await scenario('same-target retry retains the confirmed draft schedule after pro
 await scenario('retry after a failed generation across Monday loads the new target schedule', [
   open('retry-rollover'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   text("What does your week look like?"),
   pickMeal('Sunday', 'dinner', 'Out'),
   evaluate(`${fixture}.failGeneration=true`),
@@ -489,7 +489,7 @@ await scenario('retry after a failed generation across Monday loads the new targ
 await scenario('recipe edits are disabled and ignored while acceptance save is pending', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   click('Generate menu'),
   wait(`${preview} !== null`),
   waitPreviewAcceptable(),
@@ -524,7 +524,7 @@ await scenario('recipe edits are disabled and ignored while acceptance save is p
 await scenario('a successful Sunday preview remains editable and acceptable after Monday', [
   open('preview-rollover'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   click('Generate menu'),
   wait(`${preview} !== null`),
   waitPreviewAcceptable(),
@@ -549,7 +549,7 @@ await scenario('a successful Sunday preview remains editable and acceptable afte
 await scenario('editing a Sunday preview after Monday preserves its absolute target week', [
   open('preview-rollover'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   click('Generate menu'),
   wait(`${preview} !== null`),
   evaluate(`${fixture}.advanceClock(2 * 60 * 1000)`),
@@ -571,7 +571,7 @@ await scenario('editing a Sunday preview after Monday preserves its absolute tar
 await scenario('provider completion after Monday returns stale-week instead of preview success', [
   open('provider-rollover'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   text("What does your week look like?"),
   evaluate(`${fixture}.holdGeneration=true`),
   click('Generate menu'),
@@ -591,7 +591,7 @@ await scenario('provider completion after Monday returns stale-week instead of p
 await scenario('a week rollover returns an explicit reconfirmation target', [
   open('stale'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   click('Generate menu'),
   text('The Calendar Week changed.'),
   assert(`${preview}===null && ${saveCount}===0 && ${generationCount}===1`, 'stale target is rejected without preview or save'),
@@ -613,7 +613,7 @@ await scenario('a week rollover returns an explicit reconfirmation target', [
 await scenario('failed acceptance keeps the preview and saved target menu retryable', [
   open('target-saved'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   click('Generate menu'),
   wait(`${preview} !== null`),
   waitPreviewAcceptable(),
@@ -637,8 +637,8 @@ await scenario('failed acceptance keeps the preview and saved target menu retrya
 await scenario('empty catalog shows the recipes-needed notice and never generates', [
   open('empty-catalog'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  evaluate(`window.__noticeOpener = [...document.querySelectorAll('button')].find(button => button.textContent.trim()==='Regenerate menu')`),
-  click('Regenerate menu'),
+  evaluate(`window.__noticeOpener = [...document.querySelectorAll('button')].find(button => button.textContent.trim()==='Plan week')`),
+  click('Plan week'),
   text('Add recipes first'),
   assert(
     `${noticeDialog} && !${dialog} && ${generationCount}===0 && ${saveCount}===0`,
@@ -646,7 +646,7 @@ await scenario('empty catalog shows the recipes-needed notice and never generate
   ),
   click('Close'),
   assert(`!${noticeDialog} && document.activeElement===window.__noticeOpener`, 'closing the notice returns focus to the opener'),
-  click('Regenerate menu'),
+  click('Plan week'),
   text('Add recipes first'),
   click('Add recipes'),
   wait(`document.querySelector('#preferences-recipes-tab[aria-selected="true"]') !== null`),
@@ -656,7 +656,7 @@ await scenario('empty catalog shows the recipes-needed notice and never generate
 await scenario('partial catalog blocks only the missing type, per confirmed schedule', [
   open('partial-catalog'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   text("What does your week look like?"),
   click('Generate menu'),
   wait(`${dialog}.querySelector('[role="alert"]') !== null`),
@@ -680,7 +680,7 @@ await scenario('partial catalog blocks only the missing type, per confirmed sche
 await scenario('partial catalog alert offers Add recipes', [
   open('partial-catalog'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   click('Generate menu'),
   wait(`${dialog}.querySelector('[role="alert"]') !== null`),
   click('Add recipes'),
@@ -691,7 +691,7 @@ await scenario('partial catalog alert offers Add recipes', [
 await scenario('confirming closes the dialog and shows a target-week skeleton until the preview replaces it', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   text("What does your week look like?"),
   evaluate(`${fixture}.holdGeneration=true`),
   click('Generate menu'),
@@ -713,7 +713,7 @@ await scenario('confirming closes the dialog and shows a target-week skeleton un
 await scenario('skeleton is replaced by the existing error and Retry on failure', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   text("What does your week look like?"),
   evaluate(`${fixture}.holdGeneration=true; ${fixture}.failGeneration=true`),
   click('Generate menu'),
@@ -729,7 +729,7 @@ await scenario('skeleton is replaced by the existing error and Retry on failure'
 await scenario('regenerating from an edited preview shows the skeleton, not the stale preview', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   click('Generate menu'),
   wait(`${preview} !== null`),
   click('Edit target schedule'),
@@ -750,7 +750,7 @@ await scenario('regenerating from an edited preview shows the skeleton, not the 
 await scenario('schedule load failure and Cancel never show a skeleton', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   text("What does your week look like?"),
   assert(`${skeleton}===null`, 'no skeleton while the schedule dialog is open'),
   click('Cancel'),
@@ -760,7 +760,7 @@ await scenario('schedule load failure and Cancel never show a skeleton', [
 await scenario('AI schedule and preview feedback are localized in Spanish', [
   open('ready', '/es'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerar menú'),
+  click('Planificar semana'),
   text('¿Cómo es tu semana?'),
   click('Generar menú'),
   wait(`${preview} !== null`),
@@ -778,7 +778,7 @@ await scenario('AI schedule and preview feedback are localized in Spanish', [
 await scenario('URL mock error is serialized on generation and retry', [
   open('ready', '', 'error'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   click('Generate menu'),
   text('Could not generate next week’s menu'),
   assert(`${generationCount}===1 && ${fixture}.generationRequests[0].mockScenario==='error' && ${saveCount}===0`, 'decoded generation request carries URL-selected error scenario'),
@@ -792,26 +792,31 @@ await scenario('URL mock error is serialized on generation and retry', [
 await scenario('invalid URL mock value is omitted from generation', [
   open('ready', '', 'nope'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   click('Generate menu'),
   wait(`${preview} !== null`),
   assert(`${generationCount}===1 && !JSON.stringify(${fixture}.generationRequests[0].payload).includes('mockScenario') && ${saveCount}===0`, 'invalid mock URL does not crash or send mockScenario'),
 ])
 
-await scenario('guest URL mock never calls generation', [
+await scenario('guests are sent to sign up to plan the week or add recipes', [
   open('guest', '', 'error'),
   wait(`${fixture}.userId===null`),
-  click('Generate menu'),
-  wait(`document.querySelector('.planner-day-grid') !== null`),
-  assert(`${generationCount}===0 && ${saveCount}===0`, 'guest ignores URL mock and keeps generation local'),
-])
-
-await scenario('guest generation remains local and never calls the AI server function', [
+  click('Plan week'),
+  wait(`location.pathname==='/signup'`),
+  assert(`${generationCount}===0 && ${saveCount}===0`, 'Plan week takes a guest to sign-up without any request'),
   open('guest'),
   wait(`${fixture}.userId===null`),
-  click('Generate menu'),
-  wait(`document.querySelector('.planner-day-grid') !== null`),
-  assert(`${generationCount}===0 && ${saveCount}===0`, 'guest planner retains its local flow and makes no AI request'),
+  click('Add recipes'),
+  wait(`location.pathname==='/signup'`),
+  assert(`${generationCount}===0 && ${saveCount}===0`, 'Add recipes takes a guest to sign-up'),
+])
+
+await scenario('Add recipes opens the onboarding recipe step', [
+  open('ready'),
+  wait(`${shell}.innerText.includes('Saved dinner')`),
+  click('Add recipes'),
+  wait(`location.pathname==='/onboarding' && new URLSearchParams(location.search).get('step')==='recipes'`),
+  assert(`${generationCount}===0 && ${saveCount}===0`, 'Add recipes only navigates'),
 ])
 
 const shot = (name) => ['screenshot', `${typeof process === 'undefined' ? '.' : process.cwd()}/e2e/artifacts/${name}`]
@@ -819,7 +824,7 @@ const generateAnotherDialog = `document.querySelector('dialog[aria-labelledby="a
 const lastRequest = `${fixture}.generationRequests[${fixture}.generationRequests.length-1]`
 const generateFromReady = [
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   click('Generate menu'),
   wait(`${preview} !== null`),
   waitPreviewAcceptable(),
@@ -828,7 +833,7 @@ const generateFromReady = [
 await scenario('replace note is absent when the target week is empty (dialog and banner)', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   text("What does your week look like?"),
   assert(`!${dialog}.innerText.includes('already has a menu')`, 'no replace note in the dialog for an empty week'),
   click('Generate menu'),
@@ -839,7 +844,7 @@ await scenario('replace note is absent when the target week is empty (dialog and
 await scenario('replace note shows in dialog and banner for a saved target week and survives Edit schedule', [
   open('target-saved'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   text("What does your week look like?"),
   assert(
     `${dialog}.innerText.includes('Next week already has a menu. Accepting the new proposal will replace all of it.') && ${dialog}.querySelector('.plan-week-note') && !${dialog}.querySelector('.plan-week-note').closest('[role="alert"]') && ${dialog}.querySelector('.plan-week-note').compareDocumentPosition(${dialog}.querySelector('.plan-week-generate')) & Node.DOCUMENT_POSITION_FOLLOWING`,
@@ -961,7 +966,7 @@ await scenario('retry after a failed first generation has no previousMenu', [
   open('ready'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
   evaluate(`${fixture}.failGeneration=true`),
-  click('Regenerate menu'),
+  click('Plan week'),
   click('Generate menu'),
   text('Could not generate next week’s menu'),
   evaluate(`${fixture}.failGeneration=false`),
@@ -1025,7 +1030,7 @@ await scenario('preview alternatives are alphabetical per locale, with No recipe
 await scenario('Spanish selectors use the Spanish collation', [
   open('sorted-catalog', '/es'),
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerar menú'),
+  click('Planificar semana'),
   text('¿Cómo es tu semana?'),
   click('Generar menú'),
   wait(`${preview} !== null`),
@@ -1038,7 +1043,7 @@ await scenario('Spanish selectors use the Spanish collation', [
 const tour = `document.querySelector('.planner-tour')`
 const tourKey = 'remi:ai-tour:v1:ai-menu-test-user'
 const tourOpen = (mode = 'first') => open(`ready&tour=${mode}`)
-const tourStart = [wait(`${shell}.innerText.includes('Saved dinner')`), click('Regenerate menu'), text('Confirm your week’s schedule')]
+const tourStart = [wait(`${shell}.innerText.includes('Saved dinner')`), click('Plan week'), text('Confirm your week’s schedule')]
 const tourReset = evaluate(`localStorage.removeItem('${tourKey}'); localStorage.removeItem('remi:ai-tour:v1:ai-menu-second-user')`)
 
 await scenario('first-run tour follows generation through Done without blocking controls', [
@@ -1069,7 +1074,7 @@ await scenario('first-run tour follows generation through Done without blocking 
   assert(`${saveCount}===1`, 'tour leaves acceptance usable'),
   ['reload'],
   wait(`${shell}.innerText.includes('Saved dinner')`),
-  click('Regenerate menu'),
+  click('Plan week'),
   text('What does your week look like?'),
   assert(`!${tour}`, 'Done completion survives reload'),
 ])
@@ -1079,7 +1084,7 @@ await scenario('Skip at step 1 persists completion across reload', [
   click('Skip tour'),
   assert(`!${tour} && localStorage.getItem('${tourKey}')==='done' && ${dialog}.open`, 'Skip ends the tour without closing the schedule'),
   click('Cancel'), ['reload'],
-  wait(`${shell}.innerText.includes('Saved dinner')`), click('Regenerate menu'), text('What does your week look like?'),
+  wait(`${shell}.innerText.includes('Saved dinner')`), click('Plan week'), text('What does your week look like?'),
   assert(`!${tour}`, 'Skip completion survives reload'),
 ])
 
@@ -1091,7 +1096,7 @@ await scenario('a second account has its own first-run tour', [
 
 await scenario('cancel and discard restart the incomplete tour', [
   tourReset, tourOpen(), ...tourStart, click('Next'), click('Cancel'),
-  click('Regenerate menu'), text('Confirm your week’s schedule'),
+  click('Plan week'), text('Confirm your week’s schedule'),
   assert(`!localStorage.getItem('${tourKey}') && ${tour}.textContent.includes('Step 1 of 3')`, 'cancel after Next restarts at step 1'),
   click('Generate menu'), text('Review and tweak'),
   click('Next'), text('Accept when you like it'),
@@ -1114,7 +1119,7 @@ for (const mode of ['blocked', 'write-blocked']) {
     click('Skip tour'), click('Generate menu'), waitPreviewAcceptable(),
     assert(`!${tour}`, 'failed completion write still ends the tour for the session'),
     click('Accept and save menu'), text('Weekly Menu saved.'),
-    click('Regenerate menu'), text('What does your week look like?'),
+    click('Plan week'), text('What does your week look like?'),
     assert(`!${tour} && ${saveCount}===1`, 'storage failure never breaks generation or acceptance'),
     // Leave the throwing-storage document before resetting the next scenario.
     tourOpen(), wait(`${shell}.innerText.includes('Saved dinner')`),

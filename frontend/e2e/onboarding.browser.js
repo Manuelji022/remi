@@ -106,7 +106,7 @@ await scenario('Generate my first menu opens the planner and its schedule dialog
   await wait(`location.pathname === '/weekly-menu-planner' && location.search === '' && document.querySelector('dialog.plan-week[open]') !== null`)
   await run('reload')
   await run('wait', '--text', 'Preferences')
-  await wait(`[...document.querySelectorAll('button')].some(button => button.textContent.includes('Generate') && !button.disabled)`)
+  await wait(`[...document.querySelectorAll('button')].some(button => button.textContent.includes('Plan week') && !button.disabled)`)
   await run('wait', '1000')
   await check(`!document.querySelector('dialog[open]')`, 'a reload does not ask again')
 })

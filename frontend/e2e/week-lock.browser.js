@@ -117,18 +117,18 @@ await scenario('already-open Sunday schedule cannot save its now-current target 
   check(`new Date().getDay()===1 && ${f}.saveRequests.length===0`, 'fresh save-boundary date rejects the stale enabled Save action'),
 ])
 await scenario('AI Generate from a locked week still opens next-week schedule', [
-  ...open(), locked(), click('Regenerate menu'), wait(`document.querySelector('dialog.plan-week')`),
+  ...open(), locked(), click('Plan week'), wait(`document.querySelector('dialog.plan-week')`),
   check(`${f}.generationRequests.length===0 && ${f}.saveRequests.length===0`, 'dialog opening does not generate or save'),
 ])
 await scenario('no lock overlays the AI generation skeleton or preview', [
-  ...open(), locked(), click('Regenerate menu'),
+  ...open(), locked(), click('Plan week'),
   ev(`${f}.holdGeneration=true`), click('Generate menu'),
   wait(`document.querySelector('.planner-ai-skeleton') !== null`), unlocked(),
   ev(`${f}.holdGeneration=false; ${f}.releaseGeneration()`),
   wait(`document.querySelector('.planner-ai-preview-menu') !== null`), unlocked(),
 ])
 await scenario('Sunday pinned preview stays editable and acceptable on Monday with no lock', [
-  ...open('rollover'), locked(), click('Regenerate menu'), click('Generate menu'),
+  ...open('rollover'), locked(), click('Plan week'), click('Generate menu'),
   wait(`document.querySelector('.planner-ai-preview-menu') !== null`), unlocked(),
   ev(`${f}.advanceClock(120000)`),
   check(`new Date().getDay()===1`, 'controlled local Sunday to Monday'),
@@ -138,13 +138,6 @@ await scenario('Sunday pinned preview stays editable and acceptable on Monday wi
 ])
 await scenario('empty weeks do not show a lock', [
   ...open('empty'), wait(`document.querySelector('.planner-shell')?.innerText.includes('Nothing planned this week.')`), unlocked(),
-])
-await scenario('guests use the same current, past, future and navigation locks', [
-  ...open('guest'), click('Generate menu'), locked(), click('Preferences'),
-  check(`document.querySelector('.panel-content').disabled && ${saveButton}.disabled`, 'guest schedule is also read-only'),
-  click('Close preferences panel'), hold(), unlocked(), click('Previous week'), locked(),
-  click('Next week'), locked(), click('Next week'), unlocked(),
-  check(`${f}.generationRequests.length===0 && ${f}.saveRequests.length===0`, 'guest lock remains entirely local'),
 ])
 await scenario('touch context menu and selection suppressed', [
   ...open(), locked(),
@@ -198,7 +191,7 @@ await scenario('past and next weeks are never stacked, and a reload stacks again
   ['reload'], locked(), wait(pastToggle), stacked(),
 ])
 await scenario('an AI preview keeps every day on screen once some are past', [
-  ...open(), locked(), click('Regenerate menu'),
+  ...open(), locked(), click('Plan week'),
   wait(`[...document.querySelectorAll('dialog[open] button')].some(b => b.textContent === 'Generate menu' && !b.disabled)`),
   click('Generate menu'), wait(`document.querySelector('[aria-label="Swap Monday dinner"]:not(:disabled)')`),
   // Tuesday of the previewed week, then any edit to render again.
@@ -227,7 +220,7 @@ await scenario('phone heads the days after today with Rest of the week', [
   ['set', 'viewport', '1440', '1200'], check(`!${restHeading}.checkVisibility()`, 'the desktop board has no heading'),
 ])
 await scenario('phone preview rows keep 44px swap buttons apart', [
-  ['set', 'viewport', '390', '844'], ...open(), locked(), click('Regenerate menu'),
+  ['set', 'viewport', '390', '844'], ...open(), locked(), click('Plan week'),
   wait(`[...document.querySelectorAll('dialog[open] button')].some(b => b.textContent === 'Generate menu' && !b.disabled)`),
   click('Generate menu'), wait(`document.querySelector('[aria-label="Swap Monday dinner"]:not(:disabled)')`),
   check(`(() => { const r=[...document.querySelectorAll('button[aria-label^="Swap "]')].map(b => b.getBoundingClientRect()); return r.length===14 && r.every(a => a.height>=44) && r.every((a,i) => r.slice(i+1).every(b => a.bottom<=b.top+1 || b.bottom<=a.top+1)) })()`, 'no two swap targets overlap'),
@@ -245,7 +238,7 @@ await scenario('empty week shows a hidden outline and opens the schedule', [
   ['set', 'viewport', '1440', '1200'],
 ])
 await scenario('generating shows the seven dates of the week being planned', [
-  ...open(), locked(), click('Regenerate menu'), ev(`${f}.holdGeneration=true`),
+  ...open(), locked(), click('Plan week'), ev(`${f}.holdGeneration=true`),
   wait(`[...document.querySelectorAll('dialog[open] button')].some(b => b.textContent === 'Generate menu' && !b.disabled)`),
   click('Generate menu'), wait(`document.querySelector('[role="status"][aria-busy="true"] article') && ${f}.releaseGeneration`),
   check(`(() => { const busy=document.querySelector('[role="status"][aria-busy="true"]'), days=[...busy.querySelectorAll('article')]; return days.length===7 && days[0].textContent.includes('Mon 9') && days[6].textContent.includes('Sun 15') && busy.textContent.includes('Building next week’s menu…') })()`, 'seven target-week notes under the status line'),

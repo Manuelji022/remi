@@ -9,7 +9,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   const dialog = "document.querySelector('dialog.plan-week[open]')"
   const textButton = (scope, label) =>
     `Array.from(${scope}.querySelectorAll('button')).find(button => button.textContent.trim() === ${JSON.stringify(label)})`
-  const readyButton = textButton('document', 'Generate menu')
+  const readyButton = textButton('document', 'Plan week')
   // Same order as DAYS in the app: a card's data-day is the index of its saved row.day.
   const week = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
   const clickGeneration = (label) => click(label)
@@ -27,7 +27,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
       await wait(`${acceptButton} && !${acceptButton}.disabled`)
     }
   }
-  await generate(undefined, 'Generate menu', true)
+  await generate(undefined, 'Plan week', true)
   const shown = await evaluate(`Array.from(${preview}.querySelectorAll('.day-card'), card => ({day:Number(card.dataset.day), ids:Array.from(card.querySelectorAll('.meal-slot[data-recipe-id]'), slot=>slot.dataset.recipeId || null), names:Array.from(card.querySelectorAll('.meal-name'), s=>s.textContent)}))`)
   assert.deepEqual(shown.map((day) => day.day), [...week.keys()])
   assert(shown.every((day) => day.names.includes('Synthetic dinner') && day.names.includes('Synthetic lunch')))
@@ -56,7 +56,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
     stale: 'The Calendar Week changed.',
   }
   for (const [mock, message] of Object.entries(errors)) {
-    await generate(mock, 'Regenerate menu')
+    await generate(mock, 'Plan week')
     await browser(['wait', '--text', message])
     await wait(`${skeleton} === null`)
     if (mock === 'error') {
@@ -66,8 +66,8 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
     assert.deepEqual(await saved(), baseline)
     emit(`${mock}: real server feedback, saved week unchanged`)
   }
-  await open(undefined, 'Regenerate menu')
-  await clickGeneration('Regenerate menu')
+  await open(undefined, 'Plan week')
+  await clickGeneration('Plan week')
   await wait(`${dialog} !== null`)
   await withRecipeTableHidden(async () => {
     await click('Generate menu')
@@ -87,7 +87,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   }
   const origin = await evaluate('location.origin')
   await browser(['open', `${origin}/weekly-menu-planner`])
-  await wait(`${readyButton} || ${textButton('document', 'Regenerate menu')}`)
+  await wait(readyButton)
   await evaluate("window.deterministicRequests = []; true")
   async function fresh(label) {
     await open(undefined, label)
@@ -100,8 +100,8 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   }
   // The first flow starts on the saved current week. Its preview moves the view to
   // next week, which stays unsaved after discarding, so the button label differs.
-  const first = await fresh('Regenerate menu')
-  const repeated = await fresh('Generate menu')
+  const first = await fresh('Plan week')
+  const repeated = await fresh('Plan week')
   await check('same user, week, schedule and variant 0 produce identical menus', () => assert.deepEqual(repeated, first))
   await check('both fresh flows carry variant 0 without a mock parameter', async () => {
     assert.deepEqual(await evaluate('window.deterministicRequests.map(r => r.variant)'), [0, 0])
