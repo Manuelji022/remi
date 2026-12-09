@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Icon } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
 import './landing-what-you-get.css'
@@ -85,9 +85,13 @@ export function LandingWhatYouGet() {
         <p className="landing-features-lede">{t('landing.featuresLede')}</p>
       </div>
 
-      <ul className="landing-features-list">
-        {FEATURES.map(({ key, tone, icon }) => (
-          <li className="landing-features-row" key={key}>
+      <ul className="landing-features-list" data-reveal>
+        {FEATURES.map(({ key, tone, icon }, index) => (
+          <li
+            className="landing-features-row"
+            key={key}
+            style={{ '--i': index } as CSSProperties}
+          >
             <span className="landing-features-tile" data-tone={tone}>
               {icon}
             </span>

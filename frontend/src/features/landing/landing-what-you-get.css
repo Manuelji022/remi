@@ -164,4 +164,53 @@
       line-height: 24px;
     }
   }
+
+  /* Stickers, once the list scrolls in. Paper: Landing page / Scroll
+     choreography, 4. Rows arrive top to bottom, --stagger x2 apart: the
+     text rises, the sticker slaps down from 0.6 with 10deg extra and
+     overshoots on the bounce curve. `transform` stacks on the tile's own
+     `rotate`, so the drawn tilts stay. The heading column stays put.
+     Hidden only under `data-motion` (see LandingPage). */
+  @media (prefers-reduced-motion: no-preference) {
+    .landing[data-motion]
+      .landing-features-list:not([data-inview])
+      :is(.landing-features-tile, .landing-features-text) {
+      opacity: 0;
+    }
+
+    .landing-features-list[data-inview] .landing-features-text {
+      animation: landing-features-rise var(--duration-slow) var(--ease-out)
+        calc(var(--i) * 2 * var(--stagger)) backwards;
+    }
+
+    .landing-features-list[data-inview] .landing-features-tile {
+      animation: landing-features-slap var(--duration-slow) var(--ease-bounce)
+        calc(var(--i) * 2 * var(--stagger)) backwards;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .landing[data-motion] .landing-features-list:not([data-inview]) {
+      opacity: 0;
+    }
+
+    .landing-features-list[data-inview] {
+      animation: landing-fade 200ms var(--ease-out) backwards;
+    }
+  }
+
+  @keyframes landing-features-rise {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+    }
+  }
+
+  @keyframes landing-features-slap {
+    from {
+      opacity: 0;
+      scale: 0.6;
+      transform: rotate(10deg);
+    }
+  }
 }
