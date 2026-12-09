@@ -202,6 +202,22 @@ Paper: Landing page / Scroll choreography, moment 4.
 - The tilted note or its tape makes the page scroll sideways.
 - The note is not the last thing on the page before the footer.
 
+## Final call to action motion
+
+Paper: Landing page / Scroll choreography, moment 5.
+
+- The note has already landed before it is on screen, or never lands because
+  the page cannot scroll far enough to trigger it.
+- Without JavaScript, or before hydration, the note is invisible.
+- The note slides in flat instead of swinging up from -8deg, past its tilt
+  and back; or it ends anywhere but its drawn tilt (-1.5deg phone, -1.2deg
+  from 40rem), or leaves a transform behind.
+- A tape sticks before the note has settled, both stick at once, or one ends
+  shorter than drawn.
+- The button pulses or scales by itself: press feedback is only for presses.
+- It plays again every time the note scrolls back into view.
+- With reduced motion the note or a tape moves, or the note never shows.
+
 ## Repeatable browser harness
 
 The fixture (`landing.init.js`) answers `/api/auth/get-session` signed out, or
@@ -227,7 +243,8 @@ The how-it-works checks run again on 375 and 320 wide phones.
 The hero deal-in is paused at 160, 380, 560 and 820ms and saved as
 `e2e/artifacts/landing/hero-motion-{ms}.png`; the tagline letters (in Spanish) at 120,
 560 and 1400ms as `tagline-motion-{width}-{ms}.png`; the stickers at 200, 360
-and 1000ms as `features-motion-{width}-{ms}.png`; reduced motion runs last,
+and 1000ms as `features-motion-{width}-{ms}.png`; the final note at 120,
+320, 470 and 900ms as `cta-motion-{width}-{ms}.png`; reduced motion runs last,
 because the media setting stays on for the session.
 
 Limits: the signed-in state is stubbed in the browser, so the server-rendered
