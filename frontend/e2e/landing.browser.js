@@ -328,11 +328,15 @@ const sections = [
       const lines = `(${rect(verbs)}.height / parseFloat(getComputedStyle(${$(verbs)}).lineHeight))`
       return [
         check(
-          `${text('.landing-tagline-caption')} === ${JSON.stringify(tagline.caption)} && [...${$(verbs)}.querySelectorAll('span:not([aria-hidden])')].map(word => word.textContent).join(' ') === ${JSON.stringify(tagline.verbs.join(' '))}`,
+          `${text('.landing-tagline-caption')} === ${JSON.stringify(tagline.caption)} && ${text('.landing-tagline-said')} === ${JSON.stringify(tagline.verbs.join(' '))}`,
           'caption and verbs',
         ),
         check(
-          `[...${$(verbs)}.querySelectorAll('.landing-tagline-dot')].every(dot => dot.getAttribute('aria-hidden') === 'true')`,
+          `${$('.landing-tagline-shown')}.getAttribute('aria-hidden') === 'true' && [...${$(verbs)}.querySelectorAll('.landing-tagline-letter')].map(letter => letter.textContent).join('') === ${JSON.stringify(tagline.verbs.join(''))}`,
+          'letters spell the verbs, hidden from assistive tech',
+        ),
+        check(
+          `[...${$(verbs)}.querySelectorAll('.landing-tagline-dot')].every(dot => dot.closest('[aria-hidden="true"]'))`,
           'dots are hidden from assistive tech',
         ),
         phone
@@ -341,6 +345,41 @@ const sections = [
               'phone: one verb per line, no dots',
             )
           : check(`Math.round(${lines}) === 1`, 'desktop: one line'),
+      ]
+    },
+  },
+  {
+    name: 'tagline motion',
+    checks: () => {
+      const tag = $('.landing-tagline')
+      // In line order; on phone the dots are hidden but keep their turn.
+      const all = `[...${tag}.querySelectorAll('.landing-tagline-letter, .landing-tagline-dot')]`
+      const marks = `${all}.filter(node => node.checkVisibility())`
+      return [
+        check(
+          `${$('main.landing')}.hasAttribute('data-motion') && !${tag}.hasAttribute('data-inview') && ${marks}.every(node => getComputedStyle(node).opacity === '0')`,
+          'below the fold: not played yet, letters waiting',
+        ),
+        ['eval', `${tag}.scrollIntoView({ block: 'center' }); true`],
+        wait(`${tag}.hasAttribute('data-inview')`),
+        check(
+          `${all}.every((node, i) => Math.abs(parseFloat(getComputedStyle(node).animationDelay) * 1000 - i * 40) < 1 && getComputedStyle(node).animationName === (node.matches('.landing-tagline-dot') ? 'landing-tagline-dot' : 'landing-tagline-letter'))`,
+          'letters and dots go left to right, one --stagger apart',
+        ),
+        check(
+          `getComputedStyle(${$('.landing-tagline-pop')}).color === 'rgb(21, 21, 21)'`,
+          'the last verb waits in ink',
+        ),
+        wait(`${tag}.getAnimations({ subtree: true }).length === 0`),
+        check(
+          `${marks}.every(node => getComputedStyle(node).opacity === '1' && getComputedStyle(node).translate === 'none') && getComputedStyle(${$('.landing-tagline-pop')}).color === 'rgb(255, 90, 54)'`,
+          'letters rest in place; the last verb ends tomato',
+        ),
+        ['eval', `scrollTo(0, 0); ${tag}.scrollIntoView({ block: 'center' }); true`],
+        check(
+          `${tag}.getAnimations({ subtree: true }).length === 0`,
+          'scrolling back does not play it again',
+        ),
       ]
     },
   },
@@ -676,6 +715,30 @@ for (const ms of [160, 380, 560, 820]) {
   ])
 }
 
+// Paused frames of the tagline letters, for review against Paper's moment 2.
+for (const [width, height, ms] of [
+  [1440, 900, 120],
+  [1440, 900, 560],
+  [1440, 900, 1400],
+  [390, 844, 1400],
+]) {
+  await scenario(`tagline frame at ${ms}ms, ${width} wide`, [
+    ['set', 'viewport', String(width), String(height)],
+    ['open', `${base}/es`],
+    settled,
+    // Restart (the browser may restore a scroll that already played it), then
+    // pause in the same go, so no letter has finished before the pause.
+    [
+      'eval',
+      `const tag = ${$('.landing-tagline')}; tag.scrollIntoView({ block: 'center' }); tag.removeAttribute('data-inview'); getComputedStyle(tag.querySelector('.landing-tagline-letter')).opacity; tag.setAttribute('data-inview', ''); document.getAnimations().forEach(a => { a.pause(); a.currentTime = ${ms} }); true`,
+    ],
+    [
+      'screenshot',
+      `${process.cwd()}/e2e/artifacts/landing/tagline-motion-${width}-${ms}.png`,
+    ],
+  ])
+}
+
 await scenario('See how it works lands on the section, below the header', [
   ['set', 'viewport', '1440', '900'],
   ['open', `${base}/es`],
@@ -761,6 +824,17 @@ await scenario('reduced motion: the hero fades, nothing moves', [
   check(
     `getComputedStyle(${$('.landing-hero-copy')}).opacity === '1' && getComputedStyle(${$('.landing-hero-notes')}).opacity === '1'`,
     'hero ends visible',
+  ),
+  ['eval', `${$('.landing-tagline')}.scrollIntoView({ block: 'center' }); true`],
+  wait(`${$('.landing-tagline')}.hasAttribute('data-inview')`),
+  check(
+    `${$('.landing-tagline')}.getAnimations({ subtree: true }).every(a => a.animationName === 'landing-fade') && [...document.querySelectorAll('.landing-tagline-letter')].every(letter => getComputedStyle(letter).animationName === 'none')`,
+    'tagline: one fade, no letter moves',
+  ),
+  wait(`${$('.landing-tagline')}.getAnimations().length === 0`),
+  check(
+    `getComputedStyle(${$('.landing-tagline')}).opacity === '1'`,
+    'tagline ends visible',
   ),
 ])
 
