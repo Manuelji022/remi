@@ -602,4 +602,71 @@
       inset-inline-end: var(--spacing-6);
     }
   }
+
+  /* Step stack, linked to the scroll. Paper: Landing page / Scroll
+     choreography, 3. Each step sticks 120 from the top (12 lower per step,
+     so the card underneath peeks out); the next one comes up tilted 2deg
+     and settles at its own tilt while the one it covers shrinks to 0.96.
+     Both run on the arriving card's view timeline over its entry, so they
+     follow the scroll both ways. Linear: the scroll is the easing.
+     Only where a stuck card (about 500 tall) fits the screen, only with
+     scroll timelines (elsewhere the steps stay as they are), and never with
+     reduced motion, which keeps the plain list. */
+  @supports (animation-timeline: view()) {
+    @media (min-width: 80rem) and (min-height: 45rem) and (prefers-reduced-motion: no-preference) {
+      .landing-how-steps {
+        timeline-scope: --how-step-2, --how-step-3;
+      }
+
+      .landing-how-step {
+        position: sticky;
+        inset-block-start: calc(120px + var(--stack, 0) * 12px);
+        transform-origin: 50% 0;
+      }
+
+      .landing-how-step:nth-child(1) {
+        animation: landing-how-recede linear both;
+        animation-range: entry 0% entry 100%;
+        animation-timeline: --how-step-2;
+      }
+
+      .landing-how-step:nth-child(2) {
+        --stack: 1;
+        --settle: -1deg;
+
+        view-timeline-name: --how-step-2;
+        animation:
+          landing-how-arrive linear both,
+          landing-how-recede linear both;
+        animation-range: entry 0% entry 100%;
+        animation-timeline: --how-step-2, --how-step-3;
+      }
+
+      .landing-how-step:nth-child(3) {
+        --stack: 2;
+        --settle: 1deg;
+
+        view-timeline-name: --how-step-3;
+        animation: landing-how-arrive linear both;
+        animation-range: entry 0% entry 100%;
+        animation-timeline: --how-step-3;
+      }
+    }
+  }
+
+  @keyframes landing-how-arrive {
+    from {
+      rotate: 2deg;
+    }
+
+    to {
+      rotate: var(--settle);
+    }
+  }
+
+  @keyframes landing-how-recede {
+    to {
+      scale: 0.96;
+    }
+  }
 }

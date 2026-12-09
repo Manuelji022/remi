@@ -121,6 +121,28 @@ IntersectionObserver that starts every scroll moment.
   and the extra row slides under the pill and the toast.
 - "See how it works" leaves the section title under the sticky header.
 
+## How it works motion
+
+Paper: Landing page / Scroll choreography, moment 3. Linked to the scroll, not
+played on a timer.
+
+- Phone, tablet or a short desktop window (under 45rem tall) gets the sticky
+  stack, so a stuck card hides its own text or the next step.
+- A browser without scroll timelines (Firefox today) gets cards that stick but
+  never move, or tilted cards that never settle: it must keep today's layout.
+- A stuck card slides under the sticky header, or its edge does not peek out
+  above the card that covers it.
+- The card being covered does not shrink back (to 0.96), or shrinks before the
+  next card arrives.
+- The arriving card does not come up tilted (2deg) and settle (step 2 at
+  -1deg, step 3 at 1deg), or it settles anywhere else.
+- Scrolling back up does not undo it (the motion follows the scroll, both
+  ways).
+- The step text is not readable once its card is stuck: cut off at the bottom
+  of the screen or covered by the next card before it has been on screen.
+- "See how it works" no longer lands on the section below the header.
+- With reduced motion anything sticks, tilts or shrinks.
+
 ## What you get
 
 - The section is missing, is not between the tagline and whatever follows, or
@@ -244,7 +266,8 @@ The hero deal-in is paused at 160, 380, 560 and 820ms and saved as
 `e2e/artifacts/landing/hero-motion-{ms}.png`; the tagline letters (in Spanish) at 120,
 560 and 1400ms as `tagline-motion-{width}-{ms}.png`; the stickers at 200, 360
 and 1000ms as `features-motion-{width}-{ms}.png`; the final note at 120,
-320, 470 and 900ms as `cta-motion-{width}-{ms}.png`; reduced motion runs last,
+320, 470 and 900ms as `cta-motion-{width}-{ms}.png`; the step stack with
+each step docked as `how-motion-step-{n}.png`; reduced motion runs last,
 because the media setting stays on for the session.
 
 Limits: the signed-in state is stubbed in the browser, so the server-rendered
