@@ -19,6 +19,7 @@
   }
 
   .landing-tagline-verbs {
+    position: relative;
     color: var(--color-ink);
     font-family: var(--font-display);
     font-size: min(84px, 21vw);
@@ -29,12 +30,28 @@
     text-wrap: initial;
   }
 
-  .landing-tagline-verbs > span {
+  .landing-tagline-shown > span {
     display: block;
   }
 
-  .landing-tagline-verbs > .landing-tagline-dot {
+  .landing-tagline-shown > .landing-tagline-dot {
     display: none;
+  }
+
+  /* Letters and dots take a transform for the entrance. */
+  .landing-tagline-letter,
+  .landing-tagline-dot {
+    display: inline-block;
+  }
+
+  /* The verbs as words, for screen readers only. */
+  .landing-tagline-said {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .landing-tagline-dot,
@@ -60,9 +77,71 @@
       white-space: pre;
     }
 
-    .landing-tagline-verbs > span,
-    .landing-tagline-verbs > .landing-tagline-dot {
+    .landing-tagline-shown > span {
       display: inline;
+    }
+
+    .landing-tagline-shown > .landing-tagline-dot {
+      display: inline-block;
+    }
+  }
+
+  /* Letter by letter, once the tagline scrolls in. Paper: Landing page /
+     Scroll choreography, 2. Each letter springs up from 0.6, left to right
+     one --stagger apart; the dots grow in place, in their turn; the last
+     verb lands in ink and turns tomato once every letter is up. Hidden only
+     under `data-motion`, which the page sets when it can show it again. */
+  @media (prefers-reduced-motion: no-preference) {
+    .landing[data-motion]
+      .landing-tagline:not([data-inview])
+      :is(.landing-tagline-letter, .landing-tagline-dot) {
+      opacity: 0;
+    }
+
+    .landing-tagline[data-inview] .landing-tagline-letter {
+      animation: landing-tagline-letter var(--duration-slow) var(--ease-bounce)
+        calc(var(--i) * var(--stagger)) backwards;
+    }
+
+    .landing-tagline[data-inview] .landing-tagline-dot {
+      animation: landing-tagline-dot var(--duration-slow) var(--ease-bounce)
+        calc(var(--i) * var(--stagger)) backwards;
+    }
+
+    .landing-tagline[data-inview] .landing-tagline-pop {
+      animation: landing-tagline-pop var(--duration-base) var(--ease-out)
+        calc(var(--count) * var(--stagger) + var(--duration-slow)) backwards;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .landing[data-motion] .landing-tagline:not([data-inview]) {
+      opacity: 0;
+    }
+
+    .landing-tagline[data-inview] {
+      animation: landing-fade 200ms var(--ease-out) backwards;
+    }
+  }
+
+  @keyframes landing-tagline-letter {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+      scale: 0.6;
+    }
+  }
+
+  @keyframes landing-tagline-dot {
+    from {
+      opacity: 0;
+      scale: 0.5;
+    }
+  }
+
+  @keyframes landing-tagline-pop {
+    from {
+      color: var(--color-ink);
     }
   }
 }
