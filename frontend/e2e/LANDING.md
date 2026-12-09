@@ -46,6 +46,27 @@ own section to this list and to `landing.browser.js`.
 - On phone the CTA is not full width, or the notes sit beside the copy
   instead of under it.
 
+## Hero motion
+
+Paper: Landing page / Scroll choreography, moment 1.
+
+- The deal-in waits for JavaScript, so the server-rendered hero sits blank
+  until hydration, or never plays when hydration fails. (Not in the harness:
+  it cannot load the page without JavaScript. The motion is CSS only.)
+- The title is held back (copy delay above 0), so the largest paint waits on
+  the animation.
+- The notes all land at once instead of one after another (Friday, Sunday,
+  today, then Saturday on desktop), or out of that order.
+- A note ends anywhere but its drawn spot and tilt: the animation overwrote
+  its `rotate`, or the final keyframe leaves a transform or partial opacity.
+- Today's tape sticks before the notes have landed, or not at all.
+- Saturday animates on phone, where it is hidden.
+- The drop makes the page scroll sideways, or a note pokes off the board.
+- With reduced motion, anything still moves: the copy rises or a note drops
+  or swings instead of the hero fading in.
+- With reduced motion, the hero is invisible or appears with no fade at all
+  (the zeroed duration tokens leak into the fade).
+
 ## Tagline
 
 - The verbs are missing or untranslated.
@@ -168,6 +189,9 @@ agent-browser --session remi-landing close
 Results: `e2e/artifacts/landing-results.json`; screenshots:
 `e2e/artifacts/landing/{desktop,phone}-{en,es}.png`.
 The how-it-works checks run again on 375 and 320 wide phones.
+The hero deal-in is paused at 160, 380, 560 and 820ms and saved as
+`e2e/artifacts/landing/hero-motion-{ms}.png`; reduced motion runs last,
+because the media setting stays on for the session.
 
 Limits: the signed-in state is stubbed in the browser, so the server-rendered
 first paint is always the signed-out one. Not covered: real phones, screen

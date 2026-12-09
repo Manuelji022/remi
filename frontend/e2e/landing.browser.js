@@ -14,9 +14,14 @@ const shown = (selector) =>
   `(${$(selector)} && getComputedStyle(${$(selector)}).display !== 'none')`
 const rect = (selector) => `${$(selector)}.getBoundingClientRect()`
 const href = (selector) => `${$(selector)}?.getAttribute('href')`
+// Hydrated, and the hero deal-in has finished (finished animations drop off,
+// so the boxes are where they rest).
 const settled = wait(
-  `Object.keys(${$('.landing-hero-cta')} ?? {}).some(key => key.startsWith('__react')) && ${$('.header-auth')}?.getAttribute('aria-busy') === 'false'`,
+  `Object.keys(${$('.landing-hero-cta')} ?? {}).some(key => key.startsWith('__react')) && ${$('.header-auth')}?.getAttribute('aria-busy') === 'false' && ${$('.landing-hero')}.getAnimations({ subtree: true }).length === 0`,
 )
+// The hero's shown elements that declare a CSS animation, as
+// [last class, animation name, delay in ms, duration in ms].
+const heroAnimations = `[${$('.landing-hero')}, ...${$('.landing-hero')}.querySelectorAll('*')].map(node => [node, getComputedStyle(node)]).filter(([node, style]) => style.animationName !== 'none' && node.checkVisibility()).map(([node, style]) => [node.classList[node.classList.length - 1], style.animationName, parseFloat(style.animationDelay) * 1000, parseFloat(style.animationDuration) * 1000])`
 
 const copy = {
   en: {
@@ -285,6 +290,33 @@ const sections = [
               `${rect('.landing-hero-fri')}.left > ${rect('.landing-hero-lede')}.right`,
               'desktop: notes beside the copy',
             ),
+      ]
+    },
+  },
+  {
+    name: 'hero motion',
+    checks: ({ phone }) => {
+      const expected = [
+        ['landing-hero-copy', 'landing-hero-rise', 0],
+        ['landing-hero-fri', 'landing-hero-drop', 160],
+        ['landing-hero-sun', 'landing-hero-drop', 240],
+        ['landing-hero-thu', 'landing-hero-drop', 320],
+        ...(phone ? [] : [['landing-hero-sat', 'landing-hero-peek', 400]]),
+        ['day-note-tape', 'landing-hero-tape', 720],
+      ]
+      return [
+        check(
+          `JSON.stringify(${heroAnimations}.map(a => a.slice(0, 3)).sort((a, b) => a[2] - b[2])) === ${JSON.stringify(JSON.stringify(expected))}`,
+          'copy at 0, notes dealt one by one, then the tape',
+        ),
+        check(
+          `[...document.querySelectorAll('.landing-hero-notes .day-note')].filter(note => getComputedStyle(note).display !== 'none').every(note => { const style = getComputedStyle(note); return style.transform === 'none' && style.opacity === '1' && style.rotate.endsWith('deg') && style.rotate !== '0deg' })`,
+          'every note rests at its drawn tilt, fully opaque',
+        ),
+        check(
+          `getComputedStyle(${$('.landing-hero-copy')}).translate === 'none' && getComputedStyle(${$('.landing-hero-copy')}).opacity === '1'`,
+          'copy rests in place',
+        ),
       ]
     },
   },
@@ -628,6 +660,22 @@ for (const width of [375, 320]) {
   }
 }
 
+// Paused frames of the hero deal-in, for review against Paper's moment 1.
+for (const ms of [160, 380, 560, 820]) {
+  await scenario(`hero deal-in frame at ${ms}ms`, [
+    ['set', 'viewport', '1440', '900'],
+    ['open', `${base}/`],
+    [
+      'eval',
+      `document.getAnimations().forEach(a => { a.pause(); a.currentTime = ${ms} }); true`,
+    ],
+    [
+      'screenshot',
+      `${process.cwd()}/e2e/artifacts/landing/hero-motion-${ms}.png`,
+    ],
+  ])
+}
+
 await scenario('See how it works lands on the section, below the header', [
   ['set', 'viewport', '1440', '900'],
   ['open', `${base}/es`],
@@ -695,5 +743,25 @@ for (const [selector, path] of [
     wait(`location.pathname === '${path}'`),
   ])
 }
+
+// Last: the media setting stays on for the rest of the session.
+await scenario('reduced motion: the hero fades, nothing moves', [
+  ['set', 'media', 'reduced-motion'],
+  ['set', 'viewport', '1440', '900'],
+  ['open', `${base}/`],
+  settled,
+  check(
+    `JSON.stringify(${heroAnimations}.map(a => a[1])) === '["landing-fade","landing-fade"]'`,
+    'only two fades: copy and notes',
+  ),
+  check(
+    `${heroAnimations}.every(a => a[3] === 200)`,
+    'the fade lasts 200ms, not a zeroed token',
+  ),
+  check(
+    `getComputedStyle(${$('.landing-hero-copy')}).opacity === '1' && getComputedStyle(${$('.landing-hero-notes')}).opacity === '1'`,
+    'hero ends visible',
+  ),
+])
 
 if (failed) emit({ summary: `${failed} scenario(s) failed`, verdict: 'FAIL' })
