@@ -461,6 +461,47 @@ const sections = [
     },
   },
   {
+    name: 'how it works motion',
+    checks: ({ phone }) => {
+      const steps = `[...document.querySelectorAll('.landing-how-step')]`
+      const style = (n) =>
+        `getComputedStyle(document.querySelector('.landing-how-step:nth-child(${n})'))`
+      // Where each step sits in the flow, unaffected by sticking or transforms.
+      const flow = `${steps}.map(step => step.offsetTop + (step.offsetParent ? step.offsetParent.getBoundingClientRect().top + scrollY : 0))`
+      if (phone)
+        return [
+          check(
+            `${steps}.every(step => getComputedStyle(step).position === 'static' && getComputedStyle(step).animationName === 'none')`,
+            'phone: no stack, no motion',
+          ),
+        ]
+      return [
+        ['eval', `scrollTo(0, 0); window.__flow = ${flow}; true`],
+        check(
+          `JSON.stringify(${steps}.map(step => [getComputedStyle(step).position, getComputedStyle(step).top])) === '[["sticky","120px"],["sticky","132px"],["sticky","144px"]]'`,
+          'steps stick 120 from the top, 12 lower each',
+        ),
+        // Step 2 has docked: step 1 is covered and shrunk, step 2 settled.
+        ['eval', `scrollTo(0, window.__flow[1] - 132 + 40); true`],
+        wait(`${style(1)}.scale === '0.96' && ${style(2)}.rotate === '-1deg'`),
+        check(
+          `(() => { const box = document.querySelector('.landing-how-step:nth-child(2) .landing-how-text').getBoundingClientRect(), header = ${rect('.site-header')}; return box.top >= header.bottom && box.bottom <= innerHeight })()`,
+          'the docked step reads in full, below the header',
+        ),
+        check(
+          `${rect('.landing-how-step:nth-child(1)')}.top < ${rect('.landing-how-step:nth-child(2)')}.top + 12`,
+          'the covered step peeks out above',
+        ),
+        // Step 3 has docked.
+        ['eval', `scrollTo(0, window.__flow[2] - 144 + 20); true`],
+        wait(`${style(2)}.scale === '0.96' && ${style(3)}.rotate === '1deg'`),
+        // Back up: it follows the scroll both ways.
+        ['eval', `scrollTo(0, window.__flow[1] - innerHeight); true`],
+        wait(`${style(1)}.scale === '1' && ${style(2)}.rotate === '2deg'`),
+      ]
+    },
+  },
+  {
     name: 'what you get',
     checks: ({ locale, phone }) => {
       const { whatYouGet } = copy[locale]
@@ -782,7 +823,7 @@ for (const ms of [160, 380, 560, 820]) {
     ['open', `${base}/`],
     [
       'eval',
-      `document.getAnimations().forEach(a => { a.pause(); a.currentTime = ${ms} }); true`,
+      `document.getAnimations().filter(a => a.timeline === document.timeline).forEach(a => { a.pause(); a.currentTime = ${ms} }); true`,
     ],
     [
       'screenshot',
@@ -806,7 +847,7 @@ for (const [width, height, ms] of [
     // pause in the same go, so no letter has finished before the pause.
     [
       'eval',
-      `const tag = ${$('.landing-tagline')}; tag.scrollIntoView({ block: 'center' }); tag.removeAttribute('data-inview'); getComputedStyle(tag.querySelector('.landing-tagline-letter')).opacity; tag.setAttribute('data-inview', ''); document.getAnimations().forEach(a => { a.pause(); a.currentTime = ${ms} }); true`,
+      `const tag = ${$('.landing-tagline')}; tag.scrollIntoView({ block: 'center' }); tag.removeAttribute('data-inview'); getComputedStyle(tag.querySelector('.landing-tagline-letter')).opacity; tag.setAttribute('data-inview', ''); document.getAnimations().filter(a => a.timeline === document.timeline).forEach(a => { a.pause(); a.currentTime = ${ms} }); true`,
     ],
     [
       'screenshot',
@@ -829,7 +870,7 @@ for (const [width, height, ms] of [
     // Restart, then pause in the same go (see the tagline frames).
     [
       'eval',
-      `const list = ${$('.landing-features-list')}; list.scrollIntoView({ block: 'center' }); list.removeAttribute('data-inview'); getComputedStyle(list.querySelector('.landing-features-tile')).opacity; list.setAttribute('data-inview', ''); document.getAnimations().forEach(a => { a.pause(); a.currentTime = ${ms} }); true`,
+      `const list = ${$('.landing-features-list')}; list.scrollIntoView({ block: 'center' }); list.removeAttribute('data-inview'); getComputedStyle(list.querySelector('.landing-features-tile')).opacity; list.setAttribute('data-inview', ''); document.getAnimations().filter(a => a.timeline === document.timeline).forEach(a => { a.pause(); a.currentTime = ${ms} }); true`,
     ],
     [
       'screenshot',
@@ -853,11 +894,43 @@ for (const [width, height, ms] of [
     // Restart, then pause in the same go (see the tagline frames).
     [
       'eval',
-      `const note = ${$('.landing-cta-note')}; scrollTo(0, document.documentElement.scrollHeight); note.removeAttribute('data-inview'); getComputedStyle(note).opacity; note.setAttribute('data-inview', ''); document.getAnimations().forEach(a => { a.pause(); a.currentTime = ${ms} }); true`,
+      `const note = ${$('.landing-cta-note')}; scrollTo(0, document.documentElement.scrollHeight); note.removeAttribute('data-inview'); getComputedStyle(note).opacity; note.setAttribute('data-inview', ''); document.getAnimations().filter(a => a.timeline === document.timeline).forEach(a => { a.pause(); a.currentTime = ${ms} }); true`,
     ],
     [
       'screenshot',
       `${process.cwd()}/e2e/artifacts/landing/cta-motion-${width}-${ms}.png`,
+    ],
+  ])
+}
+
+await scenario('how it works: no stack on a short desktop window', [
+  ['set', 'viewport', '1440', '700'],
+  ['open', `${base}/`],
+  settled,
+  check(
+    `[...document.querySelectorAll('.landing-how-step')].every(step => getComputedStyle(step).position === 'static' && getComputedStyle(step).animationName === 'none')`,
+    'under 45rem tall: the plain list',
+  ),
+])
+
+// Frames of the step stack at three scroll positions (desktop, es).
+for (const [name, target] of [
+  ['step-1', 'flow[0] - 120'],
+  ['step-2', 'flow[1] - 132 + 40'],
+  ['step-3', 'flow[2] - 144 + 20'],
+]) {
+  await scenario(`how it works frame: ${name} docked`, [
+    ['set', 'viewport', '1440', '900'],
+    ['open', `${base}/es`],
+    settled,
+    [
+      'eval',
+      `scrollTo(0, 0); const flow = [...document.querySelectorAll('.landing-how-step')].map(step => step.offsetTop + (step.offsetParent ? step.offsetParent.getBoundingClientRect().top + scrollY : 0)); scrollTo(0, ${target}); true`,
+    ],
+    ['wait', '300'],
+    [
+      'screenshot',
+      `${process.cwd()}/e2e/artifacts/landing/how-motion-${name}.png`,
     ],
   ])
 }
@@ -975,6 +1048,10 @@ await scenario('reduced motion: the hero fades, nothing moves', [
   check(
     `JSON.stringify(${$('.landing-cta-note')}.getAnimations({ subtree: true }).map(a => a.animationName)) === '["landing-fade"]'`,
     'final cta: one fade, no swing, no tape',
+  ),
+  check(
+    `[...document.querySelectorAll('.landing-how-step')].every(step => getComputedStyle(step).position === 'static' && getComputedStyle(step).animationName === 'none')`,
+    'how it works: no stack, no motion',
   ),
   wait(`${$('.landing-cta-note')}.getAnimations().length === 0`),
   check(
