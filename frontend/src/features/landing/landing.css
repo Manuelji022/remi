@@ -116,13 +116,6 @@
     background: var(--color-white);
   }
 
-  .day-note-slot[data-open] {
-    /* 2px dash, padding 1px less so the slot keeps its size. */
-    padding: 11px 13px;
-    border: 2px dashed var(--color-ink);
-    background: none;
-  }
-
   .day-note-slot-label {
     color: var(--color-gray-700);
   }

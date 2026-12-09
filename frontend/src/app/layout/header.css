@@ -37,6 +37,16 @@
     text-decoration: none;
   }
 
+  /* Phone: the globe alone, still named for screen readers by aria-label. */
+  .header-auth .language-link {
+    inline-size: var(--size-control-sm);
+    padding: 0;
+  }
+
+  .header-auth .language-link-name {
+    display: none;
+  }
+
   .header-auth {
     display: flex;
     align-items: center;
@@ -53,14 +63,16 @@
     border-radius: var(--radius-pill);
     background: var(--color-bg-fill-hover);
     inline-size: 76px;
+    order: 1;
   }
 
   .header-auth[aria-busy='true']::after {
     display: none;
     inline-size: 92px;
+    order: 2;
   }
 
-  /* Phone: one secondary Log in. Sign up lives in the hero. */
+  /* Phone: one secondary Log in outside the landing. */
   .header-login.button {
     --button-bg: var(--color-bg-surface);
     --button-fg: var(--color-text-primary);
@@ -138,6 +150,35 @@
   .site-header[data-landing] .header-signup,
   .site-header[data-landing] .header-auth[aria-busy='true']::after {
     display: inline-flex;
+  }
+
+  /* Narrow phones: Spanish fits both landing buttons down to 320. */
+  @media (max-width: 23.99rem) {
+    .header-inner {
+      padding-inline: var(--spacing-3);
+      gap: var(--spacing-2);
+    }
+
+    .header-auth {
+      gap: var(--spacing-1);
+    }
+
+    .header-auth .button {
+      --button-pad: var(--spacing-2);
+      --button-text: var(--text-caption);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .header-auth .language-link {
+      inline-size: auto;
+      padding-inline: var(--spacing-3)
+        calc(var(--spacing-2) + var(--spacing-0-5));
+    }
+
+    .header-auth .language-link-name {
+      display: inline;
+    }
   }
 
   @media (min-width: 64rem) {

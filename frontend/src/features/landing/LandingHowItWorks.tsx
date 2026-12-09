@@ -38,7 +38,6 @@ export function LandingHowItWorks() {
             {t('landing.howTitle')}
           </h2>
         </div>
-        <p className="landing-how-intro">{t('landing.howIntro')}</p>
       </div>
 
       <ol className="landing-how-steps">
@@ -155,32 +154,26 @@ function WeekVisual() {
   const { t } = useI18n()
 
   return (
-    <>
-      <div className="landing-how-week">
-        {WEEK.map(([day, tone, ...meals]) => (
-          <DayNote
-            className="landing-how-day"
-            key={day}
-            title={t(day)}
-            tone={tone}
-          >
-            {meals.map((meal) => {
-              const { key, mark } =
-                typeof meal === 'string' ? { key: meal, mark: undefined } : meal
-              return (
-                <p className="landing-how-meal" data-mark={mark} key={key}>
-                  {t(key)}
-                </p>
-              )
-            })}
-          </DayNote>
-        ))}
-      </div>
-      <span className="landing-how-plan">
-        <Icon name="let-remi-choose" />
-        {t('landing.howPlanWeek')}
-      </span>
-    </>
+    <div className="landing-how-week">
+      {WEEK.map(([day, tone, ...meals]) => (
+        <DayNote
+          className="landing-how-day"
+          key={day}
+          title={t(day)}
+          tone={tone}
+        >
+          {meals.map((meal) => {
+            const { key, mark } =
+              typeof meal === 'string' ? { key: meal, mark: undefined } : meal
+            return (
+              <p className="landing-how-meal" data-mark={mark} key={key}>
+                {t(key)}
+              </p>
+            )
+          })}
+        </DayNote>
+      ))}
+    </div>
   )
 }
 

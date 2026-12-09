@@ -431,9 +431,6 @@ export const messages = {
     'landing.heroTitle': 'What’s for dinner? Already sorted.',
     'landing.heroCopy':
       'Jot down the dishes you already cook. Remi spreads them across your week and hands you the shopping list, done.',
-    'landing.heroCta': 'Plan my week',
-    'landing.heroFree': 'Free · no card needed',
-    'landing.heroHowItWorks': 'See how it works',
     'landing.heroNoteThu': 'Thu 4',
     'landing.heroNoteFri': 'Fri 5',
     'landing.heroNoteSat': 'Sat 6',
@@ -441,7 +438,7 @@ export const messages = {
     'landing.heroMealCarbonara': 'Pasta carbonara',
     'landing.heroMealCurry': 'Chickpea curry',
     'landing.heroMealPaella': 'Veggie paella',
-    'landing.heroMealRemiPicks': 'Remi’s pick',
+    'landing.heroMealLentils': 'Lentils',
     'landing.heroMealShakshuka': 'Shakshuka',
     // landing: tagline
     'landing.taglineCaption': 'Three verbs, one week sorted',
@@ -451,8 +448,6 @@ export const messages = {
     // landing: how it works
     'landing.howEyebrow': 'How it works',
     'landing.howTitle': 'Three steps.\nNot one more.',
-    'landing.howIntro':
-      'No fancy recipes, no diets. Remi works with what you already like to cook.',
     'landing.howStep1Title': 'Jot down your usual dishes',
     'landing.howStep1Text':
       'The name is enough: “lentils”, “omelette”, “grandma’s soup”. Tell us if it’s for lunch or dinner, and you’re done.',
@@ -470,7 +465,6 @@ export const messages = {
     'landing.howNoteTitle': 'Your dish',
     'landing.howNoteSubtitle': 'The one that never fails',
     'landing.howTypedDish': 'Potato omele',
-    'landing.howPlanWeek': 'Plan week',
     'landing.howDayMon': 'Mon',
     'landing.howDayTue': 'Tue',
     'landing.howDayWed': 'Wed',
@@ -974,9 +968,6 @@ export const messages = {
     'landing.heroTitle': '¿Qué comemos hoy? Ya está pensado.',
     'landing.heroCopy':
       'Apunta los platos que ya cocinas. Remi los reparte en tu semana y te deja la lista de la compra hecha.',
-    'landing.heroCta': 'Planear mi semana',
-    'landing.heroFree': 'Gratis · sin tarjeta',
-    'landing.heroHowItWorks': 'Mira cómo funciona',
     'landing.heroNoteThu': 'Jue 4',
     'landing.heroNoteFri': 'Vie 5',
     'landing.heroNoteSat': 'Sáb 6',
@@ -984,7 +975,7 @@ export const messages = {
     'landing.heroMealCarbonara': 'Pasta carbonara',
     'landing.heroMealCurry': 'Curry de garbanzos',
     'landing.heroMealPaella': 'Paella de verduras',
-    'landing.heroMealRemiPicks': 'Que elija Remi',
+    'landing.heroMealLentils': 'Lentejas',
     'landing.heroMealShakshuka': 'Shakshuka',
     // landing: tagline
     'landing.taglineCaption': 'Tres verbos, una semana resuelta',
@@ -994,8 +985,6 @@ export const messages = {
     // landing: how it works
     'landing.howEyebrow': 'Cómo funciona',
     'landing.howTitle': 'Tres pasos.\nNi uno más.',
-    'landing.howIntro':
-      'Sin recetas raras ni dietas. Remi trabaja con lo que ya te gusta cocinar.',
     'landing.howStep1Title': 'Apunta tus platos de siempre',
     'landing.howStep1Text':
       'Basta con el nombre: «lentejas», «tortilla», «la crema de la abuela». Dinos si es de comida o de cena y listo.',
@@ -1013,7 +1002,6 @@ export const messages = {
     'landing.howNoteTitle': 'Tu plato',
     'landing.howNoteSubtitle': 'El que siempre sale bien',
     'landing.howTypedDish': 'Tortilla de pata',
-    'landing.howPlanWeek': 'Planear semana',
     'landing.howDayMon': 'Lun',
     'landing.howDayTue': 'Mar',
     'landing.howDayWed': 'Mié',
