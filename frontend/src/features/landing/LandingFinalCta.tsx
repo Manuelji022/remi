@@ -21,7 +21,7 @@ export function LandingFinalCta() {
           <Button
             className="landing-cta-start"
             size="lg"
-            to="/weekly-menu-planner"
+            to="/signup"
             trailingIcon="forward"
             variant="brand"
           >

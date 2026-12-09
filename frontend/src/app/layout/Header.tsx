@@ -85,11 +85,7 @@ export function Header() {
               <Button className="header-login" nav to="/login" variant="ghost">
                 {t('landing.navLogin')}
               </Button>
-              <Button
-                className="header-signup"
-                to="/weekly-menu-planner"
-                variant="brand"
-              >
+              <Button className="header-signup" to="/signup" variant="brand">
                 {t('landing.navStart')}
               </Button>
             </>

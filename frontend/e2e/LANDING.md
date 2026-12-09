@@ -16,9 +16,9 @@ own section to this list and to `landing.browser.js`.
 ## Header (nav)
 
 - Signed out on the landing page, the header shows the generic "Sign up"
-  instead of "Log in" + "Start for free", or shows only one of them on phone.
-- "Log in" does not go to `/login`, or "Start for free" does not go to the
-  weekly planner.
+  instead of "Log in" + "Create account", or shows only one of them on phone.
+- "Log in" does not go to `/login`, or "Create account" does not go to
+  `/signup`.
 - Either header button drops the `/es` prefix.
 - Signed in, the landing page header still shows the sign-up buttons instead of
   the account menu.
@@ -36,7 +36,7 @@ own section to this list and to `landing.browser.js`.
 
 - The eyebrow, title, copy, CTA or "Free · no card needed" is missing,
   untranslated, or shows a raw `landing.*` key, in either locale.
-- "Plan my week" does not reach `/weekly-menu-planner`, or loses `/es`.
+- "Plan my week" does not reach `/signup`, or loses `/es`.
 - The decorative day notes are read by screen readers (the cluster is not
   `aria-hidden`), or contain a focusable element.
 - A day note is missing at a width that should show it (four on desktop,
@@ -214,8 +214,8 @@ Paper: Landing page / Scroll choreography, moment 4.
 ## Final call to action
 
 - The title, the line under it or either link is missing or untranslated.
-- "Start for free" does not reach `/weekly-menu-planner`, "I already have an
-  account" does not reach `/login`, or either loses `/es`.
+- "Create account" does not reach `/signup`, "I already have an account" does
+  not reach `/login`, or either loses `/es`.
 - The tape strips are read by screen readers, or cover a link.
 - The note title renders in the normal width of Bricolage instead of the
   condensed `wdth 75` axis.

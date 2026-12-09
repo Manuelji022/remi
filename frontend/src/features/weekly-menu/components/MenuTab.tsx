@@ -20,7 +20,6 @@ interface MenuTabProps {
     weekStart: string
   }
   recipeNames: Record<string, string>
-  isSignedIn: boolean
   editableRecipes?: readonly Recipe[]
   onUpdateRecipe?: (day: Day, slot: MealSlot, recipeId: string | null) => void
   areRecipeEditsDisabled?: boolean
@@ -32,7 +31,6 @@ export function MenuTab({
   menu,
   emptyWeek,
   recipeNames,
-  isSignedIn,
   editableRecipes,
   onUpdateRecipe,
   areRecipeEditsDisabled = false,
@@ -74,7 +72,6 @@ export function MenuTab({
         {emptyWeek && <GhostWeek weekStart={emptyWeek.weekStart} />}
         <EmptyState icon="let-remi-choose" title={t('planner.emptyTitle')}>
           <p>{t('planner.emptyBody')}</p>
-          {!isSignedIn && <p>{t('planner.aiSignInRequired')}</p>}
         </EmptyState>
       </>
     )

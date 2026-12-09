@@ -12,7 +12,7 @@ export function useSignOut() {
 
       if (result.error) return
 
-      await navigate({ to: getLocalizedPath('/', locale) })
+      await navigate({ to: getLocalizedPath('/', locale), replace: true })
     } catch {
       return
     }

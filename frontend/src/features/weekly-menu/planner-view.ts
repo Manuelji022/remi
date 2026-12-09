@@ -97,7 +97,7 @@ export function selectLoadState({
     isLoading,
     loadFailed,
     canWrite:
-      !isLoading && !loadFailed && (!userId || data?.status === 'ready'),
+      Boolean(userId) && !isLoading && !loadFailed && data?.status === 'ready',
   }
 }
 

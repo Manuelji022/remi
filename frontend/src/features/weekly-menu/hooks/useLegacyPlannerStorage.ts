@@ -21,7 +21,7 @@ const getServerHydrated = () => false
 // server cannot read, waiting to be imported into an account. `isHydrated` is
 // false on the server and during hydration, so the first client render matches
 // the server; it flips to true right after.
-export function useGuestPlannerState() {
+export function useLegacyPlannerStorage() {
   const isHydrated = useSyncExternalStore(
     subscribeToHydration,
     getClientHydrated,
