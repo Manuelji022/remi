@@ -577,19 +577,29 @@
      and settles at its own tilt while the one it covers shrinks to 0.96.
      Both run on the arriving card's view timeline over its entry, so they
      follow the scroll both ways. Linear: the scroll is the easing.
-     Only where a stuck card (about 500 tall) fits the screen, only with
-     scroll timelines (elsewhere the steps stay as they are), and never with
-     reduced motion, which keeps the plain list. */
+     The stuck top rises on shorter screens (120 at 900 tall, 16 at the floor)
+     so the third card, 24 lower and about 500 tall, still fits. Only from
+     36rem tall, only with scroll timelines (elsewhere the steps stay as they
+     are), and never with reduced motion, which keeps the plain list. */
   @supports (animation-timeline: view()) {
-    @media (min-width: 80rem) and (min-height: 45rem) and (prefers-reduced-motion: no-preference) {
+    @media (min-width: 80rem) and (min-height: 36rem) and (prefers-reduced-motion: no-preference) {
       .landing-how-steps {
         timeline-scope: --how-step-2, --how-step-3;
       }
 
       .landing-how-step {
         position: sticky;
-        inset-block-start: calc(120px + var(--stack, 0) * 12px);
+        inset-block-start: calc(
+          min(120px, max(16px, 100svh - 540px)) + var(--stack, 0) * 12px
+        );
         transform-origin: 50% 0;
+      }
+
+      /* Short screens: 24 of padding instead of 48, so the third card fits. */
+      @media (max-height: 40rem) {
+        .landing-how-step {
+          padding-block: var(--spacing-6);
+        }
       }
 
       .landing-how-step:nth-child(1) {
