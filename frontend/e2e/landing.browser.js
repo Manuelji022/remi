@@ -678,6 +678,41 @@ const sections = [
       ]
     },
   },
+  {
+    name: 'final cta motion',
+    checks: ({ phone }) => {
+      const note = $('.landing-cta-note')
+      const tapes = `[...${note}.querySelectorAll('.day-note-tape')]`
+      return [
+        ['eval', 'scrollTo(0, 0); true'],
+        check(
+          `!${note}.hasAttribute('data-inview') && getComputedStyle(${note}).opacity === '0'`,
+          'off screen: the note waits',
+        ),
+        // The last thing on the page: it must trigger at the deepest scroll.
+        ['eval', 'scrollTo(0, document.documentElement.scrollHeight); true'],
+        wait(`${note}.hasAttribute('data-inview')`),
+        check(
+          `getComputedStyle(${note}).animationName === 'landing-cta-pin' && JSON.stringify(${tapes}.map(tape => [getComputedStyle(tape).animationName, Math.round(parseFloat(getComputedStyle(tape).animationDelay) * 1000)])) === '[["landing-cta-tape",450],["landing-cta-tape",490]]'`,
+          'note first, then the tapes 40ms apart',
+        ),
+        check(
+          `[...${note}.querySelectorAll('*')].every(node => getComputedStyle(node).animationName === 'none' || node.matches('.day-note-tape'))`,
+          'the button does not animate',
+        ),
+        wait(`${note}.getAnimations({ subtree: true }).length === 0`),
+        check(
+          `getComputedStyle(${note}).opacity === '1' && getComputedStyle(${note}).transform === 'none' && getComputedStyle(${note}).rotate === '${phone ? '-1.5deg' : '-1.2deg'}' && ${tapes}.every(tape => getComputedStyle(tape).scale === 'none')`,
+          'the note rests at its drawn tilt, tapes full length',
+        ),
+        ['eval', `scrollTo(0, 0); scrollTo(0, document.documentElement.scrollHeight); true`],
+        check(
+          `${note}.getAnimations({ subtree: true }).length === 0`,
+          'scrolling back does not play it again',
+        ),
+      ]
+    },
+  },
 ]
 
 let failed = 0
@@ -803,6 +838,30 @@ for (const [width, height, ms] of [
   ])
 }
 
+// Paused frames of the final note, for review against Paper's moment 5.
+for (const [width, height, ms] of [
+  [1440, 900, 120],
+  [1440, 900, 320],
+  [1440, 900, 470],
+  [1440, 900, 900],
+  [390, 844, 320],
+]) {
+  await scenario(`final cta frame at ${ms}ms, ${width} wide`, [
+    ['set', 'viewport', String(width), String(height)],
+    ['open', `${base}/es`],
+    settled,
+    // Restart, then pause in the same go (see the tagline frames).
+    [
+      'eval',
+      `const note = ${$('.landing-cta-note')}; scrollTo(0, document.documentElement.scrollHeight); note.removeAttribute('data-inview'); getComputedStyle(note).opacity; note.setAttribute('data-inview', ''); document.getAnimations().forEach(a => { a.pause(); a.currentTime = ${ms} }); true`,
+    ],
+    [
+      'screenshot',
+      `${process.cwd()}/e2e/artifacts/landing/cta-motion-${width}-${ms}.png`,
+    ],
+  ])
+}
+
 await scenario('See how it works lands on the section, below the header', [
   ['set', 'viewport', '1440', '900'],
   ['open', `${base}/es`],
@@ -910,6 +969,17 @@ await scenario('reduced motion: the hero fades, nothing moves', [
   check(
     `getComputedStyle(${$('.landing-features-list')}).opacity === '1'`,
     'what you get ends visible',
+  ),
+  ['eval', 'scrollTo(0, document.documentElement.scrollHeight); true'],
+  wait(`${$('.landing-cta-note')}.hasAttribute('data-inview')`),
+  check(
+    `JSON.stringify(${$('.landing-cta-note')}.getAnimations({ subtree: true }).map(a => a.animationName)) === '["landing-fade"]'`,
+    'final cta: one fade, no swing, no tape',
+  ),
+  wait(`${$('.landing-cta-note')}.getAnimations().length === 0`),
+  check(
+    `getComputedStyle(${$('.landing-cta-note')}).opacity === '1'`,
+    'final cta ends visible',
   ),
 ])
 

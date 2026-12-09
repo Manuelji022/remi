@@ -10,7 +10,7 @@ export function LandingFinalCta() {
       aria-labelledby="landing-cta-title"
       className="landing-section landing-cta"
     >
-      <div className="landing-cta-note">
+      <div className="landing-cta-note" data-reveal>
         <div className="landing-cta-copy">
           <h2 className="landing-cta-title" id="landing-cta-title">
             {t('landing.ctaTitle')}
