@@ -141,6 +141,22 @@ IntersectionObserver that starts every scroll moment.
   are not 44, or the heading is not 40/42.
 - A hairline is missing between rows, or one shows under the last row.
 
+## What you get motion
+
+Paper: Landing page / Scroll choreography, moment 4.
+
+- The rows have already played before the list is on screen, or never play.
+- Without JavaScript, or before hydration, the rows are invisible.
+- The rows all land at once instead of top to bottom, 80ms (`--stagger` x2)
+  apart, or a sticker lands out of step with its row.
+- A sticker pops from nothing (`scale(0)`), or ends anywhere but its drawn
+  tilt: the animation overwrote its `rotate`, or leaves a transform behind.
+- The heading column moves (only the rows arrive).
+- Hovering a row moves its sticker: the rows are not links, so nothing should
+  look clickable.
+- It plays again every time the list scrolls back into view.
+- With reduced motion a row or sticker moves, or the list never shows.
+
 ## Statement
 
 - The statement is missing, untranslated, or out of order (it follows "What you
@@ -210,7 +226,8 @@ Results: `e2e/artifacts/landing-results.json`; screenshots:
 The how-it-works checks run again on 375 and 320 wide phones.
 The hero deal-in is paused at 160, 380, 560 and 820ms and saved as
 `e2e/artifacts/landing/hero-motion-{ms}.png`; the tagline letters (in Spanish) at 120,
-560 and 1400ms as `tagline-motion-{width}-{ms}.png`; reduced motion runs last,
+560 and 1400ms as `tagline-motion-{width}-{ms}.png`; the stickers at 200, 360
+and 1000ms as `features-motion-{width}-{ms}.png`; reduced motion runs last,
 because the media setting stays on for the session.
 
 Limits: the signed-in state is stubbed in the browser, so the server-rendered

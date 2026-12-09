@@ -515,6 +515,47 @@ const sections = [
     },
   },
   {
+    name: 'what you get motion',
+    checks: () => {
+      const list = $('.landing-features-list')
+      const parts = `[...${list}.querySelectorAll('.landing-features-tile, .landing-features-text')]`
+      const tiles = `[...${list}.querySelectorAll('.landing-features-tile')]`
+      const tilts = ['-4deg', '3deg', '-2deg', '4deg', '-3deg']
+      return [
+        ['eval', 'scrollTo(0, 0); true'],
+        check(
+          `!${list}.hasAttribute('data-inview') && ${parts}.every(node => getComputedStyle(node).opacity === '0') && getComputedStyle(${$('.landing-features-intro')}).opacity === '1'`,
+          'off screen: rows waiting, heading column shown',
+        ),
+        ['eval', `${list}.scrollIntoView({ block: 'center' }); true`],
+        wait(`${list}.hasAttribute('data-inview')`),
+        check(
+          `${parts}.every(node => { const style = getComputedStyle(node), i = [...node.closest('ul').children].indexOf(node.closest('li')); return Math.abs(parseFloat(style.animationDelay) * 1000 - i * 80) < 1 && style.animationName === (node.matches('.landing-features-tile') ? 'landing-features-slap' : 'landing-features-rise') })`,
+          'rows top to bottom, 80ms apart, sticker with its row',
+        ),
+        check(
+          `getComputedStyle(${$('.landing-features-intro')}).animationName === 'none'`,
+          'the heading column does not move',
+        ),
+        wait(`${list}.getAnimations({ subtree: true }).length === 0`),
+        check(
+          `${parts}.every(node => getComputedStyle(node).opacity === '1') && JSON.stringify(${tiles}.map(tile => getComputedStyle(tile).rotate)) === ${JSON.stringify(JSON.stringify(tilts))} && ${tiles}.every(tile => getComputedStyle(tile).transform === 'none' && getComputedStyle(tile).scale === 'none')`,
+          'stickers rest at their drawn tilt, nothing left behind',
+        ),
+        ['hover', '.landing-features-row:nth-child(2)'],
+        check(
+          `${list}.getAnimations({ subtree: true }).length === 0 && getComputedStyle(${$('.landing-features-row:nth-child(2) .landing-features-tile')}).rotate === '3deg'`,
+          'hovering a row does not move its sticker',
+        ),
+        ['eval', `scrollTo(0, 0); ${list}.scrollIntoView({ block: 'center' }); true`],
+        check(
+          `${list}.getAnimations({ subtree: true }).length === 0`,
+          'scrolling back does not play it again',
+        ),
+      ]
+    },
+  },
+  {
     name: 'statement',
     checks: ({ locale, phone }) => {
       const { statement } = copy[locale]
@@ -739,6 +780,29 @@ for (const [width, height, ms] of [
   ])
 }
 
+// Paused frames of the stickers, for review against Paper's moment 4.
+for (const [width, height, ms] of [
+  [1440, 900, 200],
+  [1440, 900, 360],
+  [1440, 900, 1000],
+  [390, 844, 360],
+]) {
+  await scenario(`what you get frame at ${ms}ms, ${width} wide`, [
+    ['set', 'viewport', String(width), String(height)],
+    ['open', `${base}/es`],
+    settled,
+    // Restart, then pause in the same go (see the tagline frames).
+    [
+      'eval',
+      `const list = ${$('.landing-features-list')}; list.scrollIntoView({ block: 'center' }); list.removeAttribute('data-inview'); getComputedStyle(list.querySelector('.landing-features-tile')).opacity; list.setAttribute('data-inview', ''); document.getAnimations().forEach(a => { a.pause(); a.currentTime = ${ms} }); true`,
+    ],
+    [
+      'screenshot',
+      `${process.cwd()}/e2e/artifacts/landing/features-motion-${width}-${ms}.png`,
+    ],
+  ])
+}
+
 await scenario('See how it works lands on the section, below the header', [
   ['set', 'viewport', '1440', '900'],
   ['open', `${base}/es`],
@@ -835,6 +899,17 @@ await scenario('reduced motion: the hero fades, nothing moves', [
   check(
     `getComputedStyle(${$('.landing-tagline')}).opacity === '1'`,
     'tagline ends visible',
+  ),
+  ['eval', `${$('.landing-features-list')}.scrollIntoView({ block: 'center' }); true`],
+  wait(`${$('.landing-features-list')}.hasAttribute('data-inview')`),
+  check(
+    `${$('.landing-features-list')}.getAnimations({ subtree: true }).every(a => a.animationName === 'landing-fade') && [...document.querySelectorAll('.landing-features-tile, .landing-features-text')].every(node => getComputedStyle(node).animationName === 'none')`,
+    'what you get: one fade, no row or sticker moves',
+  ),
+  wait(`${$('.landing-features-list')}.getAnimations().length === 0`),
+  check(
+    `getComputedStyle(${$('.landing-features-list')}).opacity === '1'`,
+    'what you get ends visible',
   ),
 ])
 
