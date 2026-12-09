@@ -39,6 +39,18 @@ export const Route = createRootRoute({
         name: 'theme-color',
         content: THEME_COLOR,
       },
+      {
+        name: 'apple-mobile-web-app-capable',
+        content: 'yes',
+      },
+      {
+        name: 'apple-mobile-web-app-title',
+        content: 'Remi',
+      },
+      {
+        name: 'apple-mobile-web-app-status-bar-style',
+        content: 'default',
+      },
     ],
     links: [
       ...PRELOADED_FONTS.map((href) => ({
