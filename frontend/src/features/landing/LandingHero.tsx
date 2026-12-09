@@ -21,7 +21,7 @@ export function LandingHero() {
           <Button
             className="landing-hero-cta"
             size="lg"
-            to="/weekly-menu-planner"
+            to="/signup"
             trailingIcon="forward"
             variant="brand"
           >

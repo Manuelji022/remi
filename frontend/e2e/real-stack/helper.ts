@@ -179,6 +179,40 @@ try {
         await sql`alter table recipe_hidden_e2e rename to recipe`
       }
     }
+    const withSessionTableHidden = async (run: () => Promise<void>) => {
+      await sql`alter table "session" rename to session_unavailable_e2e`
+      try {
+        await run()
+      } finally {
+        await sql`alter table session_unavailable_e2e rename to "session"`
+      }
+    }
+    const withSessionExpiry = async (
+      seconds: number,
+      run: (expiresAt: string) => Promise<void>,
+    ) => {
+      const previous =
+        await sql`select id, expires_at from "session" where user_id=${userId}`
+      const expiresAt = new Date(Date.now() + seconds * 1000)
+      await sql`update "session" set expires_at=${expiresAt} where user_id=${userId}`
+      try {
+        await run(expiresAt.toISOString())
+      } finally {
+        for (const row of previous)
+          await sql`update "session" set expires_at=${row.expires_at} where id=${row.id}`
+      }
+    }
+    const withSessionUserChanged = async (run: () => Promise<void>) => {
+      const otherUserId = 'real-stack-other-user'
+      await sql`insert into "user" (id, name, email) values (${otherUserId}, 'Other synthetic account', 'other-real-stack@example.invalid')`
+      try {
+        await sql`update "session" set user_id=${otherUserId} where user_id=${userId}`
+        await run()
+      } finally {
+        await sql`update "session" set user_id=${userId} where user_id=${otherUserId}`
+        await sql`delete from "user" where id=${otherUserId}`
+      }
+    }
     const saved = async () =>
       Array.from(
         await sql`select m.week_start::text, d.day,d.context,d.scope,d.lunch_recipe_id,d.dinner_recipe_id from weekly_menu m join weekly_menu_day d on d.weekly_menu_id=m.id where m.user_id=${userId} order by d.day`,
@@ -251,6 +285,9 @@ try {
         open,
         saved,
         withRecipeTableHidden,
+        withSessionTableHidden,
+        withSessionExpiry,
+        withSessionUserChanged,
         seedDeterministicFixture,
         emit,
         artifact,

@@ -34,7 +34,6 @@ interface PlannerContentProps {
   previewSaveError: string | null
   canAcceptPreview: boolean
   canGenerateAnother: boolean
-  userId: string | undefined
   isGenerating: boolean
   visibleMenu: MenuProps['menu']
   onGenerateAnother: PreviewProps['onGenerateAnother']
@@ -85,7 +84,6 @@ export function PlannerContent(props: PlannerContentProps) {
         isAccepting={props.isAcceptingPreview}
         isSaveUnconfirmed={Boolean(props.previewSaveError)}
         canAccept={props.canAcceptPreview}
-        isSignedIn={Boolean(props.userId)}
         replacesSavedMenu={currentPreview.replacesSavedMenu}
         canGenerateAnother={props.canGenerateAnother}
         onGenerateAnother={props.onGenerateAnother}
@@ -106,7 +104,6 @@ export function PlannerContent(props: PlannerContentProps) {
           weekStart: props.viewedWeek,
         }}
         recipeNames={props.readyData?.week.recipeNames ?? {}}
-        isSignedIn={Boolean(props.userId)}
         stackPastDays
       />
     </>

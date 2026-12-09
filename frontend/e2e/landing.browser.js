@@ -27,7 +27,7 @@ const copy = {
   en: {
     nav: {
       login: 'Log in',
-      start: 'Start for free',
+      start: 'Create account',
       signup: 'Sign up',
       sectionsLabel: 'Sections',
       sections: ['How it works', 'What you get', 'Questions'],
@@ -95,14 +95,14 @@ const copy = {
     cta: {
       title: 'Your first week, in 2\u00a0minutes.',
       line: 'Free. No card. No diets.',
-      start: 'Start for free',
+      start: 'Create account',
       login: 'I already have an account',
     },
   },
   es: {
     nav: {
       login: 'Entrar',
-      start: 'Empezar gratis',
+      start: 'Crear cuenta',
       signup: 'Registrarse',
       sectionsLabel: 'Secciones',
       sections: ['Cómo funciona', 'Qué incluye', 'Preguntas'],
@@ -170,7 +170,7 @@ const copy = {
     cta: {
       title: 'Tu primera semana, en 2 minutos.',
       line: 'Gratis. Sin tarjeta. Sin dietas.',
-      start: 'Empezar gratis',
+      start: 'Crear cuenta',
       login: 'Ya tengo cuenta',
     },
   },
@@ -224,8 +224,8 @@ const sections = [
           'Log in goes to /login in this locale',
         ),
         check(
-          `${text('.header-signup')} === '${nav.start}' && ${href('.header-signup')} === '${prefixOf(locale)}/weekly-menu-planner'`,
-          'Start for free goes to the planner in this locale',
+          `${text('.header-signup')} === '${nav.start}' && ${href('.header-signup')} === '${prefixOf(locale)}/signup'`,
+          'Create account goes to signup in this locale',
         ),
         check(
           `${shown('.header-login')} && ${shown('.header-signup')}`,
@@ -262,8 +262,8 @@ const sections = [
           'lede and free note',
         ),
         check(
-          `${text('.landing-hero-cta')} === ${JSON.stringify(hero.cta)} && ${href('.landing-hero-cta')} === '${prefixOf(locale)}/weekly-menu-planner'`,
-          'CTA goes to the planner in this locale',
+          `${text('.landing-hero-cta')} === ${JSON.stringify(hero.cta)} && ${href('.landing-hero-cta')} === '${prefixOf(locale)}/signup'`,
+          'CTA goes to signup in this locale',
         ),
         check(
           `${$('.landing-hero-notes')}.getAttribute('aria-hidden') === 'true' && !${$('.landing-hero-notes')}.querySelector('a, button, input, [tabindex]')`,
@@ -687,7 +687,7 @@ const sections = [
           'title and line',
         ),
         check(
-          `${text('.landing-cta-start')} === '${cta.start}' && ${href('.landing-cta-start')} === '${prefixOf(locale)}/weekly-menu-planner'`,
+          `${text('.landing-cta-start')} === '${cta.start}' && ${href('.landing-cta-start')} === '${prefixOf(locale)}/signup'`,
           'the button goes to the planner in this locale',
         ),
         check(
@@ -952,12 +952,12 @@ await scenario('the hero link is hidden below 80rem', [
   check(`!${shown('.landing-hero-more')}`, 'no hero link at 1279'),
 ])
 
-await scenario('Plan my week keeps /es and reaches the planner', [
+await scenario('Plan my week keeps /es and reaches signup', [
   ['set', 'viewport', '390', '844'],
   ['open', `${base}/es`],
   settled,
   ['click', '.landing-hero-cta'],
-  wait(`location.pathname === '/es/weekly-menu-planner'`),
+  wait(`location.pathname === '/es/signup'`),
 ])
 
 await scenario(
@@ -991,7 +991,7 @@ await scenario('signed in, the landing header shows the account menu', [
 ])
 
 for (const [selector, path] of [
-  ['.landing-cta-start', '/es/weekly-menu-planner'],
+  ['.landing-cta-start', '/es/signup'],
   ['.landing-cta-login', '/es/login'],
 ]) {
   await scenario(`final CTA keeps /es: ${path}`, [

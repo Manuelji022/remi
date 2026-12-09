@@ -421,7 +421,7 @@ export const messages = {
     'units.pack': 'pack',
     // landing: nav
     'landing.navLogin': 'Log in',
-    'landing.navStart': 'Start for free',
+    'landing.navStart': 'Create account',
     'landing.navSections': 'Sections',
     'landing.navHowItWorks': 'How it works',
     'landing.navWhatYouGet': 'What you get',
@@ -543,7 +543,7 @@ export const messages = {
     // landing: final cta
     'landing.ctaTitle': 'Your first week, in 2\u00a0minutes.',
     'landing.ctaLine': 'Free. No card. No diets.',
-    'landing.ctaStart': 'Start for free',
+    'landing.ctaStart': 'Create account',
     'landing.ctaLogin': 'I already have an account',
   },
   es: {
@@ -964,7 +964,7 @@ export const messages = {
     'units.pack': 'paquete',
     // landing: nav
     'landing.navLogin': 'Entrar',
-    'landing.navStart': 'Empezar gratis',
+    'landing.navStart': 'Crear cuenta',
     'landing.navSections': 'Secciones',
     'landing.navHowItWorks': 'Cómo funciona',
     'landing.navWhatYouGet': 'Qué incluye',
@@ -1086,7 +1086,7 @@ export const messages = {
     // landing: final cta
     'landing.ctaTitle': 'Tu primera semana, en 2 minutos.',
     'landing.ctaLine': 'Gratis. Sin tarjeta. Sin dietas.',
-    'landing.ctaStart': 'Empezar gratis',
+    'landing.ctaStart': 'Crear cuenta',
     'landing.ctaLogin': 'Ya tengo cuenta',
   },
 } as const

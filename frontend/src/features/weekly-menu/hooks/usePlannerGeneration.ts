@@ -111,7 +111,6 @@ export function usePlannerGeneration({
 
   function handleGenerateMenu() {
     if (!canWrite || isWriting || currentPreview) return
-    // Guests are sent to sign-up before they get here.
     if (!userId || precheckPendingRef.current) return
     plannerWeek.clearAction()
     rememberScheduleOpener()
