@@ -15,6 +15,9 @@ own section to this list and to `landing.browser.js`.
 
 ## Header (nav)
 
+- The landing wordmark is not `remi`.
+- The interface language link is missing next to the account controls, still
+  appears in the landing footer, or does not switch between `/` and `/es`.
 - Signed out on the landing page, the header shows the generic "Sign up"
   instead of "Log in" + "Create account", or shows only one of them on phone.
 - "Log in" does not go to `/login`, or "Create account" does not go to
@@ -34,17 +37,17 @@ own section to this list and to `landing.browser.js`.
 
 ## Hero
 
-- The eyebrow, title, copy, CTA or "Free · no card needed" is missing,
-  untranslated, or shows a raw `landing.*` key, in either locale.
-- "Plan my week" does not reach `/signup`, or loses `/es`.
+- The eyebrow, title or copy is missing, untranslated, or shows a raw
+  `landing.*` key, in either locale.
+- The hero still shows the "Plan my week" CTA, its pricing note, or the
+  "See how it works" link.
 - The decorative day notes are read by screen readers (the cluster is not
   `aria-hidden`), or contain a focusable element.
-- A day note is missing at a width that should show it (four on desktop,
-  three on phone with Saturday hidden).
+- Any of the four staggered day notes is missing or clipped by the board.
+- Sunday does not show two white meal slots, with lentils for dinner.
 - The note titles render in the normal width of Bricolage instead of the
   condensed `wdth 75` axis.
-- On phone the CTA is not full width, or the notes sit beside the copy
-  instead of under it.
+- The notes are not under the copy on phone or beside it on desktop.
 
 ## Hero motion
 
@@ -56,11 +59,10 @@ Paper: Landing page / Scroll choreography, moment 1.
 - The title is held back (copy delay above 0), so the largest paint waits on
   the animation.
 - The notes all land at once instead of one after another (Friday, Sunday,
-  today, then Saturday on desktop), or out of that order.
+  today, then Saturday), or out of that order.
 - A note ends anywhere but its drawn spot and tilt: the animation overwrote
   its `rotate`, or the final keyframe leaves a transform or partial opacity.
 - Today's tape sticks before the notes have landed, or not at all.
-- Saturday animates on phone, where it is hidden.
 - The drop makes the page scroll sideways, or a note pokes off the board.
 - With reduced motion, anything still moves: the copy rises or a note drops
   or swings instead of the hero fading in.
@@ -95,31 +97,30 @@ IntersectionObserver that starts every scroll moment.
 
 ## How it works
 
-- The "See how it works" link is missing at 1280 and up, shows on narrower
-  screens, is untranslated, or does not land on `#how-it-works`.
 - The section is missing, sits before the tagline, or has no accessible name.
-- The eyebrow, title, intro, a step heading or a step text is missing,
-  untranslated, or shows a raw `landing.*` key, in either locale.
+- The eyebrow, title, a step heading or a step text is missing, untranslated,
+  or shows a raw `landing.*` key, in either locale.
+- The intro paragraph still appears next to or below the heading.
 - The steps are not one ordered list of three, in the order add, plan, shop,
   each with its own `<h3>` under the section's `<h2>`.
 - The visual "1 2 3" circles are read aloud on top of the list numbering.
 - A visual is read by screen readers (not `aria-hidden`), or holds something
   focusable: the drawn buttons and checkboxes must not look operable to
   assistive tech.
-- On desktop the head does not split in two columns, text and visual are not
-  side by side, or step 2 does not put its visual on the left.
+- On desktop the step text and visual are not side by side, or step 2 does not
+  put its visual on the left.
 - On phone the visual does not come first, the visual heights differ from
   350 / 430 / 380, or step 1 shows more than its two chips.
 - Step 2 does not show all seven days: one row on desktop, 4 + 3 on phone.
 - A day note's word overflows its white slot (English words are longer, and
   the notes narrow to 72 on phone).
-- A note, chip, pill, toast or sticker is cut off by its panel, or two of
-  step 2's pill, notes and toast overlap. Only the shopping ticket bleeds off,
-  and only at the bottom.
+- The week illustration still shows the decorative "Plan week" control or toast.
+- A note, chip or sticker is cut off by its panel. Only the shopping ticket
+  bleeds off, and only at the bottom.
 - The section overflows sideways at 390 wide.
-- On narrower phones (375, and 320 for reflow) the week stops breaking 4 + 3,
-  and the extra row slides under the pill and the toast.
-- "See how it works" leaves the section title under the sticky header.
+- On narrower phones (375, and 320 for reflow) the week stops breaking 4 + 3.
+- The header's "How it works" link leaves the section title under the sticky
+  header.
 
 ## How it works motion
 
@@ -196,7 +197,7 @@ Paper: Landing page / Scroll choreography, moment 4.
 - The section has no `id="faq"`, or is not named by its heading.
 - The eyebrow, heading, a question or an answer is missing, untranslated, or
   shows a raw `landing.*` key.
-- There are not exactly four items, or any item but the first starts open.
+- There are not exactly three items, or any item but the first starts open.
 - Clicking a question does not open it, clicking it again does not close it,
   or opening one closes or resets another.
 - A closed answer is still visible, or an open one is not.
@@ -261,7 +262,8 @@ agent-browser --session remi-landing close
 
 Results: `e2e/artifacts/landing-results.json`; screenshots:
 `e2e/artifacts/landing/{desktop,phone}-{en,es}.png`.
-The how-it-works checks run again on 375 and 320 wide phones.
+Responsive checks also cover the hero at 320, 375, 1200 and 1280 pixels,
+plus How it works at 320 and 375 pixels.
 The hero deal-in is paused at 160, 380, 560 and 820ms and saved as
 `e2e/artifacts/landing/hero-motion-{ms}.png`; the tagline letters (in Spanish) at 120,
 560 and 1400ms as `tagline-motion-{width}-{ms}.png`; the stickers at 200, 360

@@ -49,13 +49,11 @@ export function DayNote({
 interface DayNoteSlotProps {
   label: ReactNode
   meal: ReactNode
-  /** A dashed, open slot: the meal is still Remi's to pick. */
-  open?: boolean
 }
 
-export function DayNoteSlot({ label, meal, open = false }: DayNoteSlotProps) {
+export function DayNoteSlot({ label, meal }: DayNoteSlotProps) {
   return (
-    <div className="day-note-slot" data-open={open || undefined}>
+    <div className="day-note-slot">
       <p className="day-note-slot-label">{label}</p>
       <p className="day-note-slot-meal">{meal}</p>
     </div>

@@ -37,7 +37,6 @@
     white-space: pre-line;
   }
 
-  .landing-how-intro,
   .landing-how-step-body {
     color: var(--color-text-secondary);
     line-height: 24px;
@@ -323,26 +322,6 @@
     border: 1.5px dashed var(--color-ink);
   }
 
-  .landing-how-plan {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    border-radius: var(--radius-pill);
-    background: var(--color-ink);
-    color: var(--color-white);
-    white-space: nowrap;
-  }
-
-  .landing-how-plan {
-    inset-block-start: var(--spacing-4);
-    inset-inline-start: var(--spacing-4);
-    gap: 10px;
-    block-size: var(--size-control-lg);
-    padding-inline: var(--spacing-5);
-    font-size: var(--text-callout);
-    font-weight: var(--font-weight-semibold);
-  }
-
   /* Step 3: the shopping ticket, bleeding off the bottom of its panel. */
   .landing-how-ticket {
     position: absolute;
@@ -509,12 +488,6 @@
       line-height: 64px;
     }
 
-    .landing-how-intro {
-      inline-size: 360px;
-      padding-block-end: var(--spacing-1-5);
-    }
-
-    .landing-how-intro,
     .landing-how-step-body {
       font-size: var(--text-headline);
       line-height: 26px;
@@ -573,7 +546,7 @@
       flex-wrap: nowrap;
       gap: var(--spacing-1-5);
       max-inline-size: none;
-      padding: var(--spacing-6) var(--spacing-4) 0;
+      padding-inline: var(--spacing-4);
     }
 
     .landing-how-day {
@@ -584,11 +557,6 @@
 
     .landing-how-meal {
       padding-inline: 4.5px;
-    }
-
-    .landing-how-plan {
-      inset-block-start: var(--spacing-8);
-      inset-inline-start: var(--spacing-8);
     }
 
     .landing-how-ticket {

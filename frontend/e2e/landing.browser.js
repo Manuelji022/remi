@@ -17,7 +17,7 @@ const href = (selector) => `${$(selector)}?.getAttribute('href')`
 // Hydrated, and the hero deal-in has finished (finished animations drop off,
 // so the boxes are where they rest).
 const settled = wait(
-  `Object.keys(${$('.landing-hero-cta')} ?? {}).some(key => key.startsWith('__react')) && ${$('.header-auth')}?.getAttribute('aria-busy') === 'false' && ${$('.landing-hero')}.getAnimations({ subtree: true }).length === 0`,
+  `Object.keys(${$('.header-logo')} ?? {}).some(key => key.startsWith('__react')) && ${$('.header-auth')}?.getAttribute('aria-busy') === 'false' && ${$('.landing-hero')}.getAnimations({ subtree: true }).length === 0`,
 )
 // The hero's shown elements that declare a CSS animation, as
 // [last class, animation name, delay in ms, duration in ms].
@@ -28,7 +28,6 @@ const copy = {
     nav: {
       login: 'Log in',
       start: 'Create account',
-      signup: 'Sign up',
       sectionsLabel: 'Sections',
       sections: ['How it works', 'What you get', 'Questions'],
     },
@@ -36,8 +35,7 @@ const copy = {
       eyebrow: 'Your week’s menu in 2 minutes',
       title: 'What’s for dinner? Already sorted.',
       lede: 'Jot down the dishes you already cook.',
-      cta: 'Plan my week',
-      free: 'Free · no card needed',
+      sundayDinner: 'Lentils',
       today: 'Thu 4',
     },
     tagline: {
@@ -45,12 +43,7 @@ const copy = {
       verbs: ['plan', 'cook', 'enjoy'],
     },
     how: {
-      more: 'See how it works',
-      head: [
-        'How it works',
-        'Three steps.\nNot one more.',
-        'No fancy recipes, no diets. Remi works with what you already like to cook.',
-      ],
+      head: ['How it works', 'Three steps.\nNot one more.'],
       steps: [
         ['Jot down your usual dishes', 'The name is enough'],
         ['Remi plans your week', 'Lunches and dinners'],
@@ -82,13 +75,11 @@ const copy = {
       questions: [
         'How much does it cost?',
         'What if I’m eating out or have leftovers?',
-        'Can I use it with my partner or family?',
         'Do I have to find new recipes?',
       ],
       answers: [
         'Nothing. Remi is free',
         'Mark that day as “Eat out”',
-        'For now, each account is for one person',
         'No. Remi works with the dishes you already cook. One lunch and one dinner',
       ],
     },
@@ -103,7 +94,6 @@ const copy = {
     nav: {
       login: 'Entrar',
       start: 'Crear cuenta',
-      signup: 'Registrarse',
       sectionsLabel: 'Secciones',
       sections: ['Cómo funciona', 'Qué incluye', 'Preguntas'],
     },
@@ -111,8 +101,7 @@ const copy = {
       eyebrow: 'Tu menú de la semana, en 2 minutos',
       title: '¿Qué comemos hoy? Ya está pensado.',
       lede: 'Apunta los platos que ya cocinas.',
-      cta: 'Planear mi semana',
-      free: 'Gratis · sin tarjeta',
+      sundayDinner: 'Lentejas',
       today: 'Jue 4',
     },
     tagline: {
@@ -120,12 +109,7 @@ const copy = {
       verbs: ['planea', 'cocina', 'disfruta'],
     },
     how: {
-      more: 'Mira cómo funciona',
-      head: [
-        'Cómo funciona',
-        'Tres pasos.\nNi uno más.',
-        'Sin recetas raras ni dietas. Remi trabaja con lo que ya te gusta cocinar.',
-      ],
+      head: ['Cómo funciona', 'Tres pasos.\nNi uno más.'],
       steps: [
         ['Apunta tus platos de siempre', 'Basta con el nombre'],
         ['Remi reparte tu semana', 'Comidas y cenas'],
@@ -157,13 +141,11 @@ const copy = {
       questions: [
         '¿Cuánto cuesta?',
         '¿Y si un día como fuera o tengo sobras?',
-        '¿Puedo usarlo con mi pareja o mi familia?',
         '¿Tengo que buscar recetas nuevas?',
       ],
       answers: [
         'Nada. Remi es gratis',
         'Marca ese día como «Comer fuera»',
-        'De momento, cada cuenta es para una persona',
         'No. Remi trabaja con los platos que ya cocinas. Para empezar basta con uno de comida',
       ],
     },
@@ -176,6 +158,8 @@ const copy = {
   },
 }
 const prefixOf = (locale) => (locale === 'es' ? '/es' : '')
+const alternateOf = (locale) => (locale === 'es' ? 'en' : 'es')
+const languageLink = '.header-auth a[hreflang]'
 const all = (selector) =>
   `[...document.querySelectorAll(${JSON.stringify(selector)})]`
 const visible = (selector) =>
@@ -218,7 +202,13 @@ const sections = [
     name: 'header',
     checks: ({ locale, phone }) => {
       const { nav } = copy[locale]
+      const alternate = alternateOf(locale)
       return [
+        check(`${text('.header-logo')} === 'remi'`, 'wordmark is remi'),
+        check(
+          `${shown(languageLink)} && ${$(languageLink)}.hreflang === '${alternate}' && ${href(languageLink)} === '${prefixOf(alternate) || '/'}' && !${$('.site-footer a[hreflang]')}`,
+          'interface language link lives next to the account controls, not in the footer',
+        ),
         check(
           `${$('.site-header[data-landing]')} && ${text('.header-login')} === '${nav.login}' && ${href('.header-login')} === '${prefixOf(locale)}/login'`,
           'Log in goes to /login in this locale',
@@ -228,8 +218,8 @@ const sections = [
           'Create account goes to signup in this locale',
         ),
         check(
-          `${shown('.header-login')} && ${shown('.header-signup')}`,
-          'both header buttons show',
+          `${shown('.header-login')} && ${shown('.header-signup')} && ${rect('.header-auth')}.right <= innerWidth && ${rect('.header-logo')}.right <= ${rect('.header-auth')}.left`,
+          'both header buttons fit alongside the logo and language link',
         ),
         check(
           `(nav => nav?.getAttribute('aria-label') === ${JSON.stringify(nav.sectionsLabel)} && [...document.querySelectorAll('.site-header nav.header-sections a')].map(link => link.textContent.trim() + '>' + link.getAttribute('href')).join('|') === ${JSON.stringify(nav.sections.map((label, i) => `${label}>#${['how-it-works', 'what-you-get', 'faq'][i]}`).join('|'))})(${$('.site-header nav.header-sections')})`,
@@ -258,24 +248,24 @@ const sections = [
           'title and eyebrow',
         ),
         check(
-          `${text('.landing-hero-lede')}.startsWith(${JSON.stringify(hero.lede)}) && ${text('.landing-hero-free')} === ${JSON.stringify(hero.free)}`,
-          'lede and free note',
-        ),
-        check(
-          `${text('.landing-hero-cta')} === ${JSON.stringify(hero.cta)} && ${href('.landing-hero-cta')} === '${prefixOf(locale)}/signup'`,
-          'CTA goes to signup in this locale',
+          `${text('.landing-hero-lede')}.startsWith(${JSON.stringify(hero.lede)}) && !${$('.landing-hero :is(a, button, .landing-hero-free)')}`,
+          'the hero keeps its copy but has no CTA or jump link',
         ),
         check(
           `${$('.landing-hero-notes')}.getAttribute('aria-hidden') === 'true' && !${$('.landing-hero-notes')}.querySelector('a, button, input, [tabindex]')`,
           'notes are hidden from assistive tech and hold nothing focusable',
         ),
         check(
-          `[...document.querySelectorAll('.landing-hero-notes .day-note')].filter(note => getComputedStyle(note).display !== 'none').length === ${phone ? 3 : 4} && ${text('.landing-hero-thu .day-note-title')} === '${hero.today}'`,
-          `${phone ? 3 : 4} notes show, today first`,
+          `${visible('.landing-hero-notes .day-note')}.length === 4 && ${text('.landing-hero-thu .day-note-title')} === '${hero.today}'`,
+          'all four notes show, including today',
         ),
         check(
-          `[...document.querySelectorAll('.landing-hero-notes .day-note')].filter(note => getComputedStyle(note).display !== 'none').every(note => { const box = note.getBoundingClientRect(), board = ${rect('.landing-hero')}; return box.top > board.top && box.bottom - box.height / 2 < board.bottom })`,
-          'every shown note sits on the board (at most its lower half bleeds off)',
+          `${visible('.landing-hero-sun .day-note-slot')}.length === 2 && ${visible('.landing-hero-sun .day-note-slot')}.every(slot => { const style = getComputedStyle(slot); return style.backgroundColor === 'rgb(255, 255, 255)' && style.borderStyle !== 'dashed' }) && ${text('.landing-hero-sun .day-note-slot:last-child .day-note-slot-meal')} === '${hero.sundayDinner}'`,
+          'Sunday shows two white meal slots, with lentils for dinner',
+        ),
+        check(
+          `${visible('.landing-hero-notes .day-note')}.every(note => { const box = note.getBoundingClientRect(), board = ${rect('.landing-hero')}; return box.width > 0 && box.height > 0 && box.left >= board.left - 1 && box.right <= board.right + 1 && box.top >= board.top && box.bottom <= board.bottom + 1 }) && ${rect('.landing-hero-fri')}.right <= ${rect('.landing-hero-sun')}.right && ${rect('.landing-hero-fri')}.top < ${rect('.landing-hero-sun')}.top`,
+          'the four staggered cards fit on the board',
         ),
         check(
           `getComputedStyle(${$('.day-note-title')}).fontVariationSettings.includes('"wdth" 75')`,
@@ -283,8 +273,8 @@ const sections = [
         ),
         phone
           ? check(
-              `${rect('.landing-hero-cta')}.width === ${rect('.landing-hero-actions')}.width && ${rect('.landing-hero-notes')}.top >= ${rect('.landing-hero-free')}.bottom`,
-              'phone: full-width CTA, notes under the copy',
+              `${rect('.landing-hero-fri')}.top >= ${rect('.landing-hero-lede')}.bottom`,
+              'phone: notes under the copy',
             )
           : check(
               `${rect('.landing-hero-fri')}.left > ${rect('.landing-hero-lede')}.right`,
@@ -295,13 +285,13 @@ const sections = [
   },
   {
     name: 'hero motion',
-    checks: ({ phone }) => {
+    checks: () => {
       const expected = [
         ['landing-hero-copy', 'landing-hero-rise', 0],
         ['landing-hero-fri', 'landing-hero-drop', 160],
         ['landing-hero-sun', 'landing-hero-drop', 240],
         ['landing-hero-thu', 'landing-hero-drop', 320],
-        ...(phone ? [] : [['landing-hero-sat', 'landing-hero-peek', 400]]),
+        ['landing-hero-sat', 'landing-hero-peek', 400],
         ['day-note-tape', 'landing-hero-tape', 720],
       ]
       return [
@@ -339,6 +329,10 @@ const sections = [
           `[...${$(verbs)}.querySelectorAll('.landing-tagline-dot')].every(dot => dot.closest('[aria-hidden="true"]'))`,
           'dots are hidden from assistive tech',
         ),
+        check(
+          `getComputedStyle(${$('.landing-tagline-caption')}).fontSize === '${phone ? 14 : 17}px'`,
+          'caption is enlarged on desktop but unchanged on phone',
+        ),
         phone
           ? check(
               `Math.round(${lines}) === 3 && !${shown('.landing-tagline-dot')}`,
@@ -353,8 +347,8 @@ const sections = [
     checks: () => {
       const tag = $('.landing-tagline')
       // In line order; on phone the dots are hidden but keep their turn.
-      const all = `[...${tag}.querySelectorAll('.landing-tagline-letter, .landing-tagline-dot')]`
-      const marks = `${all}.filter(node => node.checkVisibility())`
+      const lettersAndDots = `[...${tag}.querySelectorAll('.landing-tagline-letter, .landing-tagline-dot')]`
+      const marks = `${lettersAndDots}.filter(node => node.checkVisibility())`
       return [
         check(
           `${$('main.landing')}.hasAttribute('data-motion') && !${tag}.hasAttribute('data-inview') && ${marks}.every(node => getComputedStyle(node).opacity === '0')`,
@@ -363,7 +357,7 @@ const sections = [
         ['eval', `${tag}.scrollIntoView({ block: 'center' }); true`],
         wait(`${tag}.hasAttribute('data-inview')`),
         check(
-          `${all}.every((node, i) => Math.abs(parseFloat(getComputedStyle(node).animationDelay) * 1000 - i * 40) < 1 && getComputedStyle(node).animationName === (node.matches('.landing-tagline-dot') ? 'landing-tagline-dot' : 'landing-tagline-letter'))`,
+          `${lettersAndDots}.every((node, i) => Math.abs(parseFloat(getComputedStyle(node).animationDelay) * 1000 - i * 40) < 1 && getComputedStyle(node).animationName === (node.matches('.landing-tagline-dot') ? 'landing-tagline-dot' : 'landing-tagline-letter'))`,
           'letters and dots go left to right, one --stagger apart',
         ),
         check(
@@ -401,7 +395,7 @@ const sections = [
         ),
         check(
           `${texts(`${root} .landing-how-head :is(p, h2)`)} === ${json(how.head)}`,
-          'eyebrow, title and intro',
+          'eyebrow and title, no intro paragraph',
         ),
         check(
           `${$(root)}.querySelectorAll('ol').length === 1 && ${all(`${root} ol > li`)}.length === 3 && ${texts(`${root} ol > li h3`)} === ${json(how.steps.map(([title]) => title))}`,
@@ -420,13 +414,17 @@ const sections = [
           phone ? 'phone: two chips, week is 4+3' : 'five chips, week in one row',
         ),
         check(
+          `!${$('.landing-how-plan, .landing-how-toast')}`,
+          'week illustration has no decorative Plan week control or toast',
+        ),
+        check(
           // Layout sizes, so the note's tilt does not skew the comparison.
           `${all('.landing-how-meal')}.every(meal => { const day = meal.parentElement, tilt = day.style.rotate; day.style.rotate = '0deg'; const range = document.createRange(); range.selectNodeContents(meal); const style = getComputedStyle(meal), room = meal.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), fits = range.getBoundingClientRect().width <= room; day.style.rotate = tilt; return fits })`,
           'every meal fits inside its slot padding',
         ),
         check(
           inside(
-            '.landing-how-chip, .landing-how-dish, .landing-how-day, .landing-how-plan, .landing-how-toast, .landing-how-copied',
+            '.landing-how-chip, .landing-how-dish, .landing-how-day, .landing-how-copied',
           ),
           'nothing but the ticket is cut off by its panel',
         ),
@@ -434,24 +432,14 @@ const sections = [
           `(() => { const ticket = ${rect('.landing-how-ticket')}, panel = ${$('.landing-how-ticket')}.parentElement.getBoundingClientRect(); return ticket.left >= panel.left && ticket.right <= panel.right && ticket.top >= panel.top && ticket.bottom > panel.bottom })()`,
           'the ticket bleeds off the bottom only',
         ),
-        check(
-          `(() => { const boxes = ${all('.landing-how-plan, .landing-how-day, .landing-how-toast')}.map(node => node.getBoundingClientRect()); const plan = boxes[0], toast = boxes.at(-1), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; return boxes.slice(1, -1).every(day => !hit(day, plan) && !hit(day, toast)) })()`,
-          'week notes do not overlap the pill or the toast',
-        ),
         phone
           ? check(
               `${stepBoxes}.every(({ words, art }) => art.bottom <= words.top) && ${all('.landing-how-visual')}.map(art => art.offsetHeight).join() === '350,430,380'`,
               'phone: visual first, 350 / 430 / 380 tall',
             )
           : check(
-              `${stepBoxes}.map(({ words, art }) => art.left >= words.right ? 'right' : art.right <= words.left ? 'left' : 'stacked').join() === 'right,left,right' && ${all('.landing-how-visual')}.every(art => art.offsetHeight === 400) && ${rect('.landing-how-intro')}.left > ${rect('.landing-how-heading')}.right`,
-              'desktop: split head, side-by-side steps, step 2 mirrored',
-            ),
-        phone
-          ? check(`!${shown('.landing-hero-more')}`, 'phone: no hero link')
-          : check(
-              `${shown('.landing-hero-more')} && ${text('.landing-hero-more')} === ${JSON.stringify(how.more)} && ${href('.landing-hero-more')} === '#how-it-works' && ${rect('.landing-hero-more')}.bottom <= ${rect('.landing-hero')}.bottom && ${rect('.landing-hero-more')}.top >= ${rect('.landing-hero-actions')}.bottom`,
-              'desktop: hero link sits under the CTA',
+              `${stepBoxes}.map(({ words, art }) => art.left >= words.right ? 'right' : art.right <= words.left ? 'left' : 'stacked').join() === 'right,left,right' && ${all('.landing-how-visual')}.every(art => art.offsetHeight === 400)`,
+              'desktop: side-by-side steps, step 2 mirrored',
             ),
         check(
           `document.documentElement.scrollWidth <= innerWidth`,
@@ -633,7 +621,7 @@ const sections = [
         ),
         check(
           `JSON.stringify(${faqItems}.map(item => item.querySelector('summary').textContent.trim())) === ${JSON.stringify(JSON.stringify(faq.questions))} && ${faqItems}.every((item, i) => item.querySelector('.landing-faq-answer').textContent.startsWith(${JSON.stringify(faq.answers)}[i]))`,
-          'four questions with their answers',
+          'three questions with their answers',
         ),
         check(
           `${faqItems}.every(item => getComputedStyle(item.querySelector('summary')).listStyleType === 'none' && [...item.querySelectorAll('summary .icon')].every(icon => icon.getAttribute('aria-hidden') === 'true'))`,
@@ -725,7 +713,10 @@ const sections = [
       const note = $('.landing-cta-note')
       const tapes = `[...${note}.querySelectorAll('.day-note-tape')]`
       return [
+        // FAQ keyboard interaction can already bring this one-shot animation into view.
         ['eval', 'scrollTo(0, 0); true'],
+        ['reload'],
+        settled,
         check(
           `!${note}.hasAttribute('data-inview') && getComputedStyle(${note}).opacity === '0'`,
           'off screen: the note waits',
@@ -804,14 +795,20 @@ for (const viewport of viewports) {
   }
 }
 
-const how = sections.find((section) => section.name === 'how it works')
-for (const width of [375, 320]) {
+const sectionChecks = (name, context) =>
+  sections.find((section) => section.name === name).checks(context)
+for (const { width, phone, names } of [
+  { width: 375, phone: true, names: ['hero', 'how it works'] },
+  { width: 320, phone: true, names: ['shell', 'header', 'hero', 'how it works'] },
+  { width: 1280, phone: false, names: ['hero'] },
+  { width: 1200, phone: false, names: ['hero'] },
+]) {
   for (const locale of ['en', 'es']) {
-    await scenario(`narrow phone ${width} ${locale}: how it works`, [
-      ['set', 'viewport', String(width), '740'],
+    await scenario(`responsive ${width} ${locale}: ${names.join(', ')}`, [
+      ['set', 'viewport', String(width), '850'],
       ['open', `${base}${prefixOf(locale) || '/'}`],
       settled,
-      ...how.checks({ locale, phone: true }),
+      ...names.flatMap((name) => sectionChecks(name, { locale, phone })),
     ])
   }
 }
@@ -935,41 +932,37 @@ for (const [name, target] of [
   ])
 }
 
-await scenario('See how it works lands on the section, below the header', [
+await scenario('How it works header link lands below the header', [
   ['set', 'viewport', '1440', '900'],
   ['open', `${base}/es`],
   settled,
-  ['click', '.landing-hero-more'],
+  ['click', '.header-sections a[href="#how-it-works"]'],
   wait(
-    `location.pathname === '/es' && location.hash === '#how-it-works' && Math.abs(${rect('.landing-how-eyebrow')}.top - ${rect('.site-header')}.bottom - 24) < 2`,
+    `location.pathname === '/es' && location.hash === '#how-it-works' && ${rect('.landing-how-eyebrow')}.top >= ${rect('.site-header')}.bottom`,
   ),
 ])
 
-await scenario('the hero link is hidden below 80rem', [
-  ['set', 'viewport', '1279', '800'],
+await scenario('the header language link switches between English and Spanish', [
+  ['set', 'viewport', '320', '740'],
   ['open', `${base}/`],
   settled,
-  check(`!${shown('.landing-hero-more')}`, 'no hero link at 1279'),
+  ['click', languageLink],
+  wait(`location.pathname === '/es' && document.documentElement.lang === 'es'`),
+  ['click', languageLink],
+  wait(`location.pathname === '/' && document.documentElement.lang === 'en'`),
 ])
 
-await scenario('Plan my week keeps /es and reaches signup', [
+await scenario('header signup keeps /es and opens the signup page', [
   ['set', 'viewport', '390', '844'],
   ['open', `${base}/es`],
   settled,
-  ['click', '.landing-hero-cta'],
+  ['click', '.header-signup'],
   wait(`location.pathname === '/es/signup'`),
+  check(
+    `!${$('.site-header')} && ${href('.site-footer a[hreflang]')} === '/signup'`,
+    'signup has no site header and keeps its footer language link',
+  ),
 ])
-
-await scenario(
-  'the landing header stays on the landing: the planner keeps Sign up',
-  [
-    wait(`${$('.header-auth')}?.getAttribute('aria-busy') === 'false'`),
-    check(
-      `!${$('.site-header[data-landing]')} && !${$('.header-sections')} && ${text('.header-signup')} === '${copy.es.nav.signup}'`,
-      'planner header is the usual one',
-    ),
-  ],
-)
 
 await scenario('header Log in keeps /es and opens the log in page', [
   ['set', 'viewport', '1440', '900'],
@@ -984,8 +977,8 @@ await scenario('signed in, the landing header shows the account menu', [
   ['open', `${base}/`],
   wait(`${$('.header-avatar')}`),
   check(
-    `!${$('.header-login')} && !${$('.header-signup')}`,
-    'no sign-up buttons',
+    `!${$('.header-login')} && !${$('.header-signup')} && ${shown(languageLink)} && ${href(languageLink)} === '/es'`,
+    'account and language controls without sign-up buttons',
   ),
   ['eval', `sessionStorage.removeItem('landing:signedIn'); true`],
 ])
@@ -998,6 +991,8 @@ for (const [selector, path] of [
     ['set', 'viewport', '390', '844'],
     ['open', `${base}/es`],
     settled,
+    ['eval', 'scrollTo(0, document.documentElement.scrollHeight); true'],
+    wait(`${$('.landing-cta-note')}.hasAttribute('data-inview') && ${$('.landing-cta-note')}.getAnimations({ subtree: true }).length === 0`),
     ['click', selector],
     wait(`location.pathname === '${path}'`),
   ])
