@@ -421,7 +421,6 @@ export const messages = {
     'units.pack': 'pack',
     // landing: nav
     'landing.navLogin': 'Log in',
-    'landing.navStart': 'Create account',
     'landing.navSections': 'Sections',
     'landing.navHowItWorks': 'How it works',
     'landing.navWhatYouGet': 'What you get',
@@ -958,7 +957,6 @@ export const messages = {
     'units.pack': 'paquete',
     // landing: nav
     'landing.navLogin': 'Entrar',
-    'landing.navStart': 'Crear cuenta',
     'landing.navSections': 'Secciones',
     'landing.navHowItWorks': 'Cómo funciona',
     'landing.navWhatYouGet': 'Qué incluye',
