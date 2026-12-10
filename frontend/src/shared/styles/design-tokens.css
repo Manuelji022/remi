@@ -78,10 +78,11 @@
 
     /* --- Typography --- */
     --font-display:
-      'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, system-ui,
-      sans-serif;
+      'Bricolage Grotesque', 'Bricolage Grotesque Fallback', -apple-system,
+      BlinkMacSystemFont, system-ui, sans-serif;
     --font-text:
-      'Geist', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      'Geist', 'Geist Fallback', -apple-system, BlinkMacSystemFont, system-ui,
+      sans-serif;
     --text-caption: 13px;
     --text-callout: 15px;
     --text-body: 16px;
