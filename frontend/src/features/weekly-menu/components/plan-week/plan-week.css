@@ -310,6 +310,43 @@
     inline-size: 100%;
   }
 
+  /* Very narrow phones (320): the week table has only about 288px once the
+     page padding is 16px. Narrow the lanes and segment widths so the day
+     names and dinner segments fit. Segment height stays 34px, so the hit
+     target is unchanged. No Paper value exists for this width. */
+  @media (max-width: 23.75rem) {
+    .plan-week-main {
+      padding-inline: var(--spacing-4);
+    }
+
+    .plan-week-table thead th:first-child {
+      inline-size: 80px;
+    }
+
+    .plan-week-table thead th:nth-child(2) {
+      inline-size: 126px;
+    }
+
+    .plan-week-day {
+      font-size: var(--text-caption);
+      line-height: var(--leading-caption);
+    }
+
+    .plan-week-table .segmented-control > button {
+      flex-basis: 36px;
+    }
+
+    /* Qualified: the table cell reset (.plan-week-table td) would win over
+       a bare .plan-week-lunch. */
+    .plan-week-table .plan-week-lunch {
+      padding-inline-end: var(--spacing-3);
+    }
+
+    .plan-week-summary {
+      padding-inline: var(--spacing-4);
+    }
+  }
+
   /* Desktop -------------------------------------------------------------- */
   @media (min-width: 64rem) {
     .plan-week {
