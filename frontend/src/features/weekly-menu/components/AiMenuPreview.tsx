@@ -20,7 +20,6 @@ interface AiMenuPreviewProps {
   isAccepting: boolean
   isSaveUnconfirmed: boolean
   canAccept: boolean
-  isSignedIn: boolean
   replacesSavedMenu: boolean
   canGenerateAnother: boolean
   onGenerateAnother: (opener: HTMLElement) => void
@@ -43,7 +42,6 @@ export function AiMenuPreview({
   isAccepting,
   isSaveUnconfirmed,
   canAccept,
-  isSignedIn,
   replacesSavedMenu,
   canGenerateAnother,
   onGenerateAnother,
@@ -168,7 +166,6 @@ export function AiMenuPreview({
           onUpdateRecipe={onUpdateRecipe}
           areRecipeEditsDisabled={isAccepting}
           recipeNames={recipeNames}
-          isSignedIn={isSignedIn}
         />
       </div>
     </div>

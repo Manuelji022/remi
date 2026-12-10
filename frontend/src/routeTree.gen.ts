@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as Char123LocaleChar125RouteImport } from './routes/{-$locale}'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}.index'
+import { Route as Char123LocaleChar125AuthCompleteRouteImport } from './routes/{-$locale}.auth-complete'
 import { Route as Char123LocaleChar125ForgotPasswordRouteImport } from './routes/{-$locale}.forgot-password'
 import { Route as Char123LocaleChar125LoginRouteImport } from './routes/{-$locale}.login'
 import { Route as Char123LocaleChar125OnboardingRouteImport } from './routes/{-$locale}.onboarding'
@@ -29,6 +30,12 @@ const Char123LocaleChar125IndexRoute =
   Char123LocaleChar125IndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
+const Char123LocaleChar125AuthCompleteRoute =
+  Char123LocaleChar125AuthCompleteRouteImport.update({
+    id: '/auth-complete',
+    path: '/auth-complete',
     getParentRoute: () => Char123LocaleChar125Route,
   } as any)
 const Char123LocaleChar125ForgotPasswordRoute =
@@ -81,6 +88,7 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteWithChildren
+  '/{-$locale}/auth-complete': typeof Char123LocaleChar125AuthCompleteRoute
   '/{-$locale}/forgot-password': typeof Char123LocaleChar125ForgotPasswordRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/onboarding': typeof Char123LocaleChar125OnboardingRoute
@@ -92,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
+  '/{-$locale}/auth-complete': typeof Char123LocaleChar125AuthCompleteRoute
   '/{-$locale}/forgot-password': typeof Char123LocaleChar125ForgotPasswordRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/onboarding': typeof Char123LocaleChar125OnboardingRoute
@@ -105,6 +114,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/{-$locale}': typeof Char123LocaleChar125RouteWithChildren
+  '/{-$locale}/auth-complete': typeof Char123LocaleChar125AuthCompleteRoute
   '/{-$locale}/forgot-password': typeof Char123LocaleChar125ForgotPasswordRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/onboarding': typeof Char123LocaleChar125OnboardingRoute
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/{-$locale}'
+    | '/{-$locale}/auth-complete'
     | '/{-$locale}/forgot-password'
     | '/{-$locale}/login'
     | '/{-$locale}/onboarding'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/{-$locale}/auth-complete'
     | '/{-$locale}/forgot-password'
     | '/{-$locale}/login'
     | '/{-$locale}/onboarding'
@@ -142,6 +154,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/{-$locale}'
+    | '/{-$locale}/auth-complete'
     | '/{-$locale}/forgot-password'
     | '/{-$locale}/login'
     | '/{-$locale}/onboarding'
@@ -172,6 +185,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/{-$locale}/'
       preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
+    }
+    '/{-$locale}/auth-complete': {
+      id: '/{-$locale}/auth-complete'
+      path: '/auth-complete'
+      fullPath: '/{-$locale}/auth-complete'
+      preLoaderRoute: typeof Char123LocaleChar125AuthCompleteRouteImport
       parentRoute: typeof Char123LocaleChar125Route
     }
     '/{-$locale}/forgot-password': {
@@ -234,6 +254,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface Char123LocaleChar125RouteChildren {
+  Char123LocaleChar125AuthCompleteRoute: typeof Char123LocaleChar125AuthCompleteRoute
   Char123LocaleChar125ForgotPasswordRoute: typeof Char123LocaleChar125ForgotPasswordRoute
   Char123LocaleChar125LoginRoute: typeof Char123LocaleChar125LoginRoute
   Char123LocaleChar125OnboardingRoute: typeof Char123LocaleChar125OnboardingRoute
@@ -245,6 +266,7 @@ interface Char123LocaleChar125RouteChildren {
 }
 
 const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
+  Char123LocaleChar125AuthCompleteRoute: Char123LocaleChar125AuthCompleteRoute,
   Char123LocaleChar125ForgotPasswordRoute:
     Char123LocaleChar125ForgotPasswordRoute,
   Char123LocaleChar125LoginRoute: Char123LocaleChar125LoginRoute,

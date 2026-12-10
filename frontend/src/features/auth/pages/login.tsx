@@ -17,14 +17,21 @@ import {
 } from '#/features/auth/auth-client'
 import { authErrorKey } from '#/features/auth/auth-error'
 import { AuthLayout } from '#/features/auth/components/AuthLayout'
+import { GoogleSignIn } from '#/features/auth/components/GoogleSignIn'
 import { PasswordInput } from '#/features/auth/components/PasswordInput'
+import { pathAfterSignIn } from '#/features/onboarding/path-after-sign-in'
 
 type FormSubmitEvent = Parameters<
   NonNullable<ComponentProps<'form'>['onSubmit']>
 >[0]
-type SignInData = { twoFactorRedirect?: boolean } | null
 
-export function LoginPage() {
+export function LoginPage({
+  googleEnabled,
+  googleError,
+}: {
+  googleEnabled: boolean
+  googleError?: string
+}) {
   const navigate = useNavigate()
   const { locale, t } = useI18n()
   const [email, setEmail] = useState('')
@@ -59,16 +66,20 @@ export function LoginPage() {
         return
       }
 
-      const data = result.data as SignInData
-
-      if (data?.twoFactorRedirect) {
+      const { data } = result
+      if ('twoFactorRedirect' in data && data.twoFactorRedirect) {
         window.sessionStorage.setItem(OTP_EMAIL_STORAGE_KEY, email)
         await navigate({ to: getLocalizedPath('/two-factor', locale) })
         return
       }
 
-      await authClient.signOut()
-      setError({ message: t('auth.twoFactorRequiredError') })
+      if (!data.token) {
+        setError({ message: t('auth.loginError') })
+        return
+      }
+
+      window.sessionStorage.removeItem(OTP_EMAIL_STORAGE_KEY)
+      await navigate({ to: getLocalizedPath(await pathAfterSignIn(), locale) })
     } catch {
       setError({ message: t('auth.loginError') })
     } finally {
@@ -89,6 +100,13 @@ export function LoginPage() {
       title={t('auth.loginTitle')}
     >
       <form className="auth-panel-form" onSubmit={handleSubmit}>
+        {googleEnabled ? (
+          <GoogleSignIn
+            callbackError={googleError}
+            disabled={isSubmitting}
+            page="/login"
+          />
+        ) : null}
         {error ? (
           <Banner
             announce

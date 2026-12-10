@@ -28,8 +28,17 @@ export function RecipePanel({
   const { total, lunches, dinners } = countRecipes(recipes)
   const summary = (
     <p className="recipe-panel-summary">
+      {/* The dot stays at the end of a line: a no-break space before it,
+          a normal one after. */}
       <strong>{countLabel(t, 'recipe', total)}</strong>
-      {` · ${countLabel(t, 'lunch', lunches)} · ${countLabel(t, 'dinner', dinners)}`}
+      {'\u00a0· '}
+      <span className="recipe-panel-count">
+        {countLabel(t, 'lunch', lunches)}
+      </span>
+      {'\u00a0· '}
+      <span className="recipe-panel-count">
+        {countLabel(t, 'dinner', dinners)}
+      </span>
     </p>
   )
   const needsTip = total < VARIED_WEEK_RECIPES || !lunches || !dinners

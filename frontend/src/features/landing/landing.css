@@ -116,13 +116,6 @@
     background: var(--color-white);
   }
 
-  .day-note-slot[data-open] {
-    /* 2px dash, padding 1px less so the slot keeps its size. */
-    padding: 11px 13px;
-    border: 2px dashed var(--color-ink);
-    background: none;
-  }
-
   .day-note-slot-label {
     color: var(--color-gray-700);
   }
@@ -165,6 +158,15 @@
     font-weight: var(--font-weight-extrabold);
     letter-spacing: var(--tracking-title);
     line-height: 30px;
+  }
+
+  /* Reduced motion: sections still arrive, as a fade and nothing else.
+     Written as 200ms (--duration-base) because reduced motion zeroes the
+     duration tokens. Paper: Landing page / Scroll choreography. */
+  @keyframes landing-fade {
+    from {
+      opacity: 0;
+    }
   }
 
   /* Washi tape. Paper: 80 by 24, 3px corners, butter at 85%. */

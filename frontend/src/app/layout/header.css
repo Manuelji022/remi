@@ -37,6 +37,16 @@
     text-decoration: none;
   }
 
+  /* Phone: the globe alone, still named for screen readers by aria-label. */
+  .header-auth .language-link {
+    inline-size: var(--size-control-sm);
+    padding: 0;
+  }
+
+  .header-auth .language-link-name {
+    display: none;
+  }
+
   .header-auth {
     display: flex;
     align-items: center;
@@ -45,7 +55,7 @@
   }
 
   /* Session pending: reserve the signed-out width (76 + 92 on desktop, 76 on
-     phone) so nothing jumps when the buttons arrive. */
+     phone and on the landing) so nothing jumps when the buttons arrive. */
   .header-auth[aria-busy='true']::before,
   .header-auth[aria-busy='true']::after {
     content: '';
@@ -53,14 +63,16 @@
     border-radius: var(--radius-pill);
     background: var(--color-bg-fill-hover);
     inline-size: 76px;
+    order: 1;
   }
 
   .header-auth[aria-busy='true']::after {
     display: none;
     inline-size: 92px;
+    order: 2;
   }
 
-  /* Phone: one secondary Log in. Sign up lives in the hero. */
+  /* Phone: one secondary Log in outside the landing. */
   .header-login.button {
     --button-bg: var(--color-bg-surface);
     --button-fg: var(--color-text-primary);
@@ -106,14 +118,22 @@
       0 0 0 4px var(--color-gray-300);
   }
 
-  /* Landing: the header sits on the page grey, Log in stays outlined, and
-     Start for free shows on phone too. Paper: Landing page / Nav. */
+  /* Landing: the header sits on the page grey and shows a single outlined
+     Log in at every width, so its width does not change with the language.
+     Paper: Landing page / Nav. */
   .site-header[data-landing] {
     background: var(--color-bg-page);
   }
 
+  .site-header[data-landing] .header-auth .language-link {
+    block-size: var(--size-control);
+    border-color: var(--color-gray-300);
+    font-size: var(--text-callout);
+    line-height: var(--leading-callout);
+  }
+
   /* Section links: desktop only, centred between wordmark and buttons. On
-     phone the two buttons already fill the bar. */
+     phone the bar holds only the wordmark, language and Log in. */
   .header-sections {
     display: none;
   }
@@ -135,9 +155,39 @@
     color: var(--color-text-primary);
   }
 
-  .site-header[data-landing] .header-signup,
-  .site-header[data-landing] .header-auth[aria-busy='true']::after {
-    display: inline-flex;
+  @media (max-width: 39.99rem) {
+    .site-header[data-landing] .header-auth .language-link {
+      inline-size: var(--size-control);
+    }
+  }
+
+  /* Narrow phones: tighter gutters and buttons down to 320. */
+  @media (max-width: 23.99rem) {
+    .header-inner {
+      padding-inline: var(--spacing-3);
+      gap: var(--spacing-2);
+    }
+
+    .header-auth {
+      gap: var(--spacing-1);
+    }
+
+    .header-auth .button {
+      --button-pad: var(--spacing-2);
+      --button-text: var(--text-caption);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .header-auth .language-link {
+      inline-size: auto;
+      padding-inline: var(--spacing-3)
+        calc(var(--spacing-2) + var(--spacing-0-5));
+    }
+
+    .header-auth .language-link-name {
+      display: inline;
+    }
   }
 
   @media (min-width: 64rem) {
@@ -179,6 +229,10 @@
     .site-header[data-landing] .header-login.button {
       --button-bg: var(--color-bg-surface);
       border-color: var(--color-gray-300);
+    }
+
+    .site-header[data-landing] .header-auth[aria-busy='true']::after {
+      display: none;
     }
   }
 }

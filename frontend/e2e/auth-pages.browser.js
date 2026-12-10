@@ -58,7 +58,8 @@ await scenario('wrong password shows the mismatch banner; the eye shows and hide
 await scenario('log in reaches two-factor, which names the email and has one labelled input', [
   ...logIn('', en),
   check(`document.querySelector('main').textContent.includes('Enter the 6-digit code we sent to ana@remi.app.')`, 'email is named'),
-  check(`document.querySelectorAll('main input').length === 1 && ${input}.labels[0].textContent === 'Verification code'`, 'one input with one label'),
+  check(`document.querySelectorAll('main input[autocomplete=one-time-code]').length === 1 && ${input}.labels[0].textContent === 'Verification code'`, 'one code input with one label'),
+  check(`document.querySelector('main input[type=checkbox]').checked === false`, 'remembering the browser is opt-in'),
   check(`${input}.autocomplete === 'one-time-code' && ${input}.inputMode === 'numeric' && document.querySelector('.otp-boxes').getAttribute('aria-hidden') === 'true'`, 'autofill, numeric keyboard, hidden boxes'),
   overflow, ['screenshot', 'e2e/artifacts/auth-pages/two-factor-en.png'],
 ])

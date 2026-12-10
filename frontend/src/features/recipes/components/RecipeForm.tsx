@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Banner, Button, Field, Icon, Input } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
-import { MEAL_SLOTS } from '#/features/recipes/recipe'
+import { MEAL_SLOTS, RECIPE_NAME_MAX_LENGTH } from '#/features/recipes/recipe'
 import type { useRecipeForm } from '../hooks/useRecipeForm'
 import { RecipeIngredientFields } from './RecipeIngredientFields'
 import './recipe-form.css'
@@ -33,7 +33,14 @@ export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
 
   return (
     <form className="recipe-form" noValidate onSubmit={form.submit}>
-      <Field label={t('recipeForm.name')}>
+      <Field
+        error={
+          form.nameTooLong
+            ? t('recipeForm.nameTooLong', { max: RECIPE_NAME_MAX_LENGTH })
+            : undefined
+        }
+        label={t('recipeForm.name')}
+      >
         <Input
           ref={nameRef}
           // react-doctor-disable-next-line react-doctor/no-autofocus -- Typing this name is the only task of the page.
@@ -41,6 +48,7 @@ export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
           autoComplete="off"
           className="recipe-form-name"
           enterKeyHint="done"
+          maxLength={RECIPE_NAME_MAX_LENGTH}
           name="recipeName"
           onChange={(event) => form.setName(event.target.value)}
           placeholder={t('recipeForm.namePlaceholder')}
@@ -82,6 +90,7 @@ export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
       <RecipeIngredientFields
         hasInvalidQuantity={form.hasInvalidQuantity}
         ingredients={form.ingredients}
+        ingredientsTooLong={form.ingredientsTooLong}
         isOpen={form.ingredientsOpen}
         onChange={form.setIngredients}
         onOpen={form.openIngredients}

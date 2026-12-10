@@ -37,7 +37,6 @@
     white-space: pre-line;
   }
 
-  .landing-how-intro,
   .landing-how-step-body {
     color: var(--color-text-secondary);
     line-height: 24px;
@@ -323,26 +322,6 @@
     border: 1.5px dashed var(--color-ink);
   }
 
-  .landing-how-plan {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    border-radius: var(--radius-pill);
-    background: var(--color-ink);
-    color: var(--color-white);
-    white-space: nowrap;
-  }
-
-  .landing-how-plan {
-    inset-block-start: var(--spacing-4);
-    inset-inline-start: var(--spacing-4);
-    gap: 10px;
-    block-size: var(--size-control-lg);
-    padding-inline: var(--spacing-5);
-    font-size: var(--text-callout);
-    font-weight: var(--font-weight-semibold);
-  }
-
   /* Step 3: the shopping ticket, bleeding off the bottom of its panel. */
   .landing-how-ticket {
     position: absolute;
@@ -509,12 +488,6 @@
       line-height: 64px;
     }
 
-    .landing-how-intro {
-      inline-size: 360px;
-      padding-block-end: var(--spacing-1-5);
-    }
-
-    .landing-how-intro,
     .landing-how-step-body {
       font-size: var(--text-headline);
       line-height: 26px;
@@ -573,7 +546,7 @@
       flex-wrap: nowrap;
       gap: var(--spacing-1-5);
       max-inline-size: none;
-      padding: var(--spacing-6) var(--spacing-4) 0;
+      padding-inline: var(--spacing-4);
     }
 
     .landing-how-day {
@@ -586,11 +559,6 @@
       padding-inline: 4.5px;
     }
 
-    .landing-how-plan {
-      inset-block-start: var(--spacing-8);
-      inset-inline-start: var(--spacing-8);
-    }
-
     .landing-how-ticket {
       inset-block-start: 44px;
       inset-inline-start: 112px;
@@ -600,6 +568,101 @@
     .landing-how-copied {
       inset-block-start: 140px;
       inset-inline-end: var(--spacing-6);
+    }
+  }
+
+  /* Step stack, linked to the scroll. Paper: Landing page / Scroll
+     choreography, 3. Each step sticks below the header (12 lower per step,
+     so the card underneath peeks out); the next one comes up tilted 2deg
+     and settles at its own tilt while the one it covers shrinks to 0.96.
+     Both run on the arriving card's view timeline over its entry, so they
+     follow the scroll both ways. Linear: the scroll is the easing.
+     On every screen size. The stuck top rises when the tallest stuck card
+     (--how-stack-height, measured in LandingHowItWorks) would not fit below
+     it, so every card docks with its bottom 16 above the screen edge and its
+     text on screen; a card taller than the screen scrolls fully into view
+     before it docks, its top under the header. Only once measured, only
+     with scroll timelines (elsewhere the steps stay as they are), and never
+     with reduced motion, which keeps the plain list. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .landing-how-steps[data-stack] {
+        --how-stick: 5rem;
+
+        timeline-scope: --how-step-2, --how-step-3;
+      }
+
+      @media (min-width: 64rem) {
+        .landing-how-steps[data-stack] {
+          --how-stick: 7rem;
+        }
+      }
+
+      @media (min-width: 80rem) {
+        .landing-how-steps[data-stack] {
+          --how-stick: 120px;
+        }
+      }
+
+      [data-stack] > .landing-how-step {
+        position: sticky;
+        inset-block-start: calc(
+          min(var(--how-stick), 100svh - var(--how-stack-height) - 16px) +
+            var(--stack, 0) * 12px
+        );
+        transform-origin: 50% 0;
+      }
+
+      /* Short desktop screens: 24 of padding instead of 48, so more fits. */
+      @media (min-width: 80rem) and (max-height: 40rem) {
+        [data-stack] > .landing-how-step {
+          padding-block: var(--spacing-6);
+        }
+      }
+
+      [data-stack] > .landing-how-step:nth-child(1) {
+        animation: landing-how-recede linear both;
+        animation-range: entry 0% entry 100%;
+        animation-timeline: --how-step-2;
+      }
+
+      [data-stack] > .landing-how-step:nth-child(2) {
+        --stack: 1;
+        --settle: -1deg;
+
+        view-timeline-name: --how-step-2;
+        animation:
+          landing-how-arrive linear both,
+          landing-how-recede linear both;
+        animation-range: entry 0% entry 100%;
+        animation-timeline: --how-step-2, --how-step-3;
+      }
+
+      [data-stack] > .landing-how-step:nth-child(3) {
+        --stack: 2;
+        --settle: 1deg;
+
+        view-timeline-name: --how-step-3;
+        animation: landing-how-arrive linear both;
+        animation-range: entry 0% entry 100%;
+        animation-timeline: --how-step-3;
+      }
+    }
+  }
+
+  @keyframes landing-how-arrive {
+    from {
+      rotate: 2deg;
+    }
+
+    to {
+      rotate: var(--settle);
+    }
+  }
+
+  @keyframes landing-how-recede {
+    to {
+      scale: 0.96;
     }
   }
 }

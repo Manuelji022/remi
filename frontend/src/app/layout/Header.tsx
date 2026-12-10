@@ -1,5 +1,6 @@
 import './header.css'
 import { EmailLanguageMenuGroup } from './EmailLanguageMenuGroup'
+import { LanguageLink } from './LanguageLink'
 import { useLocation } from '@tanstack/react-router'
 import { Button, Menu, MenuDivider, MenuItem } from '#/components/primitives'
 import { LocalizedLink, useI18n } from '#/shared/i18n'
@@ -49,6 +50,7 @@ export function Header() {
           </nav>
         ) : null}
         <div aria-busy={isSessionPending} className="header-auth">
+          <LanguageLink />
           {isSessionPending ? null : session ? (
             <Menu
               identity={{
@@ -81,18 +83,9 @@ export function Header() {
               </MenuItem>
             </Menu>
           ) : isLanding ? (
-            <>
-              <Button className="header-login" nav to="/login" variant="ghost">
-                {t('landing.navLogin')}
-              </Button>
-              <Button
-                className="header-signup"
-                to="/weekly-menu-planner"
-                variant="brand"
-              >
-                {t('landing.navStart')}
-              </Button>
-            </>
+            <Button className="header-login" nav to="/login" variant="ghost">
+              {t('landing.navLogin')}
+            </Button>
           ) : (
             <>
               <Button className="header-login" nav to="/login" variant="ghost">

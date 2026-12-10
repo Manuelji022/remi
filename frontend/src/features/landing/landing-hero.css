@@ -1,12 +1,13 @@
-/* Landing hero. Paper: Landing page / Hero. Phone and tablet stack the copy
-   over a three-note cluster; from 80rem (where the board reaches its full
-   1200) the notes hang on the right of a 760 board, as drawn. */
+/* Landing hero. Paper: Landing page / Hero. The four notes cascade in one
+   470 by 690 frame: under the copy on phone and tablet, beside it from 64rem.
+   Narrower boards zoom the whole frame, so the cascade never changes shape. */
 @layer components {
   .landing-hero {
     position: relative;
     display: flex;
     flex-direction: column;
     overflow: clip;
+    container-type: inline-size;
   }
 
   .landing-hero-copy {
@@ -51,75 +52,61 @@
     line-height: 25px;
   }
 
-  .landing-hero-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--spacing-3);
-    padding-block-start: var(--spacing-1-5);
-  }
-
-  .landing-hero-cta.button {
-    --button-size: 56px;
-    --button-pad: 28px;
-    --button-text: var(--text-headline);
-    --button-gap: 10px;
-
-    inline-size: 100%;
-  }
-
-  .landing-hero-free {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-1-5);
-    color: var(--color-text-secondary);
-    font-size: 14px;
-    line-height: var(--leading-caption);
-  }
-
-  .landing-hero-free .icon {
-    color: var(--color-basil-700);
-  }
-
-  /* Desktop only: below 80rem the board is too short to hold it. */
-  .landing-hero-more {
-    display: none;
-  }
-
-  /* Notes cluster: Paper's 374 by 392 phone frame, centred, so a narrower
-     board clips both sides evenly. */
   .landing-hero-notes {
     position: relative;
     flex: none;
     align-self: center;
-    inline-size: 374px;
-    block-size: 392px;
+    inline-size: 470px;
+    block-size: 690px;
+    margin-block: var(--spacing-6);
+    zoom: 0.62;
   }
 
   .landing-hero-fri {
-    inset-block-start: 44px;
-    inset-inline-start: var(--spacing-4);
-    inline-size: 164px;
+    inset-block-start: 20px;
+    inset-inline-start: 8px;
+    inline-size: 204px;
     rotate: -6deg;
   }
 
   .landing-hero-sun {
-    inset-block-start: 28px;
-    inset-inline-start: 196px;
-    inline-size: 168px;
-    rotate: 6deg;
-  }
-
-  .landing-hero-sun .day-note-slot[data-open],
-  .landing-hero-sat {
-    display: none;
+    inset-block-start: 104px;
+    inset-inline-start: 230px;
+    inline-size: 224px;
+    rotate: 7deg;
   }
 
   .landing-hero-thu {
-    inset-block-start: 216px;
-    inset-inline-start: 44px;
-    inline-size: 276px;
+    inset-block-start: 346px;
+    inset-inline-start: 16px;
+    inline-size: 290px;
     rotate: -3deg;
+  }
+
+  .landing-hero-sat {
+    inset-block-start: 516px;
+    inset-inline-start: 284px;
+    inline-size: 180px;
+    rotate: 6deg;
+  }
+
+  /* The board's width, not the viewport's, so a scrollbar never clips. */
+  @container (min-width: 21.5rem) {
+    .landing-hero-notes {
+      zoom: 0.72;
+    }
+  }
+
+  @container (min-width: 23.25rem) {
+    .landing-hero-notes {
+      zoom: 0.79;
+    }
+  }
+
+  @container (min-width: 29.5rem) {
+    .landing-hero-notes {
+      zoom: 1;
+    }
   }
 
   @media (min-width: 40rem) {
@@ -140,114 +127,151 @@
     }
 
     .landing-hero-lede {
+      margin-block-start: var(--spacing-1);
       font-size: 19px;
       line-height: 28px;
     }
+  }
 
-    .landing-hero-lede,
-    .landing-hero-actions {
-      margin-block-start: var(--spacing-1);
-    }
-
-    .landing-hero-actions {
+  @media (min-width: 64rem) {
+    .landing-hero {
       flex-direction: row;
-      gap: var(--spacing-5);
-      padding: 0;
+      align-items: flex-start;
     }
 
-    .landing-hero-cta.button {
-      inline-size: auto;
+    .landing-hero-copy {
+      flex: 1;
+      min-inline-size: 0;
+      padding: 72px var(--spacing-12) var(--spacing-12);
+      container-type: inline-size;
     }
 
-    .landing-hero-free {
-      font-size: var(--text-callout);
-      line-height: var(--leading-callout);
+    /* Sized from the copy column, not the viewport: the longest line
+       ("¿Qué comemos", 7.12em) always fits, and the end padding above keeps
+       it clear of the notes. */
+    .landing-hero-title {
+      font-size: clamp(3.5rem, 13.5cqi, 5.5rem);
+      line-height: 0.96;
+    }
+
+    /* Repeated per breakpoint: these outrank the container steps above. */
+    .landing-hero-notes {
+      align-self: flex-start;
+      margin-block: 64px 6px;
+      zoom: 0.8;
+    }
+  }
+
+  @media (min-width: 72rem) {
+    .landing-hero-notes {
+      zoom: 0.9;
     }
   }
 
   @media (min-width: 80rem) {
-    .landing-hero {
-      block-size: 760px;
-    }
-
     .landing-hero-copy {
+      flex: none;
       inline-size: 720px;
-      padding: 72px 0 0 var(--spacing-16);
+      padding-inline-start: var(--spacing-16);
     }
 
-    .landing-hero-title {
-      font-size: 92px;
-      line-height: 88px;
-    }
-
-    .landing-hero-more {
-      position: absolute;
-      inset-block-end: var(--spacing-12);
-      inset-inline-start: var(--spacing-16);
-      display: flex;
-      align-items: center;
-      gap: var(--spacing-3);
-      border-radius: var(--radius-pill);
-      color: var(--color-text-secondary);
-      font-size: var(--text-callout);
-      font-weight: var(--font-weight-medium);
-      line-height: var(--leading-callout);
-      text-decoration: none;
-    }
-
-    .landing-hero-more:hover {
-      color: var(--color-text-primary);
-    }
-
-    .landing-hero-more-icon {
-      display: grid;
-      place-items: center;
-      inline-size: var(--size-control);
-      block-size: var(--size-control);
-      border: 1px solid var(--color-gray-300);
-      border-radius: var(--radius-pill);
-      color: var(--color-ink);
-    }
-
-    /* Board coordinates, as placed in Paper. */
+    /* Board coordinates, as placed in Paper: the frame starts at 720, 64. */
     .landing-hero-notes {
-      position: absolute;
-      inset: 0;
-      /* Absolute boxes honour align-self too: stretch, not the phone centre. */
-      align-self: stretch;
-      inline-size: auto;
-      block-size: auto;
+      zoom: 1;
+    }
+  }
+
+  /* Deal-in, once on load. Paper: Landing page / Scroll choreography, 1.
+     CSS only, so it plays from the server-rendered HTML before hydration.
+     The copy starts at 0, not Paper's 160, so the title (the page's largest
+     paint) is never held back. Each note drops in, swings 3deg past its
+     tilt and settles; `transform` stacks on the note's own `rotate`, so the
+     tilts above stay as drawn. */
+  @media (prefers-reduced-motion: no-preference) {
+    .landing-hero-copy {
+      animation: landing-hero-rise var(--duration-slow) var(--ease-out)
+        backwards;
     }
 
+    .landing-hero-notes > .day-note {
+      animation: landing-hero-drop var(--duration-gesture) var(--deal-delay)
+        backwards;
+    }
+
+    /* --stagger x2 between notes. */
     .landing-hero-fri {
-      inset-block-start: 84px;
-      inset-inline-start: 728px;
-      inline-size: 204px;
+      --deal-delay: 160ms;
     }
 
     .landing-hero-sun {
-      inset-block-start: 168px;
-      inset-inline-start: 950px;
-      inline-size: 224px;
-      rotate: 7deg;
-    }
-
-    .landing-hero-sun .day-note-slot[data-open] {
-      display: flex;
+      --deal-delay: 240ms;
     }
 
     .landing-hero-thu {
-      inset-block-start: 410px;
-      inset-inline-start: 736px;
-      inline-size: 290px;
+      --deal-delay: 320ms;
     }
 
-    .landing-hero-sat {
-      display: flex;
-      inset-block-start: 580px;
-      inset-inline-start: 1004px;
-      inline-size: 180px;
-      rotate: 6deg;
+    /* Saturday comes up from under the board instead. */
+    .landing-hero-notes > .landing-hero-sat {
+      --deal-delay: 400ms;
+
+      animation-name: landing-hero-peek;
+      animation-timing-function: var(--ease-bounce);
+    }
+
+    /* Today's tape sticks once the notes have landed. */
+    .landing-hero-thu > .day-note-tape {
+      animation: landing-hero-tape var(--duration-base) var(--ease-out) 720ms
+        backwards;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .landing-hero-copy,
+    .landing-hero-notes {
+      animation: landing-fade 200ms var(--ease-out) backwards;
+    }
+  }
+
+  @keyframes landing-hero-rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+
+  @keyframes landing-hero-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-24px) rotate(-3deg);
+      animation-timing-function: var(--ease-out);
+    }
+
+    60% {
+      opacity: 1;
+      transform: rotate(3deg);
+      animation-timing-function: var(--ease-standard);
+    }
+
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes landing-hero-peek {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes landing-hero-tape {
+    from {
+      scale: 1 0;
     }
   }
 }

@@ -28,7 +28,18 @@ export const messages = {
       'Plans, recipes and the shopping list, on every device.',
     'auth.loginMismatchTitle': "That email and password don't match.",
     'auth.loginMismatchCopy': 'Check for typos, or reset your password.',
-    'auth.loginCodeNote': "We'll email you a 6-digit code to finish.",
+    'auth.loginCodeNote':
+      "We'll email you a code if this browser isn't remembered.",
+    'auth.googleContinue': 'Continue with Google',
+    'auth.methodSeparator': 'or',
+    'auth.googleConnecting': 'Connecting to Google…',
+    'auth.googleError':
+      'Could not continue with Google. Try again or use email and password.',
+    'auth.googleLinkError':
+      'Google could not be linked to this account. Sign in with email and password and verify your email code before trying again.',
+    'auth.rememberBrowser': 'Remember this browser',
+    'auth.rememberBrowserHint':
+      'Skip codes in this browser for 30 days. Do not select this on a shared device.',
     'auth.showPassword': 'Show password',
     'auth.hidePassword': 'Hide password',
     'auth.noteThursday': 'Thu 26',
@@ -344,6 +355,8 @@ export const messages = {
     'recipeForm.anotherIngredient': 'Another ingredient',
     'recipeForm.invalidQuantity':
       'Ingredient quantities must be zero or greater.',
+    'recipeForm.nameTooLong': 'Keep the name to {max} characters or fewer.',
+    'recipeForm.ingredientTooLong': 'Keep it to {max} characters or fewer.',
     'recipeForm.save': 'Save recipe',
     'recipeForm.orPress': 'or press',
     'recipeForm.nameMissing': 'Only the dish name is missing',
@@ -433,9 +446,16 @@ export const messages = {
     'units.tsp': 'tsp',
     'units.can': 'can',
     'units.pack': 'pack',
+    'units.plural.g': 'g',
+    'units.plural.kg': 'kg',
+    'units.plural.ml': 'ml',
+    'units.plural.l': 'l',
+    'units.plural.tbsp': 'tbsp',
+    'units.plural.tsp': 'tsp',
+    'units.plural.can': 'cans',
+    'units.plural.pack': 'packs',
     // landing: nav
     'landing.navLogin': 'Log in',
-    'landing.navStart': 'Start for free',
     'landing.navSections': 'Sections',
     'landing.navHowItWorks': 'How it works',
     'landing.navWhatYouGet': 'What you get',
@@ -445,9 +465,6 @@ export const messages = {
     'landing.heroTitle': 'What’s for dinner? Already sorted.',
     'landing.heroCopy':
       'Jot down the dishes you already cook. Remi spreads them across your week and hands you the shopping list, done.',
-    'landing.heroCta': 'Plan my week',
-    'landing.heroFree': 'Free · no card needed',
-    'landing.heroHowItWorks': 'See how it works',
     'landing.heroNoteThu': 'Thu 4',
     'landing.heroNoteFri': 'Fri 5',
     'landing.heroNoteSat': 'Sat 6',
@@ -455,18 +472,13 @@ export const messages = {
     'landing.heroMealCarbonara': 'Pasta carbonara',
     'landing.heroMealCurry': 'Chickpea curry',
     'landing.heroMealPaella': 'Veggie paella',
-    'landing.heroMealRemiPicks': 'Remi’s pick',
+    'landing.heroMealLentils': 'Lentils',
     'landing.heroMealShakshuka': 'Shakshuka',
     // landing: tagline
-    'landing.taglineCaption': 'Three verbs, one week sorted',
-    'landing.taglinePlan': 'plan',
-    'landing.taglineCook': 'cook',
-    'landing.taglineEnjoy': 'enjoy',
+    'landing.tagline': 'One less thing to think about.',
     // landing: how it works
     'landing.howEyebrow': 'How it works',
     'landing.howTitle': 'Three steps.\nNot one more.',
-    'landing.howIntro':
-      'No fancy recipes, no diets. Remi works with what you already like to cook.',
     'landing.howStep1Title': 'Jot down your usual dishes',
     'landing.howStep1Text':
       'The name is enough: “lentils”, “omelette”, “grandma’s soup”. Tell us if it’s for lunch or dinner, and you’re done.',
@@ -484,7 +496,6 @@ export const messages = {
     'landing.howNoteTitle': 'Your dish',
     'landing.howNoteSubtitle': 'The one that never fails',
     'landing.howTypedDish': 'Potato omele',
-    'landing.howPlanWeek': 'Plan week',
     'landing.howDayMon': 'Mon',
     'landing.howDayTue': 'Tue',
     'landing.howDayWed': 'Wed',
@@ -557,7 +568,7 @@ export const messages = {
     // landing: final cta
     'landing.ctaTitle': 'Your first week, in 2\u00a0minutes.',
     'landing.ctaLine': 'Free. No card. No diets.',
-    'landing.ctaStart': 'Start for free',
+    'landing.ctaStart': 'Create account',
     'landing.ctaLogin': 'I already have an account',
   },
   es: {
@@ -583,7 +594,18 @@ export const messages = {
     'auth.loginMismatchTitle': 'El email y la contraseña no coinciden.',
     'auth.loginMismatchCopy':
       'Revisa si hay erratas o restablece tu contraseña.',
-    'auth.loginCodeNote': 'Te enviaremos un código de 6 dígitos para terminar.',
+    'auth.loginCodeNote':
+      'Te enviaremos un código si este navegador no está guardado.',
+    'auth.googleContinue': 'Continuar con Google',
+    'auth.methodSeparator': 'o',
+    'auth.googleConnecting': 'Conectando con Google…',
+    'auth.googleError':
+      'No se pudo continuar con Google. Inténtalo de nuevo o usa tu email y contraseña.',
+    'auth.googleLinkError':
+      'No se pudo vincular Google a esta cuenta. Inicia sesión con tu email y contraseña y verifica el código antes de volver a intentarlo.',
+    'auth.rememberBrowser': 'Recordar este navegador',
+    'auth.rememberBrowserHint':
+      'Omite los códigos en este navegador durante 30 días. No uses esta opción en un dispositivo compartido.',
     'auth.showPassword': 'Mostrar contraseña',
     'auth.hidePassword': 'Ocultar contraseña',
     'auth.noteThursday': 'Jue 26',
@@ -902,6 +924,9 @@ export const messages = {
     'recipeForm.removeIngredient': 'Quitar el ingrediente {number}',
     'recipeForm.anotherIngredient': 'Otro ingrediente',
     'recipeForm.invalidQuantity': 'Las cantidades deben ser cero o mayores.',
+    'recipeForm.nameTooLong':
+      'Usa como máximo {max} caracteres para el nombre.',
+    'recipeForm.ingredientTooLong': 'Usa como máximo {max} caracteres.',
     'recipeForm.save': 'Guardar receta',
     'recipeForm.orPress': 'o pulsa',
     'recipeForm.nameMissing': 'Solo falta el nombre del plato',
@@ -991,9 +1016,16 @@ export const messages = {
     'units.tsp': 'cucharadita',
     'units.can': 'lata',
     'units.pack': 'paquete',
+    'units.plural.g': 'g',
+    'units.plural.kg': 'kg',
+    'units.plural.ml': 'ml',
+    'units.plural.l': 'l',
+    'units.plural.tbsp': 'cucharadas',
+    'units.plural.tsp': 'cucharaditas',
+    'units.plural.can': 'latas',
+    'units.plural.pack': 'paquetes',
     // landing: nav
     'landing.navLogin': 'Entrar',
-    'landing.navStart': 'Empezar gratis',
     'landing.navSections': 'Secciones',
     'landing.navHowItWorks': 'Cómo funciona',
     'landing.navWhatYouGet': 'Qué incluye',
@@ -1003,9 +1035,6 @@ export const messages = {
     'landing.heroTitle': '¿Qué comemos hoy? Ya está pensado.',
     'landing.heroCopy':
       'Apunta los platos que ya cocinas. Remi los reparte en tu semana y te deja la lista de la compra hecha.',
-    'landing.heroCta': 'Planear mi semana',
-    'landing.heroFree': 'Gratis · sin tarjeta',
-    'landing.heroHowItWorks': 'Mira cómo funciona',
     'landing.heroNoteThu': 'Jue 4',
     'landing.heroNoteFri': 'Vie 5',
     'landing.heroNoteSat': 'Sáb 6',
@@ -1013,18 +1042,13 @@ export const messages = {
     'landing.heroMealCarbonara': 'Pasta carbonara',
     'landing.heroMealCurry': 'Curry de garbanzos',
     'landing.heroMealPaella': 'Paella de verduras',
-    'landing.heroMealRemiPicks': 'Que elija Remi',
+    'landing.heroMealLentils': 'Lentejas',
     'landing.heroMealShakshuka': 'Shakshuka',
     // landing: tagline
-    'landing.taglineCaption': 'Tres verbos, una semana resuelta',
-    'landing.taglinePlan': 'planea',
-    'landing.taglineCook': 'cocina',
-    'landing.taglineEnjoy': 'disfruta',
+    'landing.tagline': 'Una cosa menos en la que pensar.',
     // landing: how it works
     'landing.howEyebrow': 'Cómo funciona',
     'landing.howTitle': 'Tres pasos.\nNi uno más.',
-    'landing.howIntro':
-      'Sin recetas raras ni dietas. Remi trabaja con lo que ya te gusta cocinar.',
     'landing.howStep1Title': 'Apunta tus platos de siempre',
     'landing.howStep1Text':
       'Basta con el nombre: «lentejas», «tortilla», «la crema de la abuela». Dinos si es de comida o de cena y listo.',
@@ -1042,7 +1066,6 @@ export const messages = {
     'landing.howNoteTitle': 'Tu plato',
     'landing.howNoteSubtitle': 'El que siempre sale bien',
     'landing.howTypedDish': 'Tortilla de pata',
-    'landing.howPlanWeek': 'Planear semana',
     'landing.howDayMon': 'Lun',
     'landing.howDayTue': 'Mar',
     'landing.howDayWed': 'Mié',
@@ -1115,7 +1138,7 @@ export const messages = {
     // landing: final cta
     'landing.ctaTitle': 'Tu primera semana, en 2 minutos.',
     'landing.ctaLine': 'Gratis. Sin tarjeta. Sin dietas.',
-    'landing.ctaStart': 'Empezar gratis',
+    'landing.ctaStart': 'Crear cuenta',
     'landing.ctaLogin': 'Ya tengo cuenta',
   },
 } as const

@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
+  INGREDIENT_NAME_MAX_LENGTH,
   MEAL_SLOTS,
+  RECIPE_NAME_MAX_LENGTH,
   recipeInputSchema,
   recipeQuantityDraftSchema,
 } from '#/features/recipes/recipe'
@@ -37,6 +39,11 @@ export function useRecipeForm(
   const submissionInFlight = useRef(false)
   const hasInvalidQuantity = ingredients.some(
     ({ quantity }) => !recipeQuantityDraftSchema.safeParse(quantity).success,
+  )
+  // maxLength only limits typing: an older name can arrive over the limit.
+  const nameTooLong = name.trim().length > RECIPE_NAME_MAX_LENGTH
+  const ingredientsTooLong = ingredients.map(
+    (row) => row.name.trim().length > INGREDIENT_NAME_MAX_LENGTH,
   )
 
   async function submit(event: FormEvent) {
@@ -83,7 +90,14 @@ export function useRecipeForm(
     saved,
     saveFailed,
     hasInvalidQuantity,
-    canSave: name.trim() !== '' && slots.length > 0 && !hasInvalidQuantity,
+    nameTooLong,
+    ingredientsTooLong,
+    canSave:
+      name.trim() !== '' &&
+      slots.length > 0 &&
+      !hasInvalidQuantity &&
+      !nameTooLong &&
+      !ingredientsTooLong.includes(true),
     isEditing: recipe !== undefined,
     // On a new recipe the meal alone is not worth asking about.
     isDirty:

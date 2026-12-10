@@ -112,8 +112,22 @@ The scenario keeps one authenticated document for the user journey and changes t
 
 Known limit: Chromium performs kernel route lookups using `connect()` on UDP sockets (for example an IPv6 reachability probe). Those packet-free route probes are not blocked and are not egress; the trace distinguishes them from TCP connections and verifies that no payload is sent on non-loopback UDP sockets. This harness is for trusted scenarios and binaries, not a host-wide firewall.
 
-Not covered: email delivery, real OTP login UI, concurrent browser
-sessions, timezone rollover or production-mode deployment.
+The default planner scenario does not cover email delivery, the OTP login UI,
+concurrent browser sessions, timezone rollover, or production-mode deployment.
+
+## Sign-in verification
+
+```bash
+pnpm e2e:real-stack e2e/real-stack/auth-sign-in.scenario.js
+```
+
+This scenario signs up a disposable user and uses actual password, email-code,
+and session endpoints. It reads the generated OTP from the throwaway database
+without delivering email. It verifies that the remember option is opt-in, that
+it works after logout, and that expired trust still requires a code. Synthetic
+Google credentials exercise authorization initiation and localized cancellation
+without contacting Google. A successful Google token exchange and account
+linking still require a live Google OAuth client and test account.
 
 ## Adding a scenario (ten-line recipe)
 
