@@ -3,60 +3,32 @@ import type { CSSProperties } from 'react'
 import { useI18n } from '#/shared/i18n'
 import './landing-tagline.css'
 
-/** `--i`: the letter's or dot's place in the line, for the stagger. */
-const order = (i: number) => ({ '--i': i }) as CSSProperties
-
+/**
+ * The footer's promise, said large. As it scrolls in, the words surface left
+ * to right out of a blur, following the scroll (after Linear's headlines).
+ */
 export function LandingTagline() {
   const { t } = useI18n()
-  const verbs = [
-    t('landing.taglinePlan'),
-    t('landing.taglineCook'),
-    t('landing.taglineEnjoy'),
-  ]
-  // Where each verb starts in the line: its letters, plus one dot per verb
-  // before it.
-  const starts = verbs.map((_, w) =>
-    verbs.slice(0, w).reduce((sum, verb) => sum + [...verb].length + 1, 0),
-  )
-  const count = starts[verbs.length - 1] + [...verbs[verbs.length - 1]].length
+  const line = t('landing.tagline')
+  const words = line.split(' ')
 
   return (
     <section className="landing-section landing-tagline" data-reveal>
-      <p className="landing-tagline-caption">{t('landing.taglineCaption')}</p>
-      <p
-        className="landing-tagline-verbs"
-        style={{ '--count': count } as CSSProperties}
-      >
-        {/* Read as words; the letters below are for the eye only. */}
-        <span className="landing-tagline-said">{verbs.join(' ')}</span>
-        <span aria-hidden="true" className="landing-tagline-shown">
-          {verbs.map((verb, w) => (
-            <Fragment key={verb}>
-              {w > 0 && (
-                <>
-                  {' '}
-                  <span
-                    className="landing-tagline-dot"
-                    style={order(starts[w] - 1)}
-                  >
-                    ·
-                  </span>{' '}
-                </>
-              )}
+      <p className="landing-tagline-line">
+        {/* Read as one sentence; the words below are for the eye only. */}
+        <span className="landing-tagline-said">{line}</span>
+        <span
+          aria-hidden="true"
+          style={{ '--count': words.length } as CSSProperties}
+        >
+          {words.map((word, i) => (
+            <Fragment key={`${word}-${i}`}>
+              {i > 0 && ' '}
               <span
-                className={
-                  w === verbs.length - 1 ? 'landing-tagline-pop' : undefined
-                }
+                className="landing-tagline-word"
+                style={{ '--i': i } as CSSProperties}
               >
-                {[...verb].map((letter, l) => (
-                  <span
-                    className="landing-tagline-letter"
-                    key={`${verb}-${l}`}
-                    style={order(starts[w] + l)}
-                  >
-                    {letter}
-                  </span>
-                ))}
+                {word}
               </span>
             </Fragment>
           ))}

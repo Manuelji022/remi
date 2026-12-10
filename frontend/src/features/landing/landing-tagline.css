@@ -1,50 +1,32 @@
-/* Tagline: three verbs in condensed display type. Paper: Landing page /
-   Tagline. Phone stacks one verb per line and drops the dots; from 40rem the
-   verbs share one line, sized down with the screen so it never wraps. */
+/* Tagline: the footer's "One less thing to think about", in condensed display
+   type. Balanced over two lines on wide screens, more on phone. */
 @layer components {
   .landing-tagline {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--spacing-4);
+    justify-content: center;
     padding: 80px var(--spacing-3) 72px;
     text-align: center;
   }
 
-  .landing-tagline-caption {
-    color: var(--color-text-secondary);
-    font-size: 14px;
-    font-weight: var(--font-weight-medium);
-    line-height: var(--leading-caption);
-  }
-
-  .landing-tagline-verbs {
+  .landing-tagline-line {
     position: relative;
+    max-inline-size: 14ch;
     color: var(--color-ink);
     font-family: var(--font-display);
-    font-size: min(84px, 21vw);
+    font-size: min(64px, 15vw);
     font-weight: var(--font-weight-extrabold);
     font-variation-settings: 'wdth' 75;
-    letter-spacing: 0.04em;
-    line-height: 0.95;
-    text-wrap: initial;
+    letter-spacing: 0.01em;
+    line-height: 0.98;
+    text-wrap: balance;
   }
 
-  .landing-tagline-shown > span {
-    display: block;
-  }
-
-  .landing-tagline-shown > .landing-tagline-dot {
-    display: none;
-  }
-
-  /* Letters and dots take a transform for the entrance. */
-  .landing-tagline-letter,
-  .landing-tagline-dot {
+  /* Words take a transform and a filter for the entrance. */
+  .landing-tagline-word {
     display: inline-block;
   }
 
-  /* The verbs as words, for screen readers only. */
+  /* The sentence as words, for screen readers only. */
   .landing-tagline-said {
     position: absolute;
     overflow: hidden;
@@ -54,63 +36,56 @@
     white-space: nowrap;
   }
 
-  .landing-tagline-dot,
-  .landing-tagline-pop {
-    color: var(--color-tomato-500);
-  }
-
   @media (min-width: 40rem) {
     .landing-tagline {
-      gap: var(--spacing-5);
       padding: 120px var(--spacing-16) 112px;
     }
 
-    .landing-tagline-caption {
-      font-size: var(--text-callout);
-      line-height: var(--leading-callout);
-    }
-
-    .landing-tagline-verbs {
-      font-size: min(112px, 7.6vw);
-      letter-spacing: 0.03em;
+    .landing-tagline-line {
+      max-inline-size: 18ch;
+      font-size: min(112px, 8vw);
       line-height: 1;
-      white-space: pre;
-    }
-
-    .landing-tagline-shown > span {
-      display: inline;
-    }
-
-    .landing-tagline-shown > .landing-tagline-dot {
-      display: inline-block;
     }
   }
 
-  /* Letter by letter, once the tagline scrolls in. Paper: Landing page /
-     Scroll choreography, 2. Each letter springs up from 0.6, left to right
-     one --stagger apart; the dots grow in place, in their turn; the last
-     verb lands in ink and turns tomato once every letter is up. Hidden only
-     under `data-motion`, which the page sets when it can show it again. */
-  @media (prefers-reduced-motion: no-preference) {
-    .landing[data-motion]
-      .landing-tagline:not([data-inview])
-      :is(.landing-tagline-letter, .landing-tagline-dot) {
-      opacity: 0;
-    }
+  /* Left to right, linked to the scroll (after Linear's headlines): each word
+     surfaces out of a blur, rising a little, in its own slice of the line's
+     view timeline. The first word starts as the line comes 10% into view;
+     each word takes 15%; the last lands at 45% (the line just under the
+     middle of the screen), so it finishes as you arrive, not before.
+     Linear: the scroll is the easing. It follows the scroll both ways. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .landing-tagline-line {
+        view-timeline-name: --tagline;
+      }
 
-    .landing-tagline[data-inview] .landing-tagline-letter {
-      animation: landing-tagline-letter var(--duration-slow) var(--ease-bounce)
-        calc(var(--i) * var(--stagger)) backwards;
-    }
+      .landing-tagline-word {
+        --start: calc(10% + var(--i) * 20% / max(var(--count) - 1, 1));
 
-    .landing-tagline[data-inview] .landing-tagline-dot {
-      animation: landing-tagline-dot var(--duration-slow) var(--ease-bounce)
-        calc(var(--i) * var(--stagger)) backwards;
+        animation: landing-tagline-word linear both;
+        animation-range: cover var(--start) cover calc(var(--start) + 15%);
+        animation-timeline: --tagline;
+      }
     }
+  }
 
-    .landing-tagline[data-inview] .landing-tagline-pop {
-      animation: landing-tagline-pop var(--duration-base) var(--ease-out)
-        calc(var(--count) * var(--stagger) + var(--duration-slow)) backwards;
+  /* Without scroll timelines: once the tagline scrolls in, on a clock,
+     gently (most of each word's change is not spent in its first quarter).
+     Hidden only under `data-motion`, which the page sets when it can show it
+     again. */
+  @supports not (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .landing[data-motion]
+        .landing-tagline:not([data-inview])
+        .landing-tagline-word {
+        opacity: 0;
+      }
+
+      .landing-tagline[data-inview] .landing-tagline-word {
+        animation: landing-tagline-word 1000ms cubic-bezier(0.25, 0.1, 0.25, 1)
+          calc(var(--i) * 120ms) backwards;
+      }
     }
   }
 
@@ -124,31 +99,11 @@
     }
   }
 
-  @keyframes landing-tagline-letter {
+  @keyframes landing-tagline-word {
     from {
       opacity: 0;
-      translate: 0 16px;
-      scale: 0.6;
-    }
-  }
-
-  @keyframes landing-tagline-dot {
-    from {
-      opacity: 0;
-      scale: 0.5;
-    }
-  }
-
-  @keyframes landing-tagline-pop {
-    from {
-      color: var(--color-ink);
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .landing-tagline-caption {
-      font-size: var(--text-headline);
-      line-height: var(--leading-headline);
+      filter: blur(8px);
+      translate: 0 0.2em;
     }
   }
 }

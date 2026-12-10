@@ -13,6 +13,12 @@ const text = (selector) => `${$(selector)}?.textContent.trim()`
 const shown = (selector) =>
   `(${$(selector)} && getComputedStyle(${$(selector)}).display !== 'none')`
 const rect = (selector) => `${$(selector)}.getBoundingClientRect()`
+// Scrolls the tagline line to a point of its view timeline's cover range:
+// 0 as its top meets the bottom of the screen, 1 as its bottom leaves the top.
+const scrollToCover = (progress) => [
+  'eval',
+  `(() => { const line = ${rect('.landing-tagline-line')}, top = line.top + scrollY; scrollTo(0, top - innerHeight + ${progress} * (innerHeight + line.height)); return true })()`,
+]
 const href = (selector) => `${$(selector)}?.getAttribute('href')`
 // Hydrated, and the hero deal-in has finished (finished animations drop off,
 // so the boxes are where they rest).
@@ -37,10 +43,7 @@ const copy = {
       sundayDinner: 'Lentils',
       today: 'Thu 4',
     },
-    tagline: {
-      caption: 'Three verbs, one week sorted',
-      verbs: ['plan', 'cook', 'enjoy'],
-    },
+    tagline: 'One less thing to think about.',
     how: {
       head: ['How it works', 'Three steps.\nNot one more.'],
       steps: [
@@ -102,10 +105,7 @@ const copy = {
       sundayDinner: 'Lentejas',
       today: 'Jue 4',
     },
-    tagline: {
-      caption: 'Tres verbos, una semana resuelta',
-      verbs: ['planea', 'cocina', 'disfruta'],
-    },
+    tagline: 'Una cosa menos en la que pensar.',
     how: {
       head: ['Cómo funciona', 'Tres pasos.\nNi uno más.'],
       steps: [
@@ -312,66 +312,62 @@ const sections = [
     name: 'tagline',
     checks: ({ locale, phone }) => {
       const { tagline } = copy[locale]
-      const verbs = `.landing-tagline-verbs`
-      const lines = `(${rect(verbs)}.height / parseFloat(getComputedStyle(${$(verbs)}).lineHeight))`
+      const line = '.landing-tagline-line'
+      const lines = `Math.round(${rect(line)}.height / parseFloat(getComputedStyle(${$(line)}).lineHeight))`
+      const words = `[...${$(line)}.querySelectorAll('.landing-tagline-word')]`
       return [
         check(
-          `${text('.landing-tagline-caption')} === ${JSON.stringify(tagline.caption)} && ${text('.landing-tagline-said')} === ${JSON.stringify(tagline.verbs.join(' '))}`,
-          'caption and verbs',
+          `${text('.landing-tagline-said')} === ${JSON.stringify(tagline)}`,
+          'the footer line, read as one sentence',
         ),
         check(
-          `${$('.landing-tagline-shown')}.getAttribute('aria-hidden') === 'true' && [...${$(verbs)}.querySelectorAll('.landing-tagline-letter')].map(letter => letter.textContent).join('') === ${JSON.stringify(tagline.verbs.join(''))}`,
-          'letters spell the verbs, hidden from assistive tech',
+          `${words}.every(word => word.closest('[aria-hidden="true"]')) && ${words}.map(word => word.textContent).join(' ') === ${JSON.stringify(tagline)}`,
+          'words spell the line, hidden from assistive tech',
         ),
         check(
-          `[...${$(verbs)}.querySelectorAll('.landing-tagline-dot')].every(dot => dot.closest('[aria-hidden="true"]'))`,
-          'dots are hidden from assistive tech',
-        ),
-        check(
-          `getComputedStyle(${$('.landing-tagline-caption')}).fontSize === '${phone ? 14 : 17}px'`,
-          'caption is enlarged on desktop but unchanged on phone',
+          `${$(line)}.textContent.slice(${JSON.stringify(tagline)}.length) === ${JSON.stringify(tagline)}`,
+          'words keep their spaces',
         ),
         phone
-          ? check(
-              `Math.round(${lines}) === 3 && !${shown('.landing-tagline-dot')}`,
-              'phone: one verb per line, no dots',
-            )
-          : check(`Math.round(${lines}) === 1`, 'desktop: one line'),
+          ? check(`${lines} >= 2 && ${lines} <= 4`, 'phone: two to four lines')
+          : check(`${lines} === 2`, 'desktop: two balanced lines'),
       ]
     },
   },
   {
     name: 'tagline motion',
     checks: () => {
-      const tag = $('.landing-tagline')
-      // In line order; on phone the dots are hidden but keep their turn.
-      const lettersAndDots = `[...${tag}.querySelectorAll('.landing-tagline-letter, .landing-tagline-dot')]`
-      const marks = `${lettersAndDots}.filter(node => node.checkVisibility())`
+      const words = `[...document.querySelectorAll('.landing-tagline-word')]`
+      const opacities = `${words}.map(word => parseFloat(getComputedStyle(word).opacity))`
       return [
+        ['eval', 'scrollTo(0, 0); true'],
         check(
-          `${$('main.landing')}.hasAttribute('data-motion') && !${tag}.hasAttribute('data-inview') && ${marks}.every(node => getComputedStyle(node).opacity === '0')`,
-          'below the fold: not played yet, letters waiting',
-        ),
-        ['eval', `${tag}.scrollIntoView({ block: 'center' }); true`],
-        wait(`${tag}.hasAttribute('data-inview')`),
-        check(
-          `${lettersAndDots}.every((node, i) => Math.abs(parseFloat(getComputedStyle(node).animationDelay) * 1000 - i * 40) < 1 && getComputedStyle(node).animationName === (node.matches('.landing-tagline-dot') ? 'landing-tagline-dot' : 'landing-tagline-letter'))`,
-          'letters and dots go left to right, one --stagger apart',
+          `${opacities}.every(opacity => opacity === 0)`,
+          'below the fold: words waiting',
         ),
         check(
-          `getComputedStyle(${$('.landing-tagline-pop')}).color === 'rgb(21, 21, 21)'`,
-          'the last verb waits in ink',
+          `${words}.every(word => getComputedStyle(word).animationTimeline === '--tagline' && getComputedStyle(word).animationName === 'landing-tagline-word') && ${words}.map(word => parseFloat(getComputedStyle(word).animationRangeStart.replace('cover', ''))).every((start, i, all) => i === 0 || start > all[i - 1])`,
+          'words run on the line’s view timeline, each starting later than the one before',
         ),
-        wait(`${tag}.getAnimations({ subtree: true }).length === 0`),
+        // Just over a quarter of the way in, the line low on screen: the first words are
+        // up, the last still waits, so it has not all played before you
+        // arrive.
+        scrollToCover(0.28),
+        wait(
+          `(o => o[0] === 1 && o[o.length - 1] === 0)(${opacities})`,
+        ),
         check(
-          `${marks}.every(node => getComputedStyle(node).opacity === '1' && getComputedStyle(node).translate === 'none') && getComputedStyle(${$('.landing-tagline-pop')}).color === 'rgb(255, 90, 54)'`,
-          'letters rest in place; the last verb ends tomato',
+          `${opacities}.every((opacity, i, all) => i === 0 || opacity <= all[i - 1])`,
+          'mid-scroll: revealed left to right',
         ),
-        ['eval', `scrollTo(0, 0); ${tag}.scrollIntoView({ block: 'center' }); true`],
-        check(
-          `${tag}.getAnimations({ subtree: true }).length === 0`,
-          'scrolling back does not play it again',
+        // The line just above the middle: every word rests in place, sharp.
+        scrollToCover(0.55),
+        wait(
+          `${words}.every(word => { const style = getComputedStyle(word); return style.opacity === '1' && ['none', '0px'].includes(style.translate) && ['none', 'blur(0px)'].includes(style.filter) })`,
         ),
+        // Back up: it follows the scroll both ways.
+        scrollToCover(0.05),
+        wait(`${opacities}.every(opacity => opacity === 0)`),
       ]
     },
   },
@@ -827,26 +823,28 @@ for (const ms of [160, 380, 560, 820]) {
   ])
 }
 
-// Paused frames of the tagline letters, for review against Paper's moment 2.
-for (const [width, height, ms] of [
-  [1440, 900, 120],
-  [1440, 900, 560],
-  [1440, 900, 1400],
-  [390, 844, 1400],
+// Frames of the tagline words along the scroll, for review of the reveal.
+for (const [width, height, progress] of [
+  [1440, 900, 0.15],
+  [1440, 900, 0.25],
+  [1440, 900, 0.35],
+  [1440, 900, 0.5],
+  [390, 844, 0.3],
 ]) {
-  await scenario(`tagline frame at ${ms}ms, ${width} wide`, [
+  const percent = Math.round(progress * 100)
+  await scenario(`tagline frame at ${percent}% scrolled, ${width} wide`, [
     ['set', 'viewport', String(width), String(height)],
     ['open', `${base}/es`],
     settled,
-    // Restart (the browser may restore a scroll that already played it), then
-    // pause in the same go, so no letter has finished before the pause.
+    scrollToCover(progress),
+    // Two frames, so the scroll timeline has caught up with the scroll.
     [
       'eval',
-      `const tag = ${$('.landing-tagline')}; tag.scrollIntoView({ block: 'center' }); tag.removeAttribute('data-inview'); getComputedStyle(tag.querySelector('.landing-tagline-letter')).opacity; tag.setAttribute('data-inview', ''); document.getAnimations().filter(a => a.timeline === document.timeline).forEach(a => { a.pause(); a.currentTime = ${ms} }); true`,
+      'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))',
     ],
     [
       'screenshot',
-      `${process.cwd()}/e2e/artifacts/landing/tagline-motion-${width}-${ms}.png`,
+      `${process.cwd()}/e2e/artifacts/landing/tagline-motion-${width}-${percent}.png`,
     ],
   ])
 }
@@ -1005,8 +1003,8 @@ await scenario('reduced motion: the hero fades, nothing moves', [
   ['eval', `${$('.landing-tagline')}.scrollIntoView({ block: 'center' }); true`],
   wait(`${$('.landing-tagline')}.hasAttribute('data-inview')`),
   check(
-    `${$('.landing-tagline')}.getAnimations({ subtree: true }).every(a => a.animationName === 'landing-fade') && [...document.querySelectorAll('.landing-tagline-letter')].every(letter => getComputedStyle(letter).animationName === 'none')`,
-    'tagline: one fade, no letter moves',
+    `${$('.landing-tagline')}.getAnimations({ subtree: true }).every(a => a.animationName === 'landing-fade') && [...document.querySelectorAll('.landing-tagline-word')].every(word => getComputedStyle(word).animationName === 'none')`,
+    'tagline: one fade, no word moves',
   ),
   wait(`${$('.landing-tagline')}.getAnimations().length === 0`),
   check(

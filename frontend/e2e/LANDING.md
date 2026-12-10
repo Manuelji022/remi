@@ -71,29 +71,25 @@ Paper: Landing page / Scroll choreography, moment 1.
 
 ## Tagline
 
-- The verbs are missing or untranslated.
-- On desktop the line wraps onto two lines; on phone the words are not
-  stacked one per line, or the dots still show.
-- The dots are read aloud by screen readers.
+- The line is missing, untranslated, or not the footer's "One less thing to
+  think about." / "Una cosa menos en la que pensar."
+- On desktop it runs on one long line or wraps unevenly instead of two
+  balanced lines; on phone it spills past four lines.
+- The words run together (the spaces are lost when splitting into words).
 
 ## Tagline motion
 
-Paper: Landing page / Scroll choreography, moment 2. Also covers the
-IntersectionObserver that starts every scroll moment.
+Left-to-right word reveal linked to the scroll, after Linear's headlines.
 
-- The verbs are read letter by letter, or twice (the hidden sentence and the
-  letters both reach screen readers).
-- The letters have already played before the tagline is on screen (it runs on
-  load), or never play because the trigger needs more of a tall section than
-  fits on screen.
-- Without JavaScript, or before hydration, the verbs are invisible.
-- The letters all jump at once instead of left to right, 40ms apart, or the
-  dots slide instead of growing in place.
-- The last verb is tomato before the letters finish, or ends in ink.
-- It plays again every time the tagline scrolls back into view.
-- Splitting into letters changes the layout: the line wraps on desktop or the
-  phone stack breaks.
-- With reduced motion a letter or dot moves, or the tagline never shows.
+- The line is read word by word, or twice (the hidden sentence and the words
+  both reach screen readers).
+- The words show before the line is on screen, or have all revealed while the
+  line is still low on screen (a third of the way through its scroll), so the
+  reveal is over before you arrive.
+- The words reveal all at once instead of left to right, or a word stays
+  blurred, faded or lifted once the line is above the middle of the screen.
+- Scrolling back up does not hide the words again.
+- With reduced motion a word moves or blurs, or the tagline never shows.
 
 ## How it works
 
@@ -265,8 +261,8 @@ Results: `e2e/artifacts/landing-results.json`; screenshots:
 Responsive checks also cover the hero at 320, 375, 1200 and 1280 pixels,
 plus How it works at 320 and 375 pixels.
 The hero deal-in is paused at 160, 380, 560 and 820ms and saved as
-`e2e/artifacts/landing/hero-motion-{ms}.png`; the tagline letters (in Spanish) at 120,
-560 and 1400ms as `tagline-motion-{width}-{ms}.png`; the stickers at 200, 360
+`e2e/artifacts/landing/hero-motion-{ms}.png`; the tagline words (in Spanish) at 15, 25,
+35 and 50% of the line's scroll as `tagline-motion-{width}-{percent}.png`; the stickers at 200, 360
 and 1000ms as `features-motion-{width}-{ms}.png`; the final note at 120,
 320, 470 and 900ms as `cta-motion-{width}-{ms}.png`; the step stack with
 each step docked as `how-motion-step-{n}.png`; reduced motion runs last,

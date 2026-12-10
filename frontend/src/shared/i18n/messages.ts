@@ -440,10 +440,7 @@ export const messages = {
     'landing.heroMealLentils': 'Lentils',
     'landing.heroMealShakshuka': 'Shakshuka',
     // landing: tagline
-    'landing.taglineCaption': 'Three verbs, one week sorted',
-    'landing.taglinePlan': 'plan',
-    'landing.taglineCook': 'cook',
-    'landing.taglineEnjoy': 'enjoy',
+    'landing.tagline': 'One less thing to think about.',
     // landing: how it works
     'landing.howEyebrow': 'How it works',
     'landing.howTitle': 'Three steps.\nNot one more.',
@@ -976,10 +973,7 @@ export const messages = {
     'landing.heroMealLentils': 'Lentejas',
     'landing.heroMealShakshuka': 'Shakshuka',
     // landing: tagline
-    'landing.taglineCaption': 'Tres verbos, una semana resuelta',
-    'landing.taglinePlan': 'planea',
-    'landing.taglineCook': 'cocina',
-    'landing.taglineEnjoy': 'disfruta',
+    'landing.tagline': 'Una cosa menos en la que pensar.',
     // landing: how it works
     'landing.howEyebrow': 'Cómo funciona',
     'landing.howTitle': 'Tres pasos.\nNi uno más.',
