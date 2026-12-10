@@ -251,16 +251,25 @@
     font-weight: var(--font-weight-semibold);
   }
 
+  /* Kept while empty, so a late status moves nothing. Four lines hold the
+     longest one at 320: "saved" with a name of the maximum length. */
   .recipe-form-status {
     flex-basis: 100%;
+    min-block-size: calc(var(--leading-caption) * 4);
+    overflow-wrap: anywhere;
     color: var(--color-text-secondary);
     font-size: var(--text-caption);
     line-height: var(--leading-caption);
     text-align: center;
   }
 
-  .recipe-form-status:empty {
-    margin-block-start: calc(-1 * var(--spacing-2));
+  .recipe-form-status[data-tone='error'] {
+    color: var(--color-status-error-text);
+  }
+
+  .recipe-form-status .icon {
+    margin-inline-end: var(--spacing-1);
+    vertical-align: top;
   }
 
   @media (min-width: 48rem) {
