@@ -41,7 +41,11 @@ export function ShoppingDrawer({
   weekRange: { start: string; end: string }
   onClose: () => void
 }) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
+  const numberOptions = { maximumFractionDigits: 2 }
+  const quantityFormat = new Intl.NumberFormat(locale, numberOptions)
+  // Same rounding as the number shown, so a sum like 0.9999999999999999 reads "1 can".
+  const pluralRules = new Intl.PluralRules(locale, numberOptions)
   const total = lines.length
   const done = lines.filter((line) =>
     checkedIngredients.has(shoppingKey(checklistId, line)),
@@ -101,11 +105,13 @@ export function ShoppingDrawer({
                       line.quantity === null ? undefined : (
                         <>
                           <span className="shopping-ticket-qty">
-                            {line.quantity}
+                            {quantityFormat.format(line.quantity)}
                           </span>
-                          {line.unit && (
+                          {line.unit && line.unit !== 'unit' && (
                             <span className="shopping-ticket-unit">
-                              {t(`units.${line.unit}`)}
+                              {pluralRules.select(line.quantity) === 'one'
+                                ? t(`units.${line.unit}`)
+                                : t(`units.plural.${line.unit}`)}
                             </span>
                           )}
                         </>

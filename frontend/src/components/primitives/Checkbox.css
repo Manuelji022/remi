@@ -78,6 +78,10 @@
     gap: var(--spacing-0-5);
     min-inline-size: 0;
   }
+  /* A word longer than the line breaks instead of running under the trailing lane. */
+  .checkbox-label {
+    overflow-wrap: anywhere;
+  }
   .checkbox-description,
   .checkbox-error {
     font-size: var(--text-caption);
@@ -116,14 +120,15 @@
   .checkbox-shopping .checkbox-trailing {
     align-self: baseline;
   }
-  /* A fixed 80 lane, so quantities line up down the list. */
+  /* At least 80 wide, so quantities line up down the list; a longer one widens
+     its own lane rather than spilling over the name. */
   .checkbox-trailing {
     display: flex;
     flex: none;
     align-items: baseline;
     justify-content: flex-end;
     gap: var(--spacing-1);
-    inline-size: calc(var(--spacing-10) * 2);
+    min-inline-size: calc(var(--spacing-10) * 2);
     font-variant-numeric: tabular-nums;
   }
   .checkbox-shopping-tick {
