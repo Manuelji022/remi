@@ -12,6 +12,8 @@
     font: inherit;
     cursor: pointer;
     touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   .chip-surface {
@@ -39,25 +41,29 @@
   .chip-context .icon {
     color: var(--color-text-secondary);
   }
-  .chip:hover:not(:disabled) .chip-surface {
-    background: var(--color-bg-fill);
-  }
   .chip-filter[aria-pressed='true'] .chip-surface {
     background: var(--color-action);
     border-color: var(--color-action);
     color: var(--color-text-on-brand);
-  }
-  .chip-filter[aria-pressed='true']:hover:not(:disabled) .chip-surface {
-    background: var(--color-action-hover);
-    border-color: var(--color-action-hover);
   }
   .chip-context[aria-pressed='true'] .chip-surface {
     background: var(--color-status-warning-bg);
     border-color: var(--color-butter-400);
     color: var(--color-status-warning-text);
   }
-  .chip-context[aria-pressed='true']:hover:not(:disabled) .chip-surface {
-    background: var(--color-status-warning-bg);
+  @media (hover: hover) and (pointer: fine) {
+    .chip:hover:not(:disabled) .chip-surface {
+      background: var(--color-bg-fill);
+    }
+
+    .chip-filter[aria-pressed='true']:hover:not(:disabled) .chip-surface {
+      background: var(--color-action-hover);
+      border-color: var(--color-action-hover);
+    }
+
+    .chip-context[aria-pressed='true']:hover:not(:disabled) .chip-surface {
+      background: var(--color-status-warning-bg);
+    }
   }
   .chip-context[aria-pressed='true'] .icon {
     color: inherit;

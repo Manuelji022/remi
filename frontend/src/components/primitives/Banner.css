@@ -78,9 +78,19 @@
   /* Links and the ✕ wear the tone's text color, never the brand color. The
      link is 20 tall to the eye, 44 to a finger. */
   .banner .text-link,
-  .banner .text-link:hover:not(:disabled, [aria-disabled='true']),
   .banner .text-link:active:not(:disabled, [aria-disabled='true']) {
     color: var(--banner-fg);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .banner .text-link:hover:not(:disabled, [aria-disabled='true']) {
+      color: var(--banner-fg);
+    }
+  }
+
+  /* Already underlined in the tone's color, so a press thickens the line. */
+  .banner .text-link:active:not(:disabled, [aria-disabled='true']) {
+    text-decoration-thickness: 2px;
   }
 
   .banner .text-link-standalone {
@@ -96,8 +106,10 @@
     box-shadow: 0 0 0 2px var(--banner-bg);
   }
 
-  .banner .text-link-inline:hover:not(:disabled, [aria-disabled='true']) {
-    background: color-mix(in srgb, var(--banner-fg) 10%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .banner .text-link-inline:hover:not(:disabled, [aria-disabled='true']) {
+      background: color-mix(in srgb, var(--banner-fg) 10%, transparent);
+    }
   }
 
   .banner-dismiss {

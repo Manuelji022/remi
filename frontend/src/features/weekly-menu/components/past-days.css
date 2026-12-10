@@ -5,6 +5,11 @@
     color: var(--color-text-secondary);
     font-size: var(--text-caption);
     line-height: var(--spacing-4);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .past-days-toggle:active {
+    transform: scale(var(--press-scale));
   }
 
   .past-days-action {
@@ -83,11 +88,15 @@
       border-radius: var(--radius-surface);
       background: var(--color-bg-fill-hover);
       text-align: start;
-      transition: translate var(--duration-fast) var(--ease-out);
+      transition:
+        translate var(--duration-fast) var(--ease-out),
+        transform var(--duration-fast) var(--ease-out);
     }
 
-    .past-days:not([data-open]) .past-days-toggle:hover {
-      translate: 0 calc(var(--spacing-0-5) * -1);
+    @media (hover: hover) and (pointer: fine) {
+      .past-days:not([data-open]) .past-days-toggle:hover {
+        translate: 0 calc(var(--spacing-0-5) * -1);
+      }
     }
 
     .past-days:not([data-open]) .past-days-range {
