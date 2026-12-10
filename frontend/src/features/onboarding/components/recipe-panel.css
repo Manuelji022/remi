@@ -82,6 +82,11 @@
     font-weight: var(--font-weight-semibold);
   }
 
+  /* A count keeps its separator: a line breaks between counts, never after a lone dot. */
+  .recipe-panel-count {
+    white-space: nowrap;
+  }
+
   .recipe-panel-sheet {
     display: grid;
     gap: var(--spacing-4);
