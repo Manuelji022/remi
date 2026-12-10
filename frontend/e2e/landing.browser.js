@@ -450,21 +450,18 @@ const sections = [
         `getComputedStyle(document.querySelector('.landing-how-step:nth-child(${n})'))`
       // Where each step sits in the flow, unaffected by sticking or transforms.
       const flow = `${steps}.map(step => step.offsetTop + (step.offsetParent ? step.offsetParent.getBoundingClientRect().top + scrollY : 0))`
-      if (phone)
-        return [
-          check(
-            `${steps}.every(step => getComputedStyle(step).position === 'static' && getComputedStyle(step).animationName === 'none')`,
-            'phone: no stack, no motion',
-          ),
-        ]
+      // Below the header (80 on phone, 120 on desktop), raised so the tallest
+      // stuck card still ends 16 above the bottom of the screen.
+      const stick = phone ? 80 : 120
+      const tops = `(() => { const base = Math.min(${stick}, innerHeight - Math.max(...${steps}.map((step, i) => step.offsetHeight + i * 12)) - 16); return [0, 1, 2].map(i => base + i * 12) })()`
       return [
-        ['eval', `scrollTo(0, 0); window.__flow = ${flow}; true`],
+        ['eval', `scrollTo(0, 0); window.__flow = ${flow}; window.__tops = ${tops}; true`],
         check(
-          `JSON.stringify(${steps}.map(step => [getComputedStyle(step).position, getComputedStyle(step).top])) === '[["sticky","120px"],["sticky","132px"],["sticky","144px"]]'`,
-          'steps stick 120 from the top, 12 lower each',
+          `${steps}.every((step, i) => getComputedStyle(step).position === 'sticky' && getComputedStyle(step).top === window.__tops[i] + 'px') && window.__tops[0] === ${stick}`,
+          `steps stick ${stick} from the top, 12 lower each`,
         ),
         // Step 2 has docked: step 1 is covered and shrunk, step 2 settled.
-        ['eval', `scrollTo(0, window.__flow[1] - 132 + 40); true`],
+        ['eval', `scrollTo(0, window.__flow[1] - window.__tops[1] + 40); true`],
         wait(`${style(1)}.scale === '0.96' && ${style(2)}.rotate === '-1deg'`),
         check(
           `(() => { const box = document.querySelector('.landing-how-step:nth-child(2) .landing-how-text').getBoundingClientRect(), header = ${rect('.site-header')}; return box.top >= header.bottom && box.bottom <= innerHeight })()`,
@@ -475,7 +472,7 @@ const sections = [
           'the covered step peeks out above',
         ),
         // Step 3 has docked.
-        ['eval', `scrollTo(0, window.__flow[2] - 144 + 20); true`],
+        ['eval', `scrollTo(0, window.__flow[2] - window.__tops[2] + 20); true`],
         wait(`${style(2)}.scale === '0.96' && ${style(3)}.rotate === '1deg'`),
         // Back up: it follows the scroll both ways.
         ['eval', `scrollTo(0, window.__flow[1] - innerHeight); true`],
@@ -896,15 +893,41 @@ for (const [width, height, ms] of [
   ])
 }
 
-await scenario('how it works: no stack on a short desktop window', [
-  ['set', 'viewport', '1440', '700'],
-  ['open', `${base}/`],
-  settled,
-  check(
-    `[...document.querySelectorAll('.landing-how-step')].every(step => getComputedStyle(step).position === 'static' && getComputedStyle(step).animationName === 'none')`,
-    'under 45rem tall: the plain list',
-  ),
-])
+// Screens the cards do not fit under the header: a short desktop window, a
+// 1440 x 900 screen at 125% zoom (tablet layout) and a small phone. The stack
+// stays on and every card docks with its text on screen.
+for (const [width, height] of [
+  [1440, 700],
+  [1152, 720],
+  [375, 667],
+]) {
+  await scenario(`how it works: the stack fits ${width} x ${height}`, [
+    ['set', 'viewport', String(width), String(height)],
+    ['open', `${base}/`],
+    settled,
+    [
+      'eval',
+      `scrollTo(0, 0); window.__steps = [...document.querySelectorAll('.landing-how-step')]; window.__flow = window.__steps.map(step => step.getBoundingClientRect().top + scrollY); true`,
+    ],
+    check(
+      `window.__steps.every(step => getComputedStyle(step).position === 'sticky' && getComputedStyle(step).animationName !== 'none')`,
+      'sticky steps with their motion',
+    ),
+    ...[0, 1, 2].flatMap((i) => [
+      [
+        'eval',
+        `scrollTo(0, window.__flow[${i}] - parseFloat(getComputedStyle(window.__steps[${i}]).top) + 40); true`,
+      ],
+      wait(
+        `(() => { const text = window.__steps[${i}].querySelector('.landing-how-text').getBoundingClientRect(); return text.bottom <= innerHeight && text.top >= ${rect('.site-header')}.bottom })()`,
+      ),
+    ]),
+    [
+      'screenshot',
+      `${process.cwd()}/e2e/artifacts/landing/how-motion-${width}x${height}.png`,
+    ],
+  ])
+}
 
 // Frames of the step stack at three scroll positions (desktop, es).
 for (const [name, target] of [

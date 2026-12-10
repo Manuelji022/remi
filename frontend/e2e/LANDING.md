@@ -123,8 +123,9 @@ Left-to-right word reveal linked to the scroll, after Linear's headlines.
 Paper: Landing page / Scroll choreography, moment 3. Linked to the scroll, not
 played on a timer.
 
-- Phone, tablet or a short desktop window (under 45rem tall) gets the sticky
-  stack, so a stuck card hides its own text or the next step.
+- Phone, tablet, a zoomed-in desktop (1440 at 125% lays out at 1152) or a short
+  window loses the sticky stack, or a card there docks with its text below the
+  screen edge or under the header.
 - A browser without scroll timelines (Firefox today) gets cards that stick but
   never move, or tilted cards that never settle: it must keep today's layout.
 - A stuck card slides under the sticky header, or its edge does not peek out
@@ -265,7 +266,9 @@ The hero deal-in is paused at 160, 380, 560 and 820ms and saved as
 35 and 50% of the line's scroll as `tagline-motion-{width}-{percent}.png`; the stickers at 200, 360
 and 1000ms as `features-motion-{width}-{ms}.png`; the final note at 120,
 320, 470 and 900ms as `cta-motion-{width}-{ms}.png`; the step stack with
-each step docked as `how-motion-step-{n}.png`; reduced motion runs last,
+each step docked as `how-motion-step-{n}.png`, and docked on screens the
+cards barely fit (1440 x 700, 1152 x 720, 375 x 667) as
+`how-motion-{width}x{height}.png`; reduced motion runs last,
 because the media setting stays on for the session.
 
 Limits: the signed-in state is stubbed in the browser, so the server-rendered
