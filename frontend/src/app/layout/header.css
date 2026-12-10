@@ -55,7 +55,7 @@
   }
 
   /* Session pending: reserve the signed-out width (76 + 92 on desktop, 76 on
-     phone) so nothing jumps when the buttons arrive. */
+     phone and on the landing) so nothing jumps when the buttons arrive. */
   .header-auth[aria-busy='true']::before,
   .header-auth[aria-busy='true']::after {
     content: '';
@@ -118,14 +118,15 @@
       0 0 0 4px var(--color-gray-300);
   }
 
-  /* Landing: the header sits on the page grey, Log in stays outlined, and
-     Start for free shows on phone too. Paper: Landing page / Nav. */
+  /* Landing: the header sits on the page grey and shows a single outlined
+     Log in at every width, so its width does not change with the language.
+     Paper: Landing page / Nav. */
   .site-header[data-landing] {
     background: var(--color-bg-page);
   }
 
   /* Section links: desktop only, centred between wordmark and buttons. On
-     phone the two buttons already fill the bar. */
+     phone the bar holds only the wordmark, language and Log in. */
   .header-sections {
     display: none;
   }
@@ -147,12 +148,7 @@
     color: var(--color-text-primary);
   }
 
-  .site-header[data-landing] .header-signup,
-  .site-header[data-landing] .header-auth[aria-busy='true']::after {
-    display: inline-flex;
-  }
-
-  /* Narrow phones: Spanish fits both landing buttons down to 320. */
+  /* Narrow phones: tighter gutters and buttons down to 320. */
   @media (max-width: 23.99rem) {
     .header-inner {
       padding-inline: var(--spacing-3);
@@ -220,6 +216,10 @@
     .site-header[data-landing] .header-login.button {
       --button-bg: var(--color-bg-surface);
       border-color: var(--color-gray-300);
+    }
+
+    .site-header[data-landing] .header-auth[aria-busy='true']::after {
+      display: none;
     }
   }
 }

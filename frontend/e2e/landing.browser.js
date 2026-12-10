@@ -27,7 +27,6 @@ const copy = {
   en: {
     nav: {
       login: 'Log in',
-      start: 'Create account',
       sectionsLabel: 'Sections',
       sections: ['How it works', 'What you get', 'Questions'],
     },
@@ -93,7 +92,6 @@ const copy = {
   es: {
     nav: {
       login: 'Entrar',
-      start: 'Crear cuenta',
       sectionsLabel: 'Secciones',
       sections: ['Cómo funciona', 'Qué incluye', 'Preguntas'],
     },
@@ -214,12 +212,12 @@ const sections = [
           'Log in goes to /login in this locale',
         ),
         check(
-          `${text('.header-signup')} === '${nav.start}' && ${href('.header-signup')} === '${prefixOf(locale)}/signup'`,
-          'Create account goes to signup in this locale',
+          `!${$('.header-signup')} && document.querySelectorAll('.header-auth .button:not(.language-link)').length === 1`,
+          'the landing header has a single account button: Log in',
         ),
         check(
-          `${shown('.header-login')} && ${shown('.header-signup')} && ${rect('.header-auth')}.right <= innerWidth && ${rect('.header-logo')}.right <= ${rect('.header-auth')}.left`,
-          'both header buttons fit alongside the logo and language link',
+          `${shown('.header-login')} && ${rect('.header-auth')}.right <= innerWidth && ${rect('.header-logo')}.right <= ${rect('.header-auth')}.left`,
+          'Log in fits alongside the logo and language link',
         ),
         check(
           `(nav => nav?.getAttribute('aria-label') === ${JSON.stringify(nav.sectionsLabel)} && [...document.querySelectorAll('.site-header nav.header-sections a')].map(link => link.textContent.trim() + '>' + link.getAttribute('href')).join('|') === ${JSON.stringify(nav.sections.map((label, i) => `${label}>#${['how-it-works', 'what-you-get', 'faq'][i]}`).join('|'))})(${$('.site-header nav.header-sections')})`,
@@ -952,18 +950,6 @@ await scenario('the header language link switches between English and Spanish', 
   wait(`location.pathname === '/' && document.documentElement.lang === 'en'`),
 ])
 
-await scenario('header signup keeps /es and opens the signup page', [
-  ['set', 'viewport', '390', '844'],
-  ['open', `${base}/es`],
-  settled,
-  ['click', '.header-signup'],
-  wait(`location.pathname === '/es/signup'`),
-  check(
-    `!${$('.site-header')} && ${href('.site-footer a[hreflang]')} === '/signup'`,
-    'signup has no site header and keeps its footer language link',
-  ),
-])
-
 await scenario('header Log in keeps /es and opens the log in page', [
   ['set', 'viewport', '1440', '900'],
   ['open', `${base}/es`],
@@ -978,7 +964,7 @@ await scenario('signed in, the landing header shows the account menu', [
   wait(`${$('.header-avatar')}`),
   check(
     `!${$('.header-login')} && !${$('.header-signup')} && ${shown(languageLink)} && ${href(languageLink)} === '/es'`,
-    'account and language controls without sign-up buttons',
+    'account and language controls without the Log in button',
   ),
   ['eval', `sessionStorage.removeItem('landing:signedIn'); true`],
 ])
