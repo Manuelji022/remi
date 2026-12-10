@@ -336,7 +336,7 @@ export const messages = {
     'recipeForm.ingredientQuantity': 'Quantity of ingredient {number}',
     'recipeForm.quantityPlaceholder': 'Qty',
     'recipeForm.ingredientUnit': 'Unit of ingredient {number}',
-    'recipeForm.unitPlaceholder': 'Select a unit',
+    'recipeForm.unitPlaceholder': 'Unit',
     'recipeForm.removeIngredient': 'Remove ingredient {number}',
     'recipeForm.anotherIngredient': 'Another ingredient',
     'recipeForm.invalidQuantity':
@@ -889,7 +889,7 @@ export const messages = {
     'recipeForm.ingredientQuantity': 'Cantidad del ingrediente {number}',
     'recipeForm.quantityPlaceholder': 'Cant.',
     'recipeForm.ingredientUnit': 'Unidad del ingrediente {number}',
-    'recipeForm.unitPlaceholder': 'Seleccionar unidad',
+    'recipeForm.unitPlaceholder': 'Unidad',
     'recipeForm.removeIngredient': 'Quitar el ingrediente {number}',
     'recipeForm.anotherIngredient': 'Otro ingrediente',
     'recipeForm.invalidQuantity': 'Las cantidades deben ser cero o mayores.',
