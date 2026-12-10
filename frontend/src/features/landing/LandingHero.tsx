@@ -11,7 +11,6 @@ export function LandingHero() {
       className="landing-section landing-sheet landing-hero"
     >
       <div className="landing-hero-copy">
-        <p className="landing-hero-eyebrow">{t('landing.heroEyebrow')}</p>
         <h1 className="landing-hero-title" id="landing-hero-title">
           {t('landing.heroTitle')}
         </h1>
