@@ -9,10 +9,28 @@ export default async function scenario({
   artifact,
 }) {
   const auth = "document.querySelector('.header-auth')"
+  // The name is in the avatar's accessible name; the menu that shows it is closed.
+  const signedInAs = `document.querySelector('.header-avatar')?.getAttribute('aria-label')?.includes('Synthetic E2E')`
 
   await open('ok', 'Plan week')
   const base = await evaluate('location.origin')
-  await wait(`${auth}?.innerText.includes('Synthetic E2E')`)
+  await wait(signedInAs)
+  assert.equal(await evaluate(`!document.querySelector('.header-planner')`), true)
+  // As the server draws it, before the session check: avatar reserved, no link.
+  const plannerServerHeader = await evaluate(
+    `fetch('/weekly-menu-planner').then(r => r.text()).then(html => { const page = new DOMParser().parseFromString(html, 'text/html'); return { pending: page.querySelector('.header-auth')?.getAttribute('data-pending') ?? null, link: Boolean(page.querySelector('.header-planner')) } })`,
+  )
+  assert.deepEqual(plannerServerHeader, { pending: 'avatar', link: false })
+  emit('the planner header has no link to itself', plannerServerHeader)
+
+  await browser(['find', 'role', 'link', 'click', '--name', 'Remi, home', '--exact'])
+  await wait(`location.pathname === '/' && !!document.querySelector('.header-planner')`)
+  await browser(['find', 'role', 'link', 'click', '--name', 'Weekly menu', '--exact'])
+  await wait(
+    `location.pathname === '/weekly-menu-planner' && ${signedInAs} && !document.querySelector('.header-planner')`,
+  )
+  emit('signed in, the landing header Weekly menu link opens the planner')
+
   // The account menu is a popover: Log out is only on screen once it opens.
   await evaluate(`${auth}.querySelector('[aria-haspopup="menu"]').click()`)
   await wait(`document.querySelector('.menu:popover-open')?.innerText.includes('Log out')`)
@@ -26,11 +44,12 @@ export default async function scenario({
 
   await browser(['find', 'role', 'menuitem', 'click', '--name', 'Log out', '--exact'])
   await wait(
-    `location.pathname === '/' && ${auth}?.innerText.includes('Log in') && ${auth}?.innerText.includes('Sign up')`,
+    `location.pathname === '/' && ${auth}?.innerText.includes('Log in')`,
   )
+  // The landing header asks signed-out visitors only to log in.
   const signedOut = await evaluate(`${auth}.innerText`)
   assert.match(signedOut, /Log in/)
-  assert.match(signedOut, /Sign up/)
+  assert.doesNotMatch(signedOut, /Weekly menu/)
   await browser(['screenshot', artifact.replace(/\.json$/, '-signed-out.png')])
   emit('sign-out navigates home and shows the signed-out header', signedOut)
 
@@ -46,21 +65,21 @@ export default async function scenario({
     await browser(['open', `${base}/`])
     await wait(`${auth}?.getAttribute('aria-busy') === 'true'`)
     const loading = await evaluate(
-      `(() => { const element = ${auth}; const box = element.getBoundingClientRect(); return { busy: element.getAttribute('aria-busy'), children: element.childElementCount, width: box.width, height: box.height } })()`,
+      `(() => { const element = ${auth}; const box = element.getBoundingClientRect(); return { busy: element.getAttribute('aria-busy'), children: element.querySelectorAll(':scope > :not([hreflang])').length, width: box.width, height: box.height } })()`,
     )
     assert.equal(loading.busy, 'true')
     assert.equal(loading.children, 0)
     assert(loading.width > 0)
     assert(loading.height > 0)
     await browser(['screenshot', artifact.replace(/\.json$/, '-loading.png')])
-    emit('server-rendered pending header is empty and reserves space', loading)
+    emit('server-rendered pending header has only the language link and reserves space', loading)
   } finally {
     await browser(['network', 'unroute', '*'])
   }
 
   await browser(['open', `${base}/es`])
   await wait(
-    `${auth}?.getAttribute('aria-busy') === 'false' && ${auth}?.innerText.includes('Iniciar sesión') && ${auth}?.innerText.includes('Registrarse')`,
+    `${auth}?.getAttribute('aria-busy') === 'false' && ${auth}?.innerText.includes('Entrar')`,
   )
   const logo = await evaluate(
     `(() => { const link = document.querySelector('.header-logo'); return { label: link.getAttribute('aria-label'), text: link.textContent } })()`,

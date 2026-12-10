@@ -35,6 +35,43 @@ own section to this list and to `landing.browser.js`.
 - Jumping to a section leaves its heading under the sticky header.
 - The section links leak to other pages: the planner header shows them.
 
+## Header: signed-in link to the planner
+
+Written before the link was implemented. The planner side runs in the real
+stack (`e2e/real-stack/header-session-state.scenario.js`), because the planner
+route checks the session on the server.
+
+- Signed in, the header has no way to reach the weekly planner.
+- The link is a `<button>` instead of a link, so it has no `href` and cannot be
+  opened in a new tab.
+- It points anywhere but `/weekly-menu-planner`, or drops the `/es` prefix.
+- Its label is missing, untranslated, or a raw `nav.*` key instead of
+  "Weekly menu" / "Menú semanal".
+- It shows signed out, or while the session is still pending, then vanishes.
+- It sits after the avatar instead of just before it, where signed-out
+  visitors find Sign up.
+- At 320 wide, the wordmark, language, link and avatar overflow sideways or
+  wrap onto a second line, in either language.
+- It shows on the planner itself, linking to the page you are already on.
+- Clicking it from the landing page does not open the planner signed in.
+
+Layout shift, written before the fix. The server cannot know the session, only
+whether the request carries a session cookie:
+
+- With a session cookie, the server-drawn header still reserves the signed-out
+  Log in, so the language link jumps left when the link and avatar arrive.
+- The pending header draws the link but reserves no avatar, or reserves it
+  before the link, so the link moves when the avatar arrives.
+- The link drawn while pending drops `/es`, or differs in width from the one
+  shown once signed in.
+- Without a session cookie, the pending header reserves the signed-in shape,
+  so signed-out visitors see a planner link flash, or the Log in shifts.
+- The planner itself reserves the link too (it never shows it there).
+- The hint is read on every client navigation (an extra server request each
+  time), or exposes anything about the session beyond the cookie's presence.
+- A response drawn for one cookie state is cached and served to the other:
+  the HTML does not vary on `Cookie`.
+
 ## Hero
 
 - The eyebrow, title or copy is missing, untranslated, or shows a raw
