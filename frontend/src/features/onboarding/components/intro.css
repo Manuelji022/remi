@@ -14,6 +14,10 @@
     flex-direction: column;
     gap: calc(var(--spacing-6) + var(--spacing-1));
     padding: calc(var(--spacing-6) + var(--spacing-1)) var(--spacing-5);
+    padding-block-end: max(
+      calc(var(--spacing-6) + var(--spacing-1)),
+      env(safe-area-inset-bottom, 0px)
+    );
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     background: var(--color-bg-surface);
     /* The sheet covers the foot of the note strip. */

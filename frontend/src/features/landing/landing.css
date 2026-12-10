@@ -8,6 +8,8 @@
     /* Full bleed: sections set their own lane, so drop the base <main> one. */
     max-inline-size: none;
     padding: 0;
+    padding-inline: env(safe-area-inset-left, 0px)
+      env(safe-area-inset-right, 0px);
     display: flex;
     flex-direction: column;
     /* Rotated notes may poke past a section; never past the page. */
@@ -17,12 +19,12 @@
   .landing-section {
     inline-size: min(75rem, 100% - 2 * var(--landing-gutter));
     margin-inline: auto; /* Section links land below the sticky header (56, then 88 from 64rem). */
-    scroll-margin-block-start: 5rem;
+    scroll-margin-block-start: calc(5rem + env(safe-area-inset-top, 0px));
   }
 
   @media (min-width: 64rem) {
     .landing-section {
-      scroll-margin-block-start: 7rem;
+      scroll-margin-block-start: calc(7rem + env(safe-area-inset-top, 0px));
     }
   }
 

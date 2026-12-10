@@ -13,6 +13,7 @@
     max-block-size: none;
     margin: 0;
     padding: 0;
+    padding-inline-end: env(safe-area-inset-right, 0px);
     overflow: hidden;
     border: 0;
     border-radius: 0;
@@ -47,6 +48,7 @@
     justify-content: space-between;
     gap: var(--spacing-4);
     padding: var(--drawer-pad) var(--drawer-pad) var(--spacing-4);
+    padding-block-start: max(var(--drawer-pad), env(safe-area-inset-top, 0px));
   }
 
   .drawer-heading {
@@ -99,6 +101,10 @@
         no-repeat scroll;
   }
 
+  .drawer-body:last-child {
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+
   /* Buttons hug and end-align, the main action last. Drawer.tsx reverses the
      children, so DOM order is visual order (WCAG 2.4.3). */
   .drawer-footer {
@@ -106,7 +112,8 @@
     display: flex;
     justify-content: flex-end;
     gap: var(--spacing-2);
-    padding: var(--spacing-4) var(--drawer-pad) var(--drawer-pad);
+    padding: var(--spacing-4) var(--drawer-pad)
+      max(var(--drawer-pad), env(safe-area-inset-bottom, 0px));
   }
 
   @keyframes drawer-in {

@@ -16,18 +16,21 @@
   html {
     background: var(--color-bg-page);
     -webkit-tap-highlight-color: transparent;
+    /* No font inflation when an iPhone turns to landscape. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
-  @media (pointer: fine) {
-    html {
-      overscroll-behavior: none;
-    }
+  /* No pull-to-refresh and no rubber-banding of the page. */
+  html,
+  body {
+    overscroll-behavior: none;
   }
 
   body {
     display: flex;
     flex-direction: column;
-    min-block-size: 100vh;
+    min-block-size: 100svh;
     margin: 0;
     font-family: var(--font-text);
     font-size: var(--text-body);
@@ -96,6 +99,13 @@
     margin-inline: auto;
     padding-block: clamp(var(--spacing-6), 3vw, var(--spacing-10))
       clamp(var(--spacing-12), 5vw, var(--spacing-16));
-    padding-inline: clamp(var(--spacing-4), 4vw, var(--spacing-6));
+    padding-inline: max(
+        clamp(var(--spacing-4), 4vw, var(--spacing-6)),
+        env(safe-area-inset-left, 0px)
+      )
+      max(
+        clamp(var(--spacing-4), 4vw, var(--spacing-6)),
+        env(safe-area-inset-right, 0px)
+      );
   }
 }

@@ -11,9 +11,14 @@
     max-inline-size: none;
     block-size: 100dvh;
     max-block-size: none;
+    /* Full screen: it pads its own edges, so drop the Dialog's safe-area inset. */
+    inset-block: 0;
     margin: 0;
     padding: 0;
+    padding-inline: env(safe-area-inset-left, 0px)
+      env(safe-area-inset-right, 0px);
     overflow-y: auto;
+    overscroll-behavior: contain;
     border: 0;
     background: var(--color-bg-surface);
     color: var(--color-text-primary);
@@ -35,7 +40,8 @@
     align-items: center;
     gap: var(--spacing-3);
     flex-shrink: 0;
-    min-block-size: 56px;
+    min-block-size: calc(56px + env(safe-area-inset-top, 0px));
+    padding-block-start: env(safe-area-inset-top, 0px);
     padding-inline: var(--spacing-3) var(--spacing-5);
   }
 
@@ -267,7 +273,7 @@
     display: grid;
     gap: var(--spacing-3);
     margin-block-start: auto;
-    padding: 14px var(--spacing-5) 30px;
+    padding: 14px var(--spacing-5) max(30px, env(safe-area-inset-bottom, 0px));
     border-block-start: 1px solid var(--color-border-subtle);
     border-start-start-radius: var(--radius-surface);
     border-start-end-radius: var(--radius-surface);
