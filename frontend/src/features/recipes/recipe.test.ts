@@ -4,6 +4,7 @@ import {
   parseRecipeInput,
   parseRecipeUpdate,
   readRecipeInput,
+  readRecipeUpdate,
   readStoredIngredientUnit,
   readStoredMealSlots,
   recipesMissingFromCatalog,
@@ -34,6 +35,48 @@ describe('recipe input', () => {
       ],
     })
   })
+
+  it.each([
+    {
+      field: 'recipe',
+      limit: 80,
+      message: 'Recipe name must be 80 characters or fewer',
+    },
+    {
+      field: 'ingredient',
+      limit: 60,
+      message: 'Ingredient name must be 60 characters or fewer',
+    },
+  ])(
+    'limits $field names after trimming for creates and updates',
+    ({ field, limit, message }) => {
+      for (const read of [readRecipeInput, readRecipeUpdate]) {
+        for (const length of [limit, limit + 1]) {
+          const name = 'x'.repeat(length)
+          const input = {
+            ...pasta,
+            id: 'recipe-1',
+            ...(field === 'recipe'
+              ? { name: `  ${name}  ` }
+              : { ingredients: [{ name: `  ${name}  ` }] }),
+          }
+          const result = read(input)
+          if (length > limit) {
+            expect(result).toEqual({ ok: false, error: message })
+          } else {
+            expect(result.ok).toBe(true)
+            if (result.ok) {
+              expect(
+                field === 'recipe'
+                  ? result.value.name
+                  : result.value.ingredients[0].name,
+              ).toBe(name)
+            }
+          }
+        }
+      }
+    },
+  )
 
   it('rejects a blank name, a bad slot, and a missing ingredient list', () => {
     expect(

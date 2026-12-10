@@ -4,6 +4,7 @@ import { useI18n } from '#/shared/i18n'
 import {
   INGREDIENT_UNITS,
   recipeQuantityDraftSchema,
+  INGREDIENT_NAME_MAX_LENGTH,
 } from '#/features/recipes/recipe'
 import { getEmptyRecipeIngredient } from './recipe-form-utils'
 import type { RecipeIngredientDraft } from './recipe-form-utils'
@@ -11,6 +12,7 @@ import type { RecipeIngredientDraft } from './recipe-form-utils'
 interface RecipeIngredientFieldsProps {
   hasInvalidQuantity: boolean
   ingredients: RecipeIngredientDraft[]
+  ingredientsTooLong: boolean[]
   /** Only the phone layout collapses; wider screens always show the rows. */
   isOpen: boolean
   onChange: (ingredients: RecipeIngredientDraft[]) => void
@@ -20,6 +22,7 @@ interface RecipeIngredientFieldsProps {
 export function RecipeIngredientFields({
   hasInvalidQuantity,
   ingredients,
+  ingredientsTooLong,
   isOpen,
   onChange,
   onOpen,
@@ -89,9 +92,11 @@ export function RecipeIngredientFields({
             <div className="recipe-ingredient-row" key={index}>
               <Input
                 ref={index === 0 ? firstRowRef : undefined}
+                aria-invalid={ingredientsTooLong[index]}
                 aria-label={t('recipeForm.ingredientName', row)}
                 autoComplete="off"
                 className="recipe-ingredient-name"
+                maxLength={INGREDIENT_NAME_MAX_LENGTH}
                 onChange={(event) =>
                   update(index, { name: event.target.value })
                 }
@@ -148,6 +153,13 @@ export function RecipeIngredientFields({
         {hasInvalidQuantity && (
           <p className="panel-field-error" role="alert">
             {t('recipeForm.invalidQuantity')}
+          </p>
+        )}
+        {ingredientsTooLong.includes(true) && (
+          <p className="panel-field-error" role="alert">
+            {t('recipeForm.ingredientTooLong', {
+              max: INGREDIENT_NAME_MAX_LENGTH,
+            })}
           </p>
         )}
         <Button
