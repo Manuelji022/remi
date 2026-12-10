@@ -142,7 +142,16 @@
     .landing-hero-copy {
       flex: 1;
       min-inline-size: 0;
-      padding: 72px 0 var(--spacing-12) var(--spacing-12);
+      padding: 72px var(--spacing-12) var(--spacing-12);
+      container-type: inline-size;
+    }
+
+    /* Sized from the copy column, not the viewport: the longest line
+       ("¿Qué comemos", 7.12em) always fits, and the end padding above keeps
+       it clear of the notes. */
+    .landing-hero-title {
+      font-size: clamp(3.5rem, 13.5cqi, 5.5rem);
+      line-height: 0.96;
     }
 
     /* Repeated per breakpoint: these outrank the container steps above. */
@@ -164,11 +173,6 @@
       flex: none;
       inline-size: 720px;
       padding-inline-start: var(--spacing-16);
-    }
-
-    .landing-hero-title {
-      font-size: 92px;
-      line-height: 88px;
     }
 
     /* Board coordinates, as placed in Paper: the frame starts at 720, 64. */
