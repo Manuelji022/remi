@@ -125,6 +125,13 @@
     background: var(--color-bg-page);
   }
 
+  .site-header[data-landing] .header-auth .language-link {
+    block-size: var(--size-control);
+    border-color: var(--color-gray-300);
+    font-size: var(--text-callout);
+    line-height: var(--leading-callout);
+  }
+
   /* Section links: desktop only, centred between wordmark and buttons. On
      phone the bar holds only the wordmark, language and Log in. */
   .header-sections {
@@ -146,6 +153,12 @@
 
   .header-section-link:hover {
     color: var(--color-text-primary);
+  }
+
+  @media (max-width: 39.99rem) {
+    .site-header[data-landing] .header-auth .language-link {
+      inline-size: var(--size-control);
+    }
   }
 
   /* Narrow phones: tighter gutters and buttons down to 320. */
