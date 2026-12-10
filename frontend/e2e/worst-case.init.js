@@ -205,6 +205,11 @@
     const request = new Request(input, init)
     const url = new URL(request.url)
     if (url.origin !== window.location.origin) return nativeFetch(input, init)
+    // A harness can set this before the fixture runs to simulate a slow API.
+    const delay = Number(window.__worstCaseDelay) || 0
+    if (delay && (url.pathname.startsWith('/_serverFn/') || url.pathname.startsWith('/api/auth/'))) {
+      await new Promise((resolve) => setTimeout(resolve, delay))
+    }
     if (url.pathname === '/api/auth/get-session') {
       return json({
         session: {
