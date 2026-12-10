@@ -33,7 +33,14 @@ export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
 
   return (
     <form className="recipe-form" noValidate onSubmit={form.submit}>
-      <Field label={t('recipeForm.name')}>
+      <Field
+        error={
+          form.nameTooLong
+            ? t('recipeForm.nameTooLong', { max: RECIPE_NAME_MAX_LENGTH })
+            : undefined
+        }
+        label={t('recipeForm.name')}
+      >
         <Input
           ref={nameRef}
           // react-doctor-disable-next-line react-doctor/no-autofocus -- Typing this name is the only task of the page.
@@ -83,6 +90,7 @@ export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
       <RecipeIngredientFields
         hasInvalidQuantity={form.hasInvalidQuantity}
         ingredients={form.ingredients}
+        ingredientsTooLong={form.ingredientsTooLong}
         isOpen={form.ingredientsOpen}
         onChange={form.setIngredients}
         onOpen={form.openIngredients}

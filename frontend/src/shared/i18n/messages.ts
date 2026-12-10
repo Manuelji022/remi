@@ -341,6 +341,8 @@ export const messages = {
     'recipeForm.anotherIngredient': 'Another ingredient',
     'recipeForm.invalidQuantity':
       'Ingredient quantities must be zero or greater.',
+    'recipeForm.nameTooLong': 'Keep the name to {max} characters or fewer.',
+    'recipeForm.ingredientTooLong': 'Keep it to {max} characters or fewer.',
     'recipeForm.save': 'Save recipe',
     'recipeForm.orPress': 'or press',
     'recipeForm.nameMissing': 'Only the dish name is missing',
@@ -893,6 +895,9 @@ export const messages = {
     'recipeForm.removeIngredient': 'Quitar el ingrediente {number}',
     'recipeForm.anotherIngredient': 'Otro ingrediente',
     'recipeForm.invalidQuantity': 'Las cantidades deben ser cero o mayores.',
+    'recipeForm.nameTooLong':
+      'Usa como máximo {max} caracteres para el nombre.',
+    'recipeForm.ingredientTooLong': 'Usa como máximo {max} caracteres.',
     'recipeForm.save': 'Guardar receta',
     'recipeForm.orPress': 'o pulsa',
     'recipeForm.nameMissing': 'Solo falta el nombre del plato',
