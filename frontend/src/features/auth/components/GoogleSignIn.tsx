@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Banner, Button } from '#/components/primitives'
+import { Banner, Button, Divider } from '#/components/primitives'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
 import { authClient } from '#/features/auth/auth-client'
 
@@ -34,7 +34,7 @@ export function GoogleSignIn({
   }
 
   return (
-    <div className="auth-fields">
+    <div className="auth-fields auth-google">
       {startFailed || callbackError ? (
         <Banner announce className="auth-banner" tone="error">
           {t(
@@ -73,6 +73,7 @@ export function GoogleSignIn({
           {t(isStarting ? 'auth.googleConnecting' : 'auth.googleContinue')}
         </span>
       </Button>
+      <Divider label={t('auth.methodSeparator')} />
     </div>
   )
 }

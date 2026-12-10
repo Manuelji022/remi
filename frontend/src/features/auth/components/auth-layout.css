@@ -137,6 +137,11 @@
     gap: calc(var(--spacing-6) + var(--spacing-1));
   }
 
+  /* Match the gap inside the Google group so the divider has even spacing. */
+  .auth-panel-form:has(> .auth-google) {
+    gap: var(--spacing-5);
+  }
+
   .auth-banner .banner-text {
     font-size: var(--text-caption);
     line-height: var(--leading-caption);

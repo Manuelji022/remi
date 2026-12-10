@@ -7,7 +7,6 @@ import { pathAfterSignIn } from '#/features/onboarding/path-after-sign-in'
 import { getLocalizedPath } from '#/shared/i18n'
 
 export const Route = createFileRoute('/{-$locale}/auth-complete')({
-  headers: () => privateSessionHeaders,
   beforeLoad: async ({ params }) => {
     await requireAuthenticatedUser(params.locale)
     throw redirect({
@@ -18,4 +17,5 @@ export const Route = createFileRoute('/{-$locale}/auth-complete')({
       replace: true,
     })
   },
+  headers: () => privateSessionHeaders,
 })

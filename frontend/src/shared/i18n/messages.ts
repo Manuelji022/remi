@@ -31,6 +31,7 @@ export const messages = {
     'auth.loginCodeNote':
       "We'll email you a code if this browser isn't remembered.",
     'auth.googleContinue': 'Continue with Google',
+    'auth.methodSeparator': 'or',
     'auth.googleConnecting': 'Connecting to Google…',
     'auth.googleError':
       'Could not continue with Google. Try again or use email and password.',
@@ -575,6 +576,7 @@ export const messages = {
     'auth.loginCodeNote':
       'Te enviaremos un código si este navegador no está guardado.',
     'auth.googleContinue': 'Continuar con Google',
+    'auth.methodSeparator': 'o',
     'auth.googleConnecting': 'Conectando con Google…',
     'auth.googleError':
       'No se pudo continuar con Google. Inténtalo de nuevo o usa tu email y contraseña.',
