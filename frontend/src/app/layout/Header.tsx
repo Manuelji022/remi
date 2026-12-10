@@ -1,9 +1,10 @@
 import './header.css'
 import { EmailLanguageMenuGroup } from './EmailLanguageMenuGroup'
 import { LanguageLink } from './LanguageLink'
-import { useLocation } from '@tanstack/react-router'
+import { useRenderedLocation } from './use-rendered-location'
+import { useRouterState } from '@tanstack/react-router'
 import { Button, Menu, MenuDivider, MenuItem } from '#/components/primitives'
-import { LocalizedLink, useI18n } from '#/shared/i18n'
+import { LocalizedLink, getLocaleFromPathname, useI18n } from '#/shared/i18n'
 import { authClient } from '#/features/auth/auth-client'
 import { useSignOut } from '#/features/auth/use-sign-out'
 import { hasAuthLayout } from '#/features/auth/auth-layout-paths'
@@ -18,13 +19,23 @@ const landingSections = [
 
 export function Header() {
   const { t } = useI18n()
-  const { pathname } = useLocation()
+  // Switching early would move the old page, and repoint its links, while the
+  // new one is still loading.
+  const { pathname, searchStr } = useRenderedLocation()
+  const requiresSignIn = useRouterState({
+    select: (s) =>
+      s.matches.some(
+        (m) =>
+          typeof m.context === 'object' && 'authenticatedUser' in m.context,
+      ),
+  })
   const { data: session, isPending: isSessionPending } = authClient.useSession()
   const signOut = useSignOut()
 
   if (hasAuthLayout(pathname) || isOnboardingPath(pathname)) return null
 
   const isLanding = isLandingPath(pathname)
+  const locale = getLocaleFromPathname(pathname)
 
   return (
     <header className="site-header" data-landing={isLanding || undefined}>
@@ -32,6 +43,7 @@ export function Header() {
         <LocalizedLink
           aria-label={t('nav.home')}
           className="header-logo"
+          locale={locale}
           to="/"
           translate="no"
         >
@@ -43,13 +55,24 @@ export function Header() {
             className="header-sections"
           >
             {landingSections.map(({ href, label }) => (
-              <a className="header-section-link" href={href} key={href}>
+              // A bare hash would resolve against the pending address.
+              <a
+                className="header-section-link"
+                href={`${pathname}${searchStr}${href}`}
+                key={href}
+              >
                 {t(label)}
               </a>
             ))}
           </nav>
         ) : null}
-        <div aria-busy={isSessionPending} className="header-auth">
+        <div
+          aria-busy={isSessionPending}
+          className="header-auth"
+          data-pending={
+            isSessionPending && requiresSignIn ? 'avatar' : undefined
+          }
+        >
           <LanguageLink />
           {isSessionPending ? null : session ? (
             <Menu
@@ -83,15 +106,32 @@ export function Header() {
               </MenuItem>
             </Menu>
           ) : isLanding ? (
-            <Button className="header-login" nav to="/login" variant="ghost">
+            <Button
+              className="header-login"
+              locale={locale}
+              nav
+              to="/login"
+              variant="ghost"
+            >
               {t('landing.navLogin')}
             </Button>
           ) : (
             <>
-              <Button className="header-login" nav to="/login" variant="ghost">
+              <Button
+                className="header-login"
+                locale={locale}
+                nav
+                to="/login"
+                variant="ghost"
+              >
                 {t('auth.login')}
               </Button>
-              <Button className="header-signup" nav to="/signup">
+              <Button
+                className="header-signup"
+                locale={locale}
+                nav
+                to="/signup"
+              >
                 {t('auth.signup')}
               </Button>
             </>

@@ -72,6 +72,15 @@
     order: 2;
   }
 
+  /* Signed-in-only pages always resolve to the avatar, so reserve its box and
+     paint its face: 36 inside 44 on phone, 44 on desktop. */
+  .header-auth[data-pending='avatar']::before {
+    inline-size: var(--size-control);
+    border: calc((var(--size-control) - var(--size-handle)) / 2) solid
+      transparent;
+    background-clip: padding-box;
+  }
+
   /* Phone: one secondary Log in outside the landing. */
   .header-login.button {
     --button-bg: var(--color-bg-surface);
@@ -212,6 +221,14 @@
 
     .header-auth[aria-busy='true']::after {
       display: block;
+    }
+
+    .header-auth[data-pending='avatar']::before {
+      border-width: 0;
+    }
+
+    .header-auth[data-pending='avatar']::after {
+      display: none;
     }
 
     .header-avatar-face {
