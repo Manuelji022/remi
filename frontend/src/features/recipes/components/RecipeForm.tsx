@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Banner, Button, Field, Icon, Input } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
-import { MEAL_SLOTS } from '#/features/recipes/recipe'
+import { MEAL_SLOTS, RECIPE_NAME_MAX_LENGTH } from '#/features/recipes/recipe'
 import type { useRecipeForm } from '../hooks/useRecipeForm'
 import { RecipeIngredientFields } from './RecipeIngredientFields'
 import './recipe-form.css'
@@ -41,6 +41,7 @@ export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
           autoComplete="off"
           className="recipe-form-name"
           enterKeyHint="done"
+          maxLength={RECIPE_NAME_MAX_LENGTH}
           name="recipeName"
           onChange={(event) => form.setName(event.target.value)}
           placeholder={t('recipeForm.namePlaceholder')}

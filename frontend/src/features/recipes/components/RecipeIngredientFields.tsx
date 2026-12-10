@@ -4,6 +4,7 @@ import { useI18n } from '#/shared/i18n'
 import {
   INGREDIENT_UNITS,
   recipeQuantityDraftSchema,
+  INGREDIENT_NAME_MAX_LENGTH,
 } from '#/features/recipes/recipe'
 import { getEmptyRecipeIngredient } from './recipe-form-utils'
 import type { RecipeIngredientDraft } from './recipe-form-utils'
@@ -92,6 +93,7 @@ export function RecipeIngredientFields({
                 aria-label={t('recipeForm.ingredientName', row)}
                 autoComplete="off"
                 className="recipe-ingredient-name"
+                maxLength={INGREDIENT_NAME_MAX_LENGTH}
                 onChange={(event) =>
                   update(index, { name: event.target.value })
                 }
