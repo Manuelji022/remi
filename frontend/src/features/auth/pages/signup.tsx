@@ -8,6 +8,7 @@ import {
   authClient,
   localeFetchOptions,
 } from '#/features/auth/auth-client'
+import { authErrorKey } from '#/features/auth/auth-error'
 import { AuthLayout } from '#/features/auth/components/AuthLayout'
 import { PasswordInput } from '#/features/auth/components/PasswordInput'
 
@@ -49,7 +50,7 @@ export function SignupPage() {
       })
 
       if (result.error) {
-        setError(result.error.message ?? t('auth.signupError'))
+        setError(t(authErrorKey(result.error, 'auth.signupError')))
         return
       }
 
@@ -68,7 +69,7 @@ export function SignupPage() {
       }
 
       if (loginResult.error) {
-        setError(loginResult.error.message ?? t('auth.signupOtpStartError'))
+        setError(t(authErrorKey(loginResult.error, 'auth.signupOtpStartError')))
         return
       }
 

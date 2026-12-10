@@ -8,6 +8,7 @@ import {
   authClient,
   localeFetchOptions,
 } from '#/features/auth/auth-client'
+import { authErrorKey } from '#/features/auth/auth-error'
 import { AuthLayout } from '#/features/auth/components/AuthLayout'
 import { OtpInput } from '#/features/auth/components/OtpInput'
 import { pathAfterSignIn } from '#/features/onboarding/path-after-sign-in'
@@ -38,7 +39,7 @@ export function TwoFactorPage() {
       })
 
       if (result.error) {
-        setError(result.error.message ?? t('auth.otpSendError'))
+        setError(t(authErrorKey(result.error, 'auth.otpSendError')))
       }
     } catch {
       setError(t('auth.otpSendError'))
@@ -73,7 +74,7 @@ export function TwoFactorPage() {
       })
 
       if (result.error) {
-        setError(result.error.message ?? t('auth.otpVerifyError'))
+        setError(t(authErrorKey(result.error, 'auth.otpVerifyError')))
         return
       }
 
