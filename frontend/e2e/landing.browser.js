@@ -37,7 +37,6 @@ const copy = {
       sections: ['How it works', 'What you get', 'Questions'],
     },
     hero: {
-      eyebrow: 'Your week’s menu in 2 minutes',
       title: 'What’s for dinner? Already sorted.',
       lede: 'Jot down the dishes you already cook.',
       sundayDinner: 'Lentils',
@@ -99,7 +98,6 @@ const copy = {
       sections: ['Cómo funciona', 'Qué incluye', 'Preguntas'],
     },
     hero: {
-      eyebrow: 'Tu menú de la semana, en 2 minutos',
       title: '¿Qué comemos hoy? Ya está pensado.',
       lede: 'Apunta los platos que ya cocinas.',
       sundayDinner: 'Lentejas',
@@ -220,11 +218,11 @@ const sections = [
           'Log in fits alongside the logo and language link',
         ),
         check(
-          `(nav => nav?.getAttribute('aria-label') === ${JSON.stringify(nav.sectionsLabel)} && [...document.querySelectorAll('.site-header nav.header-sections a')].map(link => link.textContent.trim() + '>' + link.getAttribute('href')).join('|') === ${JSON.stringify(nav.sections.map((label, i) => `${label}>#${['how-it-works', 'what-you-get', 'faq'][i]}`).join('|'))})(${$('.site-header nav.header-sections')})`,
+          `(nav => nav?.getAttribute('aria-label') === ${JSON.stringify(nav.sectionsLabel)} && [...document.querySelectorAll('.site-header nav.header-sections a')].map(link => link.textContent.trim() + '>' + (link.pathname === location.pathname ? link.hash : link.getAttribute('href'))).join('|') === ${JSON.stringify(nav.sections.map((label, i) => `${label}>#${['how-it-works', 'what-you-get', 'faq'][i]}`).join('|'))})(${$('.site-header nav.header-sections')})`,
           'section links: named nav, translated, in-page hrefs',
         ),
         check(
-          `[...document.querySelectorAll('.site-header nav.header-sections a')].every(link => document.getElementById(link.getAttribute('href').slice(1))?.matches('main#main > section'))`,
+          `[...document.querySelectorAll('.site-header nav.header-sections a')].every(link => document.getElementById(link.hash.slice(1))?.matches('main#main > section'))`,
           'every section link has a target section',
         ),
         phone
@@ -242,8 +240,8 @@ const sections = [
       const { hero } = copy[locale]
       return [
         check(
-          `${text('h1')} === ${JSON.stringify(hero.title)} && ${text('.landing-hero-eyebrow')} === ${JSON.stringify(hero.eyebrow)}`,
-          'title and eyebrow',
+          `${text('h1')} === ${JSON.stringify(hero.title)} && !${$('.landing-hero-eyebrow')}`,
+          'title, and no eyebrow above it',
         ),
         check(
           `${text('.landing-hero-lede')}.startsWith(${JSON.stringify(hero.lede)}) && !${$('.landing-hero :is(a, button, .landing-hero-free)')}`,
@@ -955,7 +953,7 @@ await scenario('How it works header link lands below the header', [
   ['set', 'viewport', '1440', '900'],
   ['open', `${base}/es`],
   settled,
-  ['click', '.header-sections a[href="#how-it-works"]'],
+  ['click', '.header-sections a[href$="#how-it-works"]'],
   wait(
     `location.pathname === '/es' && location.hash === '#how-it-works' && ${rect('.landing-how-eyebrow')}.top >= ${rect('.site-header')}.bottom`,
   ),

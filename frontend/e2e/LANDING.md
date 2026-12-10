@@ -74,8 +74,9 @@ whether the request carries a session cookie:
 
 ## Hero
 
-- The eyebrow, title or copy is missing, untranslated, or shows a raw
-  `landing.*` key, in either locale.
+- The title or copy is missing, untranslated, or shows a raw `landing.*` key,
+  in either locale.
+- The hero still shows the eyebrow above the title (removed in `9ca3beb`).
 - The hero still shows the "Plan my week" CTA, its pricing note, or the
   "See how it works" link.
 - The decorative day notes are read by screen readers (the cluster is not
