@@ -15,6 +15,7 @@ import {
   authClient,
   localeFetchOptions,
 } from '#/features/auth/auth-client'
+import { authErrorKey } from '#/features/auth/auth-error'
 import { AuthLayout } from '#/features/auth/components/AuthLayout'
 import { GoogleSignIn } from '#/features/auth/components/GoogleSignIn'
 import { PasswordInput } from '#/features/auth/components/PasswordInput'
@@ -60,7 +61,7 @@ export function LoginPage({
                 title: t('auth.loginMismatchTitle'),
                 message: t('auth.loginMismatchCopy'),
               }
-            : { message: result.error.message ?? t('auth.loginError') },
+            : { message: t(authErrorKey(result.error, 'auth.loginError')) },
         )
         return
       }

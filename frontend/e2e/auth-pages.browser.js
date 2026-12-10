@@ -92,7 +92,7 @@ await scenario('a seventh digit is ignored; select all then typing replaces the 
 
 await scenario('a wrong code keeps the digits and shows an error', [
   ['focus', '.otp-input'], paste('000-000'), code('000000'), button('Verify code'),
-  wait(`document.querySelector('[role=alert]')?.textContent.includes('Invalid code')`),
+  wait(`document.querySelector('[role=alert]')?.textContent.includes("That code isn't right.")`),
   code('000000'),
 ])
 
@@ -119,6 +119,13 @@ await scenario('a direct visit without a stored email still reads as a sentence'
   ['eval', `sessionStorage.clear(); true`],
   ['open', `${base}/two-factor`], hydrated('form'),
   check(`document.querySelector('main').textContent.includes('Enter the 6-digit code we sent to your email address.')`, 'generic copy'),
+  overflow,
+])
+
+await scenario('a direct visit in Spanish shows the server error in Spanish', [
+  ['open', `${base}/es/two-factor`], hydrated('form'),
+  wait(`document.querySelector('[role=alert]')?.textContent.includes('Tu sesión de verificación ha caducado.')`),
+  check(`!document.querySelector('main').textContent.includes('Invalid two factor cookie')`, 'no server text'),
   overflow,
 ])
 

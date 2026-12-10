@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Banner, Button, Field, Icon } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
 import { authClient } from '#/features/auth/auth-client'
+import { authErrorKey } from '#/features/auth/auth-error'
 import { AuthLayout } from '#/features/auth/components/AuthLayout'
 import { PasswordInput } from '#/features/auth/components/PasswordInput'
 
@@ -42,7 +43,7 @@ export function ResetPasswordPage() {
       })
 
       if (result.error) {
-        setError(result.error.message ?? t('auth.resetPasswordError'))
+        setError(t(authErrorKey(result.error, 'auth.resetPasswordError')))
         return
       }
 

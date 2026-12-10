@@ -10,5 +10,6 @@
 {"scenario":"resend asks for a new code","verdict":"PASS"},
 {"scenario":"pasting the right code verifies it and opens the weekly planner","verdict":"PASS"},
 {"scenario":"Spanish keeps its locale through to the planner, at 390 wide","verdict":"PASS"},
-{"scenario":"a direct visit without a stored email still reads as a sentence","verdict":"PASS"}
+{"scenario":"a direct visit without a stored email still reads as a sentence","verdict":"PASS"},
+{"scenario":"a direct visit in Spanish shows the server error in Spanish","verdict":"PASS"}
 ]

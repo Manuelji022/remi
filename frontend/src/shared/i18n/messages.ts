@@ -90,6 +90,20 @@ export const messages = {
     'auth.otpSendError': 'Unable to send the verification code.',
     'auth.otpVerifyError': 'The code is invalid or has expired.',
     'auth.backToLogin': 'Back to login',
+    'auth.twoFactorSessionError':
+      'Your verification session has expired. Please log in again.',
+    'auth.otpInvalidError': "That code isn't right. Check it and try again.",
+    'auth.otpExpiredError': 'The code has expired. Request a new one.',
+    'auth.otpAttemptsError': 'Too many attempts. Request a new code.',
+    'auth.accountLockedError':
+      'Too many failed attempts. Your account is temporarily locked. Try again later.',
+    'auth.tooManyRequestsError':
+      'Too many requests. Wait a moment and try again.',
+    'auth.emailTakenError':
+      'An account with that email already exists. Use another email or log in.',
+    'auth.invalidEmailError': 'Enter a valid email address.',
+    'auth.passwordShortError': 'Use at least 8 characters.',
+    'auth.passwordLongError': 'Use no more than 128 characters.',
     'auth.forgotPasswordLink': 'Forgot your password?',
     'auth.forgotPasswordTitle': 'Reset password',
     'auth.forgotPasswordCopy':
@@ -643,6 +657,21 @@ export const messages = {
     'auth.otpSendError': 'No se pudo enviar el código de verificación.',
     'auth.otpVerifyError': 'El código no es válido o ha caducado.',
     'auth.backToLogin': 'Volver al inicio de sesión',
+    'auth.twoFactorSessionError':
+      'Tu sesión de verificación ha caducado. Vuelve a iniciar sesión.',
+    'auth.otpInvalidError':
+      'El código no es correcto. Revísalo e inténtalo de nuevo.',
+    'auth.otpExpiredError': 'El código ha caducado. Solicita uno nuevo.',
+    'auth.otpAttemptsError': 'Demasiados intentos. Solicita un código nuevo.',
+    'auth.accountLockedError':
+      'Demasiados intentos fallidos. Tu cuenta está bloqueada temporalmente. Inténtalo más tarde.',
+    'auth.tooManyRequestsError':
+      'Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.',
+    'auth.emailTakenError':
+      'Ya existe una cuenta con ese email. Usa otro o inicia sesión.',
+    'auth.invalidEmailError': 'Introduce un email válido.',
+    'auth.passwordShortError': 'Usa al menos 8 caracteres.',
+    'auth.passwordLongError': 'No uses más de 128 caracteres.',
     'auth.forgotPasswordLink': '¿Has olvidado tu contraseña?',
     'auth.forgotPasswordTitle': 'Restablecer contraseña',
     'auth.forgotPasswordCopy':

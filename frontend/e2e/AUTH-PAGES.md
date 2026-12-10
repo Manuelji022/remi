@@ -20,6 +20,10 @@ Written before the two-factor code input was implemented.
   An account with no recipes goes to onboarding instead; see `ONBOARDING.md`.
 - Select all, then typing, does not replace the code.
 - A page overflows sideways at 390 wide.
+- An auth error shows the server's English text instead of the page's language:
+  a known code, an unknown code or a rate limit (429, no code).
+- A direct visit to `/es/two-factor` (no pending sign-in) shows no error, or one
+  in English.
 
 ## Repeatable browser harness
 
@@ -39,8 +43,8 @@ node e2e/harness.runner.js e2e/auth-pages.browser.js remi-auth e2e/artifacts/aut
 agent-browser --session remi-auth close
 ```
 
-Results: `e2e/artifacts/auth-pages-results.json` (12 passed, 0 failed with
-agent-browser 0.38.2 on macOS); screenshot: `e2e/artifacts/auth-pages/two-factor-en.png`.
+Results: `e2e/artifacts/auth-pages-results.json` (13 passed, 0 failed with
+agent-browser 0.38.2 on Linux); screenshot: `e2e/artifacts/auth-pages/two-factor-en.png`.
 
 Limits: headless Chrome has no clipboard to paste from here, so the harness fires
 a `paste` event that carries the text. A native paste (Cmd+V over a real
