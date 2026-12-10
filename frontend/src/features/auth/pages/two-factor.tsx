@@ -1,7 +1,13 @@
 import { useNavigate } from '@tanstack/react-router'
 import type { ComponentProps } from 'react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { Banner, Button, Field, TextLink } from '#/components/primitives'
+import {
+  Banner,
+  Button,
+  Checkbox,
+  Field,
+  TextLink,
+} from '#/components/primitives'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
 import {
   OTP_EMAIL_STORAGE_KEY,
@@ -20,6 +26,7 @@ export function TwoFactorPage() {
   const navigate = useNavigate()
   const { locale, t } = useI18n()
   const [code, setCode] = useState('')
+  const [trustDevice, setTrustDevice] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSending, setIsSending] = useState(false)
   const [isVerifying, setIsVerifying] = useState(false)
@@ -33,7 +40,6 @@ export function TwoFactorPage() {
 
     try {
       const result = await authClient.twoFactor.sendOtp({
-        trustDevice: false,
         fetchOptions: localeFetchOptions(locale),
       })
 
@@ -69,7 +75,7 @@ export function TwoFactorPage() {
     try {
       const result = await authClient.twoFactor.verifyOtp({
         code,
-        trustDevice: false,
+        trustDevice,
       })
 
       if (result.error) {
@@ -125,6 +131,14 @@ export function TwoFactorPage() {
         <Field hint={t('auth.otpHint')} label={t('auth.otpCode')}>
           <OtpInput name="code" onValueChange={setCode} required value={code} />
         </Field>
+        <Checkbox
+          aria-label={t('auth.rememberBrowser')}
+          checked={trustDevice}
+          description={t('auth.rememberBrowserHint')}
+          onChange={(event) => setTrustDevice(event.target.checked)}
+        >
+          {t('auth.rememberBrowser')}
+        </Checkbox>
 
         <div className="auth-actions">
           <Button

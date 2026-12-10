@@ -28,7 +28,17 @@ export const messages = {
       'Plans, recipes and the shopping list, on every device.',
     'auth.loginMismatchTitle': "That email and password don't match.",
     'auth.loginMismatchCopy': 'Check for typos, or reset your password.',
-    'auth.loginCodeNote': "We'll email you a 6-digit code to finish.",
+    'auth.loginCodeNote':
+      "We'll email you a code if this browser isn't remembered.",
+    'auth.googleContinue': 'Continue with Google',
+    'auth.googleConnecting': 'Connecting to Google…',
+    'auth.googleError':
+      'Could not continue with Google. Try again or use email and password.',
+    'auth.googleLinkError':
+      'Google could not be linked to this account. Sign in with email and password and verify your email code before trying again.',
+    'auth.rememberBrowser': 'Remember this browser',
+    'auth.rememberBrowserHint':
+      'Skip codes in this browser for 30 days. Do not select this on a shared device.',
     'auth.showPassword': 'Show password',
     'auth.hidePassword': 'Hide password',
     'auth.noteThursday': 'Thu 26',
@@ -562,7 +572,17 @@ export const messages = {
     'auth.loginMismatchTitle': 'El email y la contraseña no coinciden.',
     'auth.loginMismatchCopy':
       'Revisa si hay erratas o restablece tu contraseña.',
-    'auth.loginCodeNote': 'Te enviaremos un código de 6 dígitos para terminar.',
+    'auth.loginCodeNote':
+      'Te enviaremos un código si este navegador no está guardado.',
+    'auth.googleContinue': 'Continuar con Google',
+    'auth.googleConnecting': 'Conectando con Google…',
+    'auth.googleError':
+      'No se pudo continuar con Google. Inténtalo de nuevo o usa tu email y contraseña.',
+    'auth.googleLinkError':
+      'No se pudo vincular Google a esta cuenta. Inicia sesión con tu email y contraseña y verifica el código antes de volver a intentarlo.',
+    'auth.rememberBrowser': 'Recordar este navegador',
+    'auth.rememberBrowserHint':
+      'Omite los códigos en este navegador durante 30 días. No uses esta opción en un dispositivo compartido.',
     'auth.showPassword': 'Mostrar contraseña',
     'auth.hidePassword': 'Ocultar contraseña',
     'auth.noteThursday': 'Jue 26',

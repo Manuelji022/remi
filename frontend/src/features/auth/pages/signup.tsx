@@ -9,15 +9,21 @@ import {
   localeFetchOptions,
 } from '#/features/auth/auth-client'
 import { AuthLayout } from '#/features/auth/components/AuthLayout'
+import { GoogleSignIn } from '#/features/auth/components/GoogleSignIn'
 import { PasswordInput } from '#/features/auth/components/PasswordInput'
 
 type FormSubmitEvent = Parameters<
   NonNullable<ComponentProps<'form'>['onSubmit']>
 >[0]
-type SignInData = { twoFactorRedirect?: boolean } | null
 const MIN_PASSWORD_LENGTH = 8
 
-export function SignupPage() {
+export function SignupPage({
+  googleEnabled,
+  googleError,
+}: {
+  googleEnabled: boolean
+  googleError?: string
+}) {
   const navigate = useNavigate()
   const { locale, t } = useI18n()
   const [name, setName] = useState('')
@@ -53,8 +59,6 @@ export function SignupPage() {
         return
       }
 
-      await authClient.signOut()
-
       let loginResult
       try {
         loginResult = await authClient.signIn.email({
@@ -72,9 +76,8 @@ export function SignupPage() {
         return
       }
 
-      const data = loginResult.data as SignInData
-
-      if (data?.twoFactorRedirect) {
+      const { data } = loginResult
+      if ('twoFactorRedirect' in data && data.twoFactorRedirect) {
         window.sessionStorage.setItem(OTP_EMAIL_STORAGE_KEY, email)
         window.sessionStorage.setItem('remi:signupOtpPending', 'true')
         await navigate({ to: getLocalizedPath('/two-factor', locale) })
@@ -103,6 +106,13 @@ export function SignupPage() {
       title={t('auth.signupTitle')}
     >
       <form className="auth-panel-form" onSubmit={handleSubmit}>
+        {googleEnabled ? (
+          <GoogleSignIn
+            callbackError={googleError}
+            disabled={isSubmitting}
+            page="/signup"
+          />
+        ) : null}
         {error ? (
           <Banner announce className="auth-banner" tone="error">
             {error}
