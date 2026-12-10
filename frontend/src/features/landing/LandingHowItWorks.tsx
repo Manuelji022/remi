@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Icon } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
 import type { MessageKey } from '#/shared/i18n/messages'
@@ -5,8 +6,12 @@ import { DayNote } from './DayNote'
 import type { DayNoteTone } from './DayNote'
 import './landing-how-it-works.css'
 
+/** Each stuck step sits 12px below the one it covers. Mirrors the CSS. */
+const STACK_STEP_PX = 12
+
 export function LandingHowItWorks() {
   const { t } = useI18n()
+  const stepsRef = useStepStackHeight()
   const steps = [
     {
       title: t('landing.howStep1Title'),
@@ -40,7 +45,7 @@ export function LandingHowItWorks() {
         </div>
       </div>
 
-      <ol className="landing-how-steps">
+      <ol className="landing-how-steps" ref={stepsRef}>
         {steps.map((step, index) => (
           <li className="landing-sheet landing-how-step" key={step.title}>
             <div className="landing-how-text">
@@ -60,6 +65,37 @@ export function LandingHowItWorks() {
       </ol>
     </section>
   )
+}
+
+/* Phone and tablet steps are taller than some screens, so the stack needs the
+   tallest stuck card (its own height plus its stack offset) to dock every
+   card with its bottom, and its text, on screen. CSS cannot read an element's
+   height for its sticky top, so it is measured here; the stack only turns on
+   once it is known (data-stack), and without JS the steps stay a plain list. */
+function useStepStackHeight() {
+  const ref = useRef<HTMLOListElement>(null)
+
+  useEffect(() => {
+    const list = ref.current
+    if (!list) return
+    const steps = [...list.children].filter(
+      (child): child is HTMLElement => child instanceof HTMLElement,
+    )
+    const observer = new ResizeObserver(() => {
+      // offsetHeight ignores the scale and rotate of the motion itself.
+      const tallest = Math.max(
+        ...steps.map(
+          (step, index) => step.offsetHeight + index * STACK_STEP_PX,
+        ),
+      )
+      list.style.setProperty('--how-stack-height', `${tallest}px`)
+      list.dataset.stack = ''
+    })
+    for (const step of steps) observer.observe(step)
+    return () => observer.disconnect()
+  }, [])
+
+  return ref
 }
 
 const DISHES: ReadonlyArray<[MessageKey, DayNoteTone]> = [

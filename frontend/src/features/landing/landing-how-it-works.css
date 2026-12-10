@@ -572,43 +572,61 @@
   }
 
   /* Step stack, linked to the scroll. Paper: Landing page / Scroll
-     choreography, 3. Each step sticks 120 from the top (12 lower per step,
+     choreography, 3. Each step sticks below the header (12 lower per step,
      so the card underneath peeks out); the next one comes up tilted 2deg
      and settles at its own tilt while the one it covers shrinks to 0.96.
      Both run on the arriving card's view timeline over its entry, so they
      follow the scroll both ways. Linear: the scroll is the easing.
-     The stuck top rises on shorter screens (120 at 900 tall, 16 at the floor)
-     so the third card, 24 lower and about 500 tall, still fits. Only from
-     36rem tall, only with scroll timelines (elsewhere the steps stay as they
-     are), and never with reduced motion, which keeps the plain list. */
+     On every screen size. The stuck top rises when the tallest stuck card
+     (--how-stack-height, measured in LandingHowItWorks) would not fit below
+     it, so every card docks with its bottom 16 above the screen edge and its
+     text on screen; a card taller than the screen scrolls fully into view
+     before it docks, its top under the header. Only once measured, only
+     with scroll timelines (elsewhere the steps stay as they are), and never
+     with reduced motion, which keeps the plain list. */
   @supports (animation-timeline: view()) {
-    @media (min-width: 80rem) and (min-height: 36rem) and (prefers-reduced-motion: no-preference) {
-      .landing-how-steps {
+    @media (prefers-reduced-motion: no-preference) {
+      .landing-how-steps[data-stack] {
+        --how-stick: 5rem;
+
         timeline-scope: --how-step-2, --how-step-3;
       }
 
-      .landing-how-step {
+      @media (min-width: 64rem) {
+        .landing-how-steps[data-stack] {
+          --how-stick: 7rem;
+        }
+      }
+
+      @media (min-width: 80rem) {
+        .landing-how-steps[data-stack] {
+          --how-stick: 120px;
+        }
+      }
+
+      [data-stack] > .landing-how-step {
         position: sticky;
         inset-block-start: calc(
-          min(120px, max(16px, 100svh - 540px)) + var(--stack, 0) * 12px
+          min(var(--how-stick), 100svh - var(--how-stack-height) - 16px) +
+            var(--stack, 0) * 12px
         );
         transform-origin: 50% 0;
       }
 
-      /* Short screens: 24 of padding instead of 48, so the third card fits. */
-      @media (max-height: 40rem) {
-        .landing-how-step {
+      /* Short desktop screens: 24 of padding instead of 48, so more fits. */
+      @media (min-width: 80rem) and (max-height: 40rem) {
+        [data-stack] > .landing-how-step {
           padding-block: var(--spacing-6);
         }
       }
 
-      .landing-how-step:nth-child(1) {
+      [data-stack] > .landing-how-step:nth-child(1) {
         animation: landing-how-recede linear both;
         animation-range: entry 0% entry 100%;
         animation-timeline: --how-step-2;
       }
 
-      .landing-how-step:nth-child(2) {
+      [data-stack] > .landing-how-step:nth-child(2) {
         --stack: 1;
         --settle: -1deg;
 
@@ -620,7 +638,7 @@
         animation-timeline: --how-step-2, --how-step-3;
       }
 
-      .landing-how-step:nth-child(3) {
+      [data-stack] > .landing-how-step:nth-child(3) {
         --stack: 2;
         --settle: 1deg;
 
