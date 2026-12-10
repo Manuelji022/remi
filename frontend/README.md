@@ -32,13 +32,30 @@ existing account's password unchanged. It requires a localhost auth URL. For a
 remote development database only, set `DEV_SEED_ALLOW_REMOTE_DATABASE=true`
 after confirming the target; the command refuses remote databases by default.
 Sign in through the normal login page.
-This app requires a one-time email code, so configure `RESEND_API_KEY` and
-`OTP_EMAIL_FROM` and use an email address whose inbox you can access.
+Password sign-in requires an email code on a new browser, so configure
+`RESEND_API_KEY` and `OTP_EMAIL_FROM` and use an inbox you can access. On the code
+screen, users can opt in to remember the browser for 30 days. Successful password
+sign-ins renew the trust period. Logging out still requires a password to sign back in.
 
 This is seed data, not a schema migration: migrations define database structure
 and run across environments. Seed only a development database; localhost is
 required by default, and a remote development database requires the explicit
 opt-in above.
+
+### Google sign-in (optional)
+
+Create a **Web application** OAuth client in Google Cloud. Add the exact
+`BETTER_AUTH_URL` plus `/api/auth/callback/google` as an authorized redirect URI
+for each environment, for example `http://localhost:3001/api/auth/callback/google`.
+Use the production HTTPS origin for production. Set `GOOGLE_CLIENT_ID` and
+`GOOGLE_CLIENT_SECRET` in the server environment and restart the app. Do not put
+the secret in a `VITE_` variable. The button is hidden unless both values are set.
+
+Google sign-in does not send an additional Remi code. For an existing password
+account, the local email must be verified before Better Auth can link a matching
+Google account. Complete a password sign-in with an email code once if needed.
+Automatic linking only treats Google as authoritative for verified Gmail and
+Google Workspace addresses; other existing accounts can keep using password sign-in.
 
 ### Mock recipes
 

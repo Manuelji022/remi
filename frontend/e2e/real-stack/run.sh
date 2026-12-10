@@ -82,6 +82,10 @@ CONFIG
 export BETTER_AUTH_SECRET="$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')"
 app_port="$(node --input-type=module -e 'import net from "node:net"; const s=net.createServer(); s.listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')"
 export BETTER_AUTH_URL="http://127.0.0.1:$app_port"
+if [[ "$(basename "$scenario")" == auth-sign-in.scenario.js ]]; then
+  # Exercise OAuth initiation and cancellation without contacting Google.
+  export GOOGLE_CLIENT_ID=synthetic-client.apps.googleusercontent.com GOOGLE_CLIENT_SECRET=synthetic-client-secret
+fi
 export NODE_OPTIONS="--import=$PWD/e2e/real-stack/network.mjs"
 # The copied migration config sees no .env; all repository migrations run.
 run_stage pnpm db:migrate

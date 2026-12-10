@@ -2,6 +2,7 @@ import '@tanstack/react-start/server-only'
 
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { betterAuth } from 'better-auth'
+import { createAuthMiddleware } from 'better-auth/api'
 import { twoFactor } from 'better-auth/plugins/two-factor'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { db, schema } from '#/shared/db'
@@ -14,6 +15,10 @@ import { localeSchema } from '#/shared/i18n/messages'
 
 const baseURL = process.env.BETTER_AUTH_URL
 const appName = 'Remi'
+const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim()
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim()
+
+export const googleSignInEnabled = Boolean(googleClientId && googleClientSecret)
 
 const additionalTrustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? '')
   .split(',')
@@ -44,8 +49,32 @@ export const auth = betterAuth({
       },
     },
   },
+  socialProviders:
+    googleClientId && googleClientSecret
+      ? {
+          google: {
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
+            // Google is authoritative for Gmail and Workspace addresses, not
+            // for third-party addresses that may have changed hands since verification.
+            mapProfileToUser(profile) {
+              return {
+                emailVerified:
+                  profile.email_verified &&
+                  (profile.email.toLowerCase().endsWith('@gmail.com') ||
+                    Boolean(profile.hd)),
+              }
+            },
+          },
+        }
+      : {},
+  account: {
+    encryptOAuthTokens: true,
+    accountLinking: { requireLocalEmailVerified: true },
+  },
   emailAndPassword: {
     enabled: true,
+    autoSignIn: false,
     minPasswordLength: 8,
     revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }, request) => {
@@ -71,6 +100,19 @@ export const auth = betterAuth({
         },
       },
     },
+  },
+  hooks: {
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== '/two-factor/verify-otp') return
+      // Only a successful email challenge establishes a verified local email
+      // for Better Auth's same-email OAuth account linking.
+      const user = ctx.context.newSession?.user
+      if (user && !user.emailVerified) {
+        await ctx.context.internalAdapter.updateUser(user.id, {
+          emailVerified: true,
+        })
+      }
+    }),
   },
   plugins: [
     twoFactor({
