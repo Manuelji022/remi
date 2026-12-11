@@ -28,8 +28,10 @@
     color: var(--color-text-secondary);
     opacity: 1;
   }
-  .field-control:hover:not(:disabled, input:read-only, textarea:read-only) {
-    border-color: var(--color-text-secondary);
+  @media (hover: hover) and (pointer: fine) {
+    .field-control:hover:not(:disabled, input:read-only, textarea:read-only) {
+      border-color: var(--color-text-secondary);
+    }
   }
   .field-control:focus-visible {
     border-color: var(--color-focus-ring);

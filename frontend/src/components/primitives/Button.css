@@ -29,9 +29,16 @@
     white-space: nowrap;
     cursor: pointer;
     touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
     transition:
       background-color var(--duration-fast) var(--ease-standard),
       transform var(--duration-fast) var(--ease-standard);
+  }
+
+  /* A link dressed as a button: no long-press preview. */
+  a.button {
+    -webkit-touch-callout: none;
   }
 
   .button-content {
@@ -232,7 +239,7 @@
     opacity: var(--opacity-disabled);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .button:hover:not(:disabled, [aria-disabled='true']) {
       background: var(--button-bg-hover);
     }

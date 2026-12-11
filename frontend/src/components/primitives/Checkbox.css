@@ -30,6 +30,7 @@
     border-radius: var(--radius-mark);
     background: var(--color-bg-surface);
     color: var(--color-text-on-brand);
+    transition: transform var(--duration-fast) var(--ease-out);
   }
   .checkbox-box .icon {
     visibility: hidden;
@@ -44,21 +45,31 @@
   .checkbox input:indeterminate + .checkbox-box .icon {
     visibility: visible;
   }
-  .checkbox:hover
-    input:not(:disabled, :checked, :indeterminate)
-    + .checkbox-box {
-    background: var(--color-bg-fill);
-    border-color: var(--color-text-secondary);
+  @media (hover: hover) and (pointer: fine) {
+    .checkbox:hover
+      input:not(:disabled, :checked, :indeterminate)
+      + .checkbox-box {
+      background: var(--color-bg-fill);
+      border-color: var(--color-text-secondary);
+    }
   }
   .checkbox:active
     input:not(:disabled, :checked, :indeterminate)
     + .checkbox-box {
     background: var(--color-bg-fill-hover);
   }
-  .checkbox:hover input:checked:not(:disabled) + .checkbox-box,
-  .checkbox:hover input:indeterminate:not(:disabled) + .checkbox-box {
-    background: var(--color-action-hover);
-    border-color: var(--color-action-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .checkbox:hover input:checked:not(:disabled) + .checkbox-box,
+    .checkbox:hover input:indeterminate:not(:disabled) + .checkbox-box {
+      background: var(--color-action-hover);
+      border-color: var(--color-action-hover);
+    }
+  }
+  /* A ticked box has no pressed fill, so it shrinks. */
+  .checkbox:active
+    input:is(:checked, :indeterminate):not(:disabled)
+    + .checkbox-box {
+    transform: scale(var(--press-scale));
   }
   .checkbox input:focus-visible + .checkbox-box {
     outline: 2px solid var(--color-focus-ring);
@@ -148,11 +159,17 @@
   .checkbox-shopping input:checked + .checkbox-box .checkbox-shopping-tick {
     visibility: visible;
   }
-  .checkbox-shopping input:checked + .checkbox-box,
-  .checkbox-shopping:hover input:checked:not(:disabled) + .checkbox-box {
+  .checkbox-shopping input:checked + .checkbox-box {
     background: var(--color-bg-surface);
     border-color: var(--color-border-control);
     color: var(--color-text-primary);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .checkbox-shopping:hover input:checked:not(:disabled) + .checkbox-box {
+      background: var(--color-bg-surface);
+      border-color: var(--color-border-control);
+      color: var(--color-text-primary);
+    }
   }
   .checkbox-shopping input:checked ~ .checkbox-content .checkbox-label {
     color: var(--color-text-secondary);

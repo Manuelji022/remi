@@ -166,10 +166,27 @@
     font-weight: var(--font-weight-medium);
     line-height: var(--leading-callout);
     text-decoration: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform var(--duration-fast) var(--ease-out);
   }
 
-  .header-section-link:hover {
+  @media (hover: hover) and (pointer: fine) {
+    .header-section-link:hover {
+      color: var(--color-text-primary);
+    }
+  }
+
+  .header-section-link:active {
     color: var(--color-text-primary);
+    transform: scale(var(--press-scale));
+  }
+
+  .header-auth .language-link {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
   @media (max-width: 39.99rem) {

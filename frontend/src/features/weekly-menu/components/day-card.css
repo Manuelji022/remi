@@ -287,13 +287,19 @@
     opacity: 0;
   }
 
-  .meal-slot:hover .meal-swap,
   .meal-slot:focus-within .meal-swap,
   .meal-swap[aria-expanded='true'] {
     opacity: 1;
   }
 
-  @media (hover: none) {
+  @media (hover: hover) and (pointer: fine) {
+    .meal-slot:hover .meal-swap {
+      opacity: 1;
+    }
+  }
+
+  /* Everything the query above leaves out, so swap is always reachable. */
+  @media not all and (hover: hover) and (pointer: fine) {
     .meal-swap {
       opacity: 1;
     }

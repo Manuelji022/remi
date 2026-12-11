@@ -154,7 +154,7 @@
   }
 
   /* Pointer only: touch has no hover. */
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .menu-item:hover {
       background: var(--color-bg-fill-hover);
     }
