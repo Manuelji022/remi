@@ -69,4 +69,145 @@
       display: none;
     }
   }
+
+  /* The loading week. Same columns, gaps and padding as .planner-day-grid, and
+     notes as tall as a loaded week's with short dish names. */
+  .ghost-week.ghost-week-loading {
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    align-items: start;
+    padding-block: var(--spacing-12) var(--spacing-10);
+    animation: ghost-pulse var(--duration-loader) var(--ease-standard) infinite;
+  }
+
+  .ghost-week-loading .ghost-note {
+    display: flex;
+    flex-direction: column;
+    block-size: 18.5rem;
+    min-inline-size: 0;
+  }
+
+  .ghost-week-loading .ghost-note[data-timing='today'] {
+    grid-column: span 2;
+  }
+
+  .ghost-past {
+    block-size: 11.25rem;
+    min-inline-size: 7.5rem;
+    border-radius: var(--radius-surface);
+    background: var(--color-bg-fill);
+  }
+
+  /* Holds the line of "Rest of the week" on the phone list. */
+  .ghost-heading {
+    display: none;
+  }
+
+  @media (min-width: 80rem) {
+    .ghost-week.ghost-week-loading {
+      display: flex;
+      gap: var(--spacing-2);
+    }
+
+    .ghost-week-loading > * {
+      flex: 1 1 0;
+    }
+
+    .ghost-week-loading .ghost-note[data-timing='today'] {
+      flex: 0 0 16.5rem;
+    }
+
+    .ghost-week.ghost-week-loading[data-stacked] {
+      justify-content: center;
+    }
+
+    .ghost-week-loading[data-stacked] > * {
+      max-inline-size: 15rem;
+    }
+
+    .ghost-week-loading[data-stacked] > .ghost-past {
+      flex: 0 0 7.5rem;
+    }
+
+    .ghost-week-loading[data-stacked] .ghost-note[data-timing='today'] {
+      max-inline-size: none;
+    }
+
+    .ghost-week.ghost-week-loading[data-stacked='roomy'] {
+      gap: var(--spacing-6);
+      padding-inline: var(--spacing-3);
+    }
+
+    .ghost-week-loading[data-stacked='roomy'] .ghost-note[data-timing='today'] {
+      flex-basis: 18.75rem;
+    }
+  }
+
+  /* On a phone the loaded week is a list of rows under a larger today. */
+  @media (max-width: 39.999rem) {
+    .ghost-week.ghost-week-loading {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      padding-block: var(--spacing-4) var(--spacing-3);
+    }
+
+    .ghost-week-loading .ghost-note {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      align-content: center;
+      gap: var(--spacing-1) var(--spacing-3);
+      block-size: 4.5rem;
+      padding-block: 0;
+      padding-inline: var(--spacing-4);
+    }
+
+    .ghost-week-loading .ghost-day {
+      grid-row: span 2;
+      align-self: center;
+      padding: 0;
+    }
+
+    .ghost-week-loading .ghost-slot {
+      block-size: 1.25rem;
+    }
+
+    .ghost-week-loading .ghost-note[data-timing='today'] {
+      display: flex;
+      grid-column: auto;
+      gap: var(--spacing-1-5);
+      block-size: 14.625rem;
+      padding: 10px;
+    }
+
+    .ghost-week-loading .ghost-note[data-timing='today'] .ghost-day {
+      align-self: start;
+      padding: var(--spacing-1-5);
+    }
+
+    .ghost-week-loading .ghost-note[data-timing='today'] .ghost-slot {
+      flex: 1;
+    }
+
+    .ghost-past {
+      block-size: 3.375rem;
+    }
+
+    .ghost-heading {
+      display: block;
+      block-size: 1.5rem;
+      margin: 18px 0 var(--spacing-0-5);
+    }
+  }
+
+  @keyframes ghost-pulse {
+    50% {
+      opacity: 0.7;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ghost-week.ghost-week-loading {
+      animation: none;
+    }
+  }
 }

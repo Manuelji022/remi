@@ -95,6 +95,26 @@
     flex: 1;
   }
 
+  /* Room for two digits, so the button keeps its width as the count lands. */
+  .planner-tools .button-count {
+    min-inline-size: calc(2ch + var(--spacing-4));
+  }
+
+  /* Server render of the pending page: the range keeps its line, blank. */
+  .planner-dateless .planner-week-range {
+    visibility: hidden;
+  }
+
+  /* Read out, not shown: the ghost week is what sighted people see. */
+  .planner-loading-status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   @media (min-width: 40rem) {
     .planner-week-nav {
       flex: none;
