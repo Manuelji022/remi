@@ -36,6 +36,18 @@
     animation: dialog-fade var(--duration-slow) var(--ease-out) both;
   }
 
+  /* A dismissal the user started: the surface and scrim leave on the mirror of
+     the entrance, a little faster. `useModalDialog` listens for the `-out`
+     name on the dialog itself. */
+  .dialog[data-closing] {
+    pointer-events: none;
+    animation: dialog-out var(--duration-base) var(--ease-out) forwards;
+  }
+
+  .dialog[data-closing]::backdrop {
+    animation: dialog-fade-out var(--duration-base) var(--ease-out) forwards;
+  }
+
   /* Title, body and actions sit 24 apart. Applied on [open] so the native
      closed state keeps its `display: none`. */
   .dialog-stack[open] {
@@ -77,6 +89,19 @@
     }
   }
 
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
+  @keyframes dialog-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
   @keyframes dialog-fade {
     from {
       opacity: 0;
@@ -113,6 +138,15 @@
     }
 
     .dialog::backdrop {
+      animation-duration: var(--duration-fade);
+    }
+
+    .dialog[data-closing] {
+      animation-name: dialog-fade-out;
+      animation-duration: var(--duration-fade);
+    }
+
+    .dialog[data-closing]::backdrop {
       animation-duration: var(--duration-fade);
     }
   }
