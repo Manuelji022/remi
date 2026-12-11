@@ -9,6 +9,7 @@ import { Header } from '#/app/layout/Header'
 import { NotFound } from '#/app/layout/NotFound'
 import { RouteError } from '#/app/layout/RouteError'
 import { ToastProvider } from '#/components/primitives'
+import { getSessionHint } from '#/features/auth/session-hint'
 import { I18nProvider, getLocaleFromPathname, useI18n } from '#/shared/i18n'
 
 import appCss from '../app/styles.css?url'
@@ -22,6 +23,10 @@ const PRELOADED_FONTS = [
 ]
 
 export const Route = createRootRoute({
+  // Read once, for the server-drawn page; the client session takes over after.
+  loader: () => getSessionHint(),
+  staleTime: Infinity,
+  shouldReload: false,
   head: () => ({
     meta: [
       {

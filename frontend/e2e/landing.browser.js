@@ -37,7 +37,6 @@ const copy = {
       sections: ['How it works', 'What you get', 'Questions'],
     },
     hero: {
-      eyebrow: 'Your week’s menu in 2 minutes',
       title: 'What’s for dinner? Already sorted.',
       lede: 'Jot down the dishes you already cook.',
       sundayDinner: 'Lentils',
@@ -99,7 +98,6 @@ const copy = {
       sections: ['Cómo funciona', 'Qué incluye', 'Preguntas'],
     },
     hero: {
-      eyebrow: 'Tu menú de la semana, en 2 minutos',
       title: '¿Qué comemos hoy? Ya está pensado.',
       lede: 'Apunta los platos que ya cocinas.',
       sundayDinner: 'Lentejas',
@@ -220,11 +218,11 @@ const sections = [
           'Log in fits alongside the logo and language link',
         ),
         check(
-          `(nav => nav?.getAttribute('aria-label') === ${JSON.stringify(nav.sectionsLabel)} && [...document.querySelectorAll('.site-header nav.header-sections a')].map(link => link.textContent.trim() + '>' + link.getAttribute('href')).join('|') === ${JSON.stringify(nav.sections.map((label, i) => `${label}>#${['how-it-works', 'what-you-get', 'faq'][i]}`).join('|'))})(${$('.site-header nav.header-sections')})`,
+          `(nav => nav?.getAttribute('aria-label') === ${JSON.stringify(nav.sectionsLabel)} && [...document.querySelectorAll('.site-header nav.header-sections a')].map(link => link.textContent.trim() + '>' + (link.pathname === location.pathname ? link.hash : link.getAttribute('href'))).join('|') === ${JSON.stringify(nav.sections.map((label, i) => `${label}>#${['how-it-works', 'what-you-get', 'faq'][i]}`).join('|'))})(${$('.site-header nav.header-sections')})`,
           'section links: named nav, translated, in-page hrefs',
         ),
         check(
-          `[...document.querySelectorAll('.site-header nav.header-sections a')].every(link => document.getElementById(link.getAttribute('href').slice(1))?.matches('main#main > section'))`,
+          `[...document.querySelectorAll('.site-header nav.header-sections a')].every(link => document.getElementById(link.hash.slice(1))?.matches('main#main > section'))`,
           'every section link has a target section',
         ),
         phone
@@ -242,8 +240,8 @@ const sections = [
       const { hero } = copy[locale]
       return [
         check(
-          `${text('h1')} === ${JSON.stringify(hero.title)} && ${text('.landing-hero-eyebrow')} === ${JSON.stringify(hero.eyebrow)}`,
-          'title and eyebrow',
+          `${text('h1')} === ${JSON.stringify(hero.title)} && !${$('.landing-hero-eyebrow')}`,
+          'title, and no eyebrow above it',
         ),
         check(
           `${text('.landing-hero-lede')}.startsWith(${JSON.stringify(hero.lede)}) && !${$('.landing-hero :is(a, button, .landing-hero-free)')}`,
@@ -955,7 +953,7 @@ await scenario('How it works header link lands below the header', [
   ['set', 'viewport', '1440', '900'],
   ['open', `${base}/es`],
   settled,
-  ['click', '.header-sections a[href="#how-it-works"]'],
+  ['click', '.header-sections a[href$="#how-it-works"]'],
   wait(
     `location.pathname === '/es' && location.hash === '#how-it-works' && ${rect('.landing-how-eyebrow')}.top >= ${rect('.site-header')}.bottom`,
   ),
@@ -988,6 +986,88 @@ await scenario('signed in, the landing header shows the account menu', [
     'account and language controls without the Log in button',
   ),
   ['eval', `sessionStorage.removeItem('landing:signedIn'); true`],
+])
+
+// The planner side (hidden there, opens signed in) is in the real stack:
+// e2e/real-stack/header-session-state.scenario.js.
+for (const [locale, path, label] of [
+  ['en', '/', 'Weekly menu'],
+  ['es', '/es', 'Menú semanal'],
+]) {
+  await scenario(`header Weekly menu link, ${locale}: signed in only, fits at 320`, [
+    ['set', 'viewport', '320', '740'],
+    ['open', `${base}${path}`],
+    settled,
+    check(`!${$('.header-planner')}`, 'no planner link signed out'),
+    ['eval', `sessionStorage.setItem('landing:signedIn', 'true'); true`],
+    ['open', `${base}${path}`],
+    wait(`${$('.header-avatar')}`),
+    check(
+      `${$('.header-planner')}.tagName === 'A' && ${href('.header-planner')} === '${locale === 'es' ? '/es' : ''}/weekly-menu-planner' && ${text('.header-planner')} === '${label}'`,
+      'a localized link to the planner',
+    ),
+    check(
+      `${$('.header-planner')}.nextElementSibling === ${$('.header-avatar')}`,
+      'just before the avatar',
+    ),
+    check(
+      `document.documentElement.scrollWidth <= innerWidth && ${rect('.header-inner')}.height <= 56 && ${rect('.header-planner')}.right <= ${rect('.header-avatar')}.left && ${rect('.header-logo')}.right <= ${rect(languageLink)}.left`,
+      'header fits on one line without overlap',
+    ),
+    ['screenshot', `e2e/artifacts/landing/header-planner-${locale}-320.png`],
+    ['eval', `sessionStorage.removeItem('landing:signedIn'); true`],
+  ])
+}
+
+// The server only sees whether a session cookie is present (any value), so a
+// synthetic cookie is enough for the server-drawn header.
+const serverHeader = (path) =>
+  `fetch(${JSON.stringify(path)}).then(async response => { const page = new DOMParser().parseFromString(await response.text(), 'text/html'), auth = page.querySelector('.header-auth'); return { vary: response.headers.get('vary') ?? '', pending: auth?.getAttribute('data-pending') ?? null, link: page.querySelector('.header-planner')?.getAttribute('href') ?? null, login: Boolean(page.querySelector('.header-login')) } })`
+const checkAsync = (condition, message) => [
+  'eval',
+  `(async () => { if (!(${condition})) throw new Error(${JSON.stringify(message)}); return true })()`,
+]
+const expectServerHeader = (path, expected, message) =>
+  checkAsync(
+    `await ${serverHeader(path)}.then(got => ${JSON.stringify(expected)}.every(([key, value]) => key === 'vary' ? /cookie/i.test(got.vary) : got[key] === value))`,
+    message,
+  )
+// Layout shifts so far whose moved node is in the header.
+// Buffered entries arrive asynchronously, and the callback never runs when
+// there are none, so collect for a moment and then stop.
+const headerShifts = `new Promise(resolve => { const entries = [], observer = new PerformanceObserver(list => entries.push(...list.getEntries())); observer.observe({ type: 'layout-shift', buffered: true }); setTimeout(() => { entries.push(...observer.takeRecords()); observer.disconnect(); resolve(entries.flatMap(entry => entry.sources.filter(source => source.node?.closest?.('.site-header')).map(source => source.node.className || source.node.nodeName))) }, 500) })`
+
+await scenario('server-drawn header: signed-out shape without a session cookie', [
+  ['cookies', 'clear'],
+  ['open', `${base}/`],
+  settled,
+  expectServerHeader('/', [['vary'], ['pending', null], ['link', null], ['login', false]], 'pending, no link, no avatar reserved, varies on Cookie'),
+])
+
+for (const [locale, path, width] of [
+  ['en', '/', '320'],
+  ['es', '/es', '1440'],
+]) {
+  await scenario(`with a session cookie, ${locale} ${width}: header drawn signed in, nothing in it moves`, [
+    ['set', 'viewport', width, '900'],
+    ['cookies', 'set', 'better-auth.session_token', 'synthetic', '--url', base, '--httpOnly'],
+    ['eval', `sessionStorage.setItem('landing:signedIn', 'true'); true`],
+    expectServerHeader(path, [['vary'], ['pending', 'avatar'], ['link', `${locale === 'es' ? '/es' : ''}/weekly-menu-planner`], ['login', false]], 'server draws the link and reserves the avatar'),
+    ['open', `${base}${path}`],
+    wait(`${$('.header-avatar')}`),
+    settled,
+    checkAsync(`await ${headerShifts}.then(nodes => nodes.length === 0)`, 'no layout shift inside the header'),
+    ['eval', `sessionStorage.removeItem('landing:signedIn'); true`],
+    ['cookies', 'clear'],
+  ])
+}
+
+await scenario('with a session cookie, other public pages draw the signed-in shape', [
+  ['cookies', 'set', 'better-auth.session_token', 'synthetic', '--url', base, '--httpOnly'],
+  // The planner itself (which never shows the link) is checked in the real
+  // stack: here the database points nowhere.
+  expectServerHeader('/no-such-page', [['pending', 'avatar'], ['link', '/weekly-menu-planner']], 'other public pages draw the signed-in shape too'),
+  ['cookies', 'clear'],
 ])
 
 for (const [selector, path] of [
