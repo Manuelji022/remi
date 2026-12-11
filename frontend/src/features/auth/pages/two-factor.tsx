@@ -6,6 +6,7 @@ import {
   Button,
   Checkbox,
   Field,
+  Icon,
   TextLink,
 } from '#/components/primitives'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
@@ -123,11 +124,6 @@ export function TwoFactorPage() {
             {t('auth.signupOtpCopy')}
           </Banner>
         ) : null}
-        {error ? (
-          <Banner announce className="auth-banner" tone="error">
-            {error}
-          </Banner>
-        ) : null}
 
         <Field hint={t('auth.otpHint')} label={t('auth.otpCode')}>
           <OtpInput name="code" onValueChange={setCode} required value={code} />
@@ -159,8 +155,19 @@ export function TwoFactorPage() {
               onClick={sendOtp}
               variant="inline"
             >
-              {isSending ? t('auth.otpSending') : t('auth.otpResend')}
+              {/* Both labels share one cell, so the link keeps one width. */}
+              <span aria-hidden={isSending}>{t('auth.otpResend')}</span>
+              <span aria-hidden={!isSending}>{t('auth.otpSending')}</span>
             </TextLink>
+          </p>
+          {/* Always here: a late error fills it and moves nothing above. */}
+          <p className="auth-form-error" role="alert">
+            {error ? (
+              <>
+                <Icon name="error" size="sm" />
+                {error}
+              </>
+            ) : null}
           </p>
         </div>
       </form>

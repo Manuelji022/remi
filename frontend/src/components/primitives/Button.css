@@ -180,6 +180,10 @@
     color: var(--color-text-primary);
   }
 
+  .button-count-hidden {
+    visibility: hidden;
+  }
+
   .button-icon-only {
     inline-size: var(--button-size, var(--size-control));
     padding-inline: 0;

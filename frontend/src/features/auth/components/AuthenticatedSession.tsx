@@ -40,9 +40,13 @@ function useSessionExpired(expiresAt: number | undefined) {
 export function AuthenticatedSession({
   user,
   children,
+  pending = null,
 }: {
   user: AuthenticatedUser
   children: ReactNode
+  /** Holds the page's space while the session is being checked. It is shown
+   *  before the user is verified, so it must never contain user data. */
+  pending?: ReactNode
 }) {
   const {
     data: session,
@@ -168,6 +172,6 @@ export function AuthenticatedSession({
       </main>
     )
   }
-  if (!hasChecked || isPending || !matchesUser || !hasValidated) return null
+  if (!hasChecked || isPending || !matchesUser || !hasValidated) return pending
   return children
 }

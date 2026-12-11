@@ -5,6 +5,7 @@ import {
   privateSessionHeaders,
   requireAuthenticatedUser,
 } from '#/features/auth/require-authenticated-user'
+import { PlannerSkeleton } from '#/features/weekly-menu/components/PlannerSkeleton'
 import { WeeklyMenuPlanner } from '#/features/weekly-menu/pages/WeeklyMenuPlanner'
 
 // Loose, so the other params the planner reads (`mock`) stay in the address.
@@ -23,7 +24,10 @@ export const Route = createFileRoute('/{-$locale}/weekly-menu-planner')({
 function WeeklyMenuPlannerRoute() {
   const { authenticatedUser } = Route.useRouteContext()
   return (
-    <AuthenticatedSession user={authenticatedUser}>
+    <AuthenticatedSession
+      user={authenticatedUser}
+      pending={<PlannerSkeleton />}
+    >
       <WeeklyMenuPlanner userId={authenticatedUser.id} />
     </AuthenticatedSession>
   )
