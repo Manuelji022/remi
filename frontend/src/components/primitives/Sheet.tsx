@@ -75,9 +75,12 @@ export function Sheet({
 
   function moveDrag(event: PointerEvent<HTMLElement>) {
     if (!drag.current) return
-    // Dragging up does nothing: no detents, no full-screen state.
-    const dy = Math.max(0, event.clientY - drag.current.y)
-    ref.current?.style.setProperty('--sheet-drag', `${dy}px`)
+    // Down follows the finger. Up resists (100px moves the sheet 20px) and
+    // never dismisses: no detents, no full-screen state. The transform is set
+    // on the dialog itself, so nothing inside it restyles.
+    const dy = event.clientY - drag.current.y
+    const offset = dy >= 0 ? dy : -Math.sqrt(-dy) * 2
+    if (ref.current) ref.current.style.translate = `0 ${offset}px`
   }
 
   function endDrag(event: PointerEvent<HTMLElement>) {
@@ -91,17 +94,17 @@ export function Sheet({
     if (dy > dialog.offsetHeight * DISMISS_FRACTION || speed > FLICK_SPEED) {
       // Slide the rest of the way out, then ask. The owner may refuse (unsaved
       // input), so the sheet springs back when it stays.
-      dialog.style.setProperty('--sheet-drag', '100%')
+      dialog.style.translate = '0 100%'
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
       closeTimer.current = window.setTimeout(
         () => {
-          dialog.style.removeProperty('--sheet-drag')
+          dialog.style.translate = ''
           onDismiss()
         },
         reduced.matches ? 0 : 200,
       )
     } else {
-      dialog.style.removeProperty('--sheet-drag')
+      dialog.style.translate = ''
     }
   }
 
