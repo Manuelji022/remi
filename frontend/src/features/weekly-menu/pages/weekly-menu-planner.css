@@ -372,13 +372,22 @@
     block-size: var(--size-dot);
     border-radius: var(--radius-pill);
     background: var(--color-bg-fill-hover);
+    /* The track clips the sliding fill at its ends. */
+    overflow: hidden;
   }
 
   .shopping-ticket-fill {
+    inline-size: 100%;
     block-size: 100%;
     border-radius: inherit;
     background: var(--color-basil-500);
-    transition: inline-size var(--duration-base) var(--ease-out);
+    /* Slides in from the inline-start edge, so the rounded cap stays round. */
+    transform: translateX(calc((var(--progress, 0) - 1) * 100%));
+    transition: transform var(--duration-base) var(--ease-out);
+
+    &:dir(rtl) {
+      transform: translateX(calc((1 - var(--progress, 0)) * 100%));
+    }
   }
 
   .shopping-ticket-list {
