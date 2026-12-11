@@ -37,7 +37,6 @@ export function PlannerHeader(props: PlannerHeaderProps) {
       : weekOffset < 0
         ? 'planner.weekKickerPast'
         : 'planner.weekKickerFuture'
-  const hasAction = (count: number) => (count > 0 ? count : undefined)
 
   return (
     <div className="planner-controls">
@@ -127,7 +126,8 @@ export function PlannerHeader(props: PlannerHeaderProps) {
         </Button>
         <Button
           leadingIcon="shopping-list"
-          count={hasAction(props.shoppingCount)}
+          // `null` holds the badge's space, so the toolbar never moves.
+          count={props.shoppingCount > 0 ? props.shoppingCount : null}
           countTone="pop"
           aria-haspopup="dialog"
           aria-expanded={props.isShoppingOpen}
