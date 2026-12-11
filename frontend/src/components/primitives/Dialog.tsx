@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { useModalDialog } from './useModalDialog'
+import { DismissContext, useModalDialog } from './useModalDialog'
 import './Dialog.css'
 import type { CSSProperties, ReactNode } from 'react'
 
@@ -65,7 +65,7 @@ export function Dialog({
   labelledBy,
   describedBy,
 }: DialogProps) {
-  const { ref, onCancel } = useModalDialog({
+  const { ref, onCancel, requestDismiss } = useModalDialog({
     onDismiss,
     dismissDisabled,
     returnFocusTo,
@@ -85,29 +85,31 @@ export function Dialog({
     .join(' ')
 
   return (
-    <dialog
-      ref={ref}
-      role={tone === 'destructive' ? 'alertdialog' : undefined}
-      aria-labelledby={titleId}
-      aria-describedby={descriptionId}
-      className={classes || undefined}
-      style={style}
-      onCancel={onCancel}
-    >
-      {hasAnatomy && (
-        <header className="dialog-header">
-          <h2 id={titleId} className="dialog-title">
-            {title}
-          </h2>
-          {description && (
-            <p id={descriptionId} className="dialog-description">
-              {description}
-            </p>
-          )}
-        </header>
-      )}
-      {children}
-      {actions && <footer className="dialog-footer">{actions}</footer>}
-    </dialog>
+    <DismissContext.Provider value={requestDismiss}>
+      <dialog
+        ref={ref}
+        role={tone === 'destructive' ? 'alertdialog' : undefined}
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+        className={classes || undefined}
+        style={style}
+        onCancel={onCancel}
+      >
+        {hasAnatomy && (
+          <header className="dialog-header">
+            <h2 id={titleId} className="dialog-title">
+              {title}
+            </h2>
+            {description && (
+              <p id={descriptionId} className="dialog-description">
+                {description}
+              </p>
+            )}
+          </header>
+        )}
+        {children}
+        {actions && <footer className="dialog-footer">{actions}</footer>}
+      </dialog>
+    </DismissContext.Provider>
   )
 }

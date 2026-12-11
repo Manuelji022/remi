@@ -10,7 +10,7 @@ import {
 import { useI18n } from '#/shared/i18n'
 import { Button } from './Button'
 import { Sheet } from './Sheet'
-import { useModalDialog } from './useModalDialog'
+import { DismissContext, useModalDialog } from './useModalDialog'
 import './Drawer.css'
 import type { ReactNode } from 'react'
 import type { SheetProps } from './Sheet'
@@ -91,51 +91,53 @@ function DrawerSurface({
   }, [])
 
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby={titleId}
-      aria-describedby={descriptionId}
-      className={['drawer', className].filter(Boolean).join(' ')}
-      onCancel={onCancel}
-      // A click on the scrim lands on the dialog itself, not on its content.
-      onClick={(event) => {
-        if (event.target === event.currentTarget) requestDismiss()
-      }}
-    >
-      <header className="drawer-header">
-        <div className="drawer-heading">
-          <h2
-            id={titleId}
-            ref={titleRef}
-            tabIndex={-1}
-            className="drawer-title"
-          >
-            {title}
-          </h2>
-          {description && (
-            <p id={descriptionId} className="drawer-description">
-              {description}
-            </p>
-          )}
-        </div>
-        <Button
-          className="drawer-close"
-          variant="ghost"
-          iconOnly
-          icon="close"
-          aria-label={closeLabel ?? t('common.close')}
-          disabled={dismissDisabled}
-          onClick={requestDismiss}
-        />
-      </header>
-      <div className="drawer-body">{children}</div>
-      {actions && (
-        // The owner passes the Sheet order (main action first). The Drawer
-        // puts it last, in the DOM too, so Tab follows what the eye sees.
-        <footer className="drawer-footer">
-          {flattenActions(actions).reverse()}
-        </footer>
-      )}
-    </dialog>
+    <DismissContext.Provider value={requestDismiss}>
+      <dialog
+        ref={ref}
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+        className={['drawer', className].filter(Boolean).join(' ')}
+        onCancel={onCancel}
+        // A click on the scrim lands on the dialog itself, not on its content.
+        onClick={(event) => {
+          if (event.target === event.currentTarget) requestDismiss()
+        }}
+      >
+        <header className="drawer-header">
+          <div className="drawer-heading">
+            <h2
+              id={titleId}
+              ref={titleRef}
+              tabIndex={-1}
+              className="drawer-title"
+            >
+              {title}
+            </h2>
+            {description && (
+              <p id={descriptionId} className="drawer-description">
+                {description}
+              </p>
+            )}
+          </div>
+          <Button
+            className="drawer-close"
+            variant="ghost"
+            iconOnly
+            icon="close"
+            aria-label={closeLabel ?? t('common.close')}
+            disabled={dismissDisabled}
+            onClick={requestDismiss}
+          />
+        </header>
+        <div className="drawer-body">{children}</div>
+        {actions && (
+          // The owner passes the Sheet order (main action first). The Drawer
+          // puts it last, in the DOM too, so Tab follows what the eye sees.
+          <footer className="drawer-footer">
+            {flattenActions(actions).reverse()}
+          </footer>
+        )}
+      </dialog>
+    </DismissContext.Provider>
   )
 }

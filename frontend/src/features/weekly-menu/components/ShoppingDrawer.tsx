@@ -1,5 +1,10 @@
 import { useState } from 'react'
-import { Button, Checkbox, Drawer, EmptyState } from '#/components/primitives'
+import {
+  Checkbox,
+  DismissButton,
+  Drawer,
+  EmptyState,
+} from '#/components/primitives'
 import type { ShoppingLine } from '#/features/weekly-menu/shopping'
 import { useI18n } from '#/shared/i18n'
 
@@ -59,9 +64,7 @@ export function ShoppingDrawer({
       closeLabel={t('planner.shoppingClose')}
       onDismiss={onClose}
       actions={
-        <Button variant="ghost" onClick={onClose}>
-          {t('common.close')}
-        </Button>
+        <DismissButton variant="ghost">{t('common.close')}</DismissButton>
       }
     >
       {total === 0 ? (

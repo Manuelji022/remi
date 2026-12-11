@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { Banner, Button, Dialog, Sheet } from '#/components/primitives'
+import {
+  Banner,
+  Button,
+  Dialog,
+  DismissButton,
+  Sheet,
+} from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
 import type { Recipe, RecipeInput } from '#/features/recipes/recipe'
 import { useRecipeForm } from '../hooks/useRecipeForm'
@@ -66,13 +72,9 @@ export function RecipeSheet({
                 {t('recipeForm.delete')}
               </Button>
             )}
-            <Button
-              disabled={isSaving || isDeleting}
-              onClick={requestClose}
-              variant="ghost"
-            >
+            <DismissButton disabled={isSaving || isDeleting} variant="ghost">
               {t(form.isDirty ? 'common.cancel' : 'common.close')}
-            </Button>
+            </DismissButton>
           </>
         }
       >
@@ -87,12 +89,9 @@ export function RecipeSheet({
           onDismiss={() => setDeleteState('closed')}
           actions={
             <>
-              <Button
-                disabled={isDeleting}
-                onClick={() => setDeleteState('closed')}
-              >
+              <DismissButton disabled={isDeleting}>
                 {t('recipeForm.keepRecipe')}
-              </Button>
+              </DismissButton>
               <Button
                 variant="danger"
                 disabled={isDeleting}
@@ -117,9 +116,9 @@ export function RecipeSheet({
           onDismiss={() => setConfirmingDiscard(false)}
           actions={
             <>
-              <Button onClick={() => setConfirmingDiscard(false)}>
+              <DismissButton>
                 {t('preferences.keepEditingRecipe')}
-              </Button>
+              </DismissButton>
               <Button variant="danger" onClick={onClose}>
                 {t('preferences.discardRecipe')}
               </Button>
