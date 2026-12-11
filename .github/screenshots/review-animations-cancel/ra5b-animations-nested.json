@@ -1,0 +1,264 @@
+{
+ "recipe-delete-keep-nm": {
+  "animationEndsOnDialog": 1,
+  "anims": [
+   {
+    "duration": 200,
+    "easing": "linear",
+    "keyframes": [
+     {
+      "offset": 0,
+      "opacity": "1",
+      "scale": "none"
+     },
+     {
+      "offset": 1,
+      "opacity": "0",
+      "scale": "0.96"
+     }
+    ],
+    "name": "dialog-out",
+    "pseudo": null
+   },
+   {
+    "duration": 200,
+    "easing": "linear",
+    "keyframes": [
+     {
+      "offset": 0,
+      "opacity": "1"
+     },
+     {
+      "offset": 1,
+      "opacity": "0"
+     }
+    ],
+    "name": "dialog-fade-out",
+    "pseudo": "::backdrop"
+   }
+  ],
+  "closingAttr": true,
+  "focus": "_r_1_",
+  "handlerCalls": {},
+  "ms": 458,
+  "openDialogsLeft": 1,
+  "unmounted": true
+ },
+ "recipe-discard-keep-nm": {
+  "animationEndsOnDialog": 1,
+  "anims": [
+   {
+    "duration": 200,
+    "easing": "linear",
+    "keyframes": [
+     {
+      "offset": 0,
+      "opacity": "1",
+      "scale": "none"
+     },
+     {
+      "offset": 1,
+      "opacity": "0",
+      "scale": "0.96"
+     }
+    ],
+    "name": "dialog-out",
+    "pseudo": null
+   },
+   {
+    "duration": 200,
+    "easing": "linear",
+    "keyframes": [
+     {
+      "offset": 0,
+      "opacity": "1"
+     },
+     {
+      "offset": 1,
+      "opacity": "0"
+     }
+    ],
+    "name": "dialog-fade-out",
+    "pseudo": "::backdrop"
+   }
+  ],
+  "closingAttr": true,
+  "focus": "_r_1_",
+  "handlerCalls": {},
+  "ms": 456,
+  "openDialogsLeft": 1,
+  "unmounted": true
+ },
+ "recipe-delete-keep-rm": {
+  "animationEndsOnDialog": 1,
+  "anims": [
+   {
+    "duration": 200,
+    "easing": "linear",
+    "keyframes": [
+     {
+      "offset": 0,
+      "opacity": "1"
+     },
+     {
+      "offset": 1,
+      "opacity": "0"
+     }
+    ],
+    "name": "dialog-fade-out",
+    "pseudo": null
+   },
+   {
+    "duration": 200,
+    "easing": "linear",
+    "keyframes": [
+     {
+      "offset": 0,
+      "opacity": "1"
+     },
+     {
+      "offset": 1,
+      "opacity": "0"
+     }
+    ],
+    "name": "dialog-fade-out",
+    "pseudo": "::backdrop"
+   }
+  ],
+  "closingAttr": true,
+  "focus": "_r_1_",
+  "handlerCalls": {},
+  "ms": 469,
+  "openDialogsLeft": 1,
+  "unmounted": true
+ },
+ "recipe-discard-keep-rm": {
+  "animationEndsOnDialog": 1,
+  "anims": [
+   {
+    "duration": 200,
+    "easing": "linear",
+    "keyframes": [
+     {
+      "offset": 0,
+      "opacity": "1"
+     },
+     {
+      "offset": 1,
+      "opacity": "0"
+     }
+    ],
+    "name": "dialog-fade-out",
+    "pseudo": null
+   },
+   {
+    "duration": 200,
+    "easing": "linear",
+    "keyframes": [
+     {
+      "offset": 0,
+      "opacity": "1"
+     },
+     {
+      "offset": 1,
+      "opacity": "0"
+     }
+    ],
+    "name": "dialog-fade-out",
+    "pseudo": "::backdrop"
+   }
+  ],
+  "closingAttr": true,
+  "focus": "_r_1_",
+  "handlerCalls": {},
+  "ms": 459,
+  "openDialogsLeft": 1,
+  "unmounted": true
+ },
+ "mid-generate": {
+  "anims": [
+   {
+    "duration": 200,
+    "easing": "linear",
+    "keyframes": [
+     {
+      "offset": 0,
+      "opacity": "1",
+      "scale": "none"
+     },
+     {
+      "offset": 1,
+      "opacity": "0",
+      "scale": "0.96"
+     }
+    ],
+    "name": "dialog-out",
+    "pseudo": null
+   },
+   {
+    "duration": 200,
+    "easing": "linear",
+    "keyframes": [
+     {
+      "offset": 0,
+      "opacity": "1"
+     },
+     {
+      "offset": 1,
+      "opacity": "0"
+     }
+    ],
+    "name": "dialog-fade-out",
+    "pseudo": "::backdrop"
+   }
+  ],
+  "closingAttr": true,
+  "mid": {
+   "opacity": "0.122826",
+   "scale": "0.964913",
+   "translate": "none"
+  }
+ },
+ "mid-shopping-footer": {
+  "anims": [
+   {
+    "duration": 200,
+    "easing": "linear",
+    "keyframes": [
+     {
+      "offset": 0,
+      "translate": "none"
+     },
+     {
+      "offset": 1,
+      "translate": "100%"
+     }
+    ],
+    "name": "drawer-out",
+    "pseudo": null
+   },
+   {
+    "duration": 200,
+    "easing": "linear",
+    "keyframes": [
+     {
+      "offset": 0,
+      "opacity": "1"
+     },
+     {
+      "offset": 1,
+      "opacity": "0"
+     }
+    ],
+    "name": "drawer-fade-out",
+    "pseudo": "::backdrop"
+   }
+  ],
+  "closingAttr": true,
+  "mid": {
+   "opacity": "1",
+   "scale": "none",
+   "translate": "87.7174%"
+  }
+ }
+}

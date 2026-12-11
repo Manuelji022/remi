@@ -1,4 +1,4 @@
-import { Button } from '#/components/primitives'
+import { Button, DismissButton } from '#/components/primitives'
 import { Dialog } from '#/components/primitives/Dialog'
 import { useI18n } from '#/shared/i18n'
 
@@ -23,9 +23,9 @@ export function GenerateAnotherDialog({
       onDismiss={onCancel}
       actions={
         <>
-          <Button variant="secondary" onClick={onCancel}>
+          <DismissButton variant="secondary">
             {t('common.cancel')}
-          </Button>
+          </DismissButton>
           <Button variant="brand" onClick={onConfirm}>
             {t('planner.aiGenerateAnother')}
           </Button>
