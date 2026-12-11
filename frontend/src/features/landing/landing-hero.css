@@ -269,9 +269,15 @@
     }
   }
 
+  /* Unrolls from the top edge. A clip, so the paper is never squashed; `to`
+     is spelled out because `inset()` does not interpolate with `none`. */
   @keyframes landing-hero-tape {
     from {
-      scale: 1 0;
+      clip-path: inset(0 0 100% 0);
+    }
+
+    to {
+      clip-path: inset(0);
     }
   }
 }
