@@ -156,14 +156,20 @@
     content: ' ';
   }
 
-  /* A banner that shows up later fades in. Reduced motion zeroes the duration. */
+  /* A banner that shows up later fades in, under reduced motion too. */
   .banner-live {
-    animation: banner-in var(--duration-base) var(--ease-standard);
+    animation: banner-in var(--duration-base) var(--ease-out);
   }
 
   @keyframes banner-in {
     from {
       opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .banner-live {
+      animation-duration: var(--duration-fade);
     }
   }
 }

@@ -229,7 +229,7 @@
   @media (prefers-reduced-motion: reduce) {
     .landing-hero-copy,
     .landing-hero-notes {
-      animation: landing-fade 200ms var(--ease-out) backwards;
+      animation: landing-fade var(--duration-fade) var(--ease-out) backwards;
     }
   }
 

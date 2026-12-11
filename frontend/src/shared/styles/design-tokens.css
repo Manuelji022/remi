@@ -164,9 +164,10 @@
 
     /* --- Motion --- */
     --duration-fast: 120ms; /* hover, press, tick */
-    --duration-base: 200ms; /* menus, tabs, reduced-motion fades */
+    --duration-base: 200ms; /* menus, tabs */
     --duration-slow: 320ms; /* sheets, dialogs */
     --duration-gesture: 450ms;
+    --duration-fade: 200ms; /* reduced-motion fades; never zeroed */
     --duration-loader: 1400ms; /* the only looping motion */
     --duration-toast: 3000ms; /* toast without an action */
     --duration-toast-action: 5000ms; /* toast with an action (Undo) */
