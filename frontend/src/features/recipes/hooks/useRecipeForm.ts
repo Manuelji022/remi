@@ -5,12 +5,13 @@ import {
   MEAL_SLOTS,
   RECIPE_NAME_MAX_LENGTH,
   recipeInputSchema,
-  recipeQuantityDraftSchema,
 } from '#/features/recipes/recipe'
 import type { MealSlot, Recipe, RecipeInput } from '#/features/recipes/recipe'
+import { useI18n } from '#/shared/i18n'
 import {
   buildRecipeIngredients,
   getEmptyRecipeIngredient,
+  parseRecipeQuantity,
   toRecipeIngredientDrafts,
 } from '../components/recipe-form-utils'
 import type { RecipeIngredientDraft } from '../components/recipe-form-utils'
@@ -23,10 +24,11 @@ export function useRecipeForm(
   onSave: (recipe: RecipeInput) => Promise<void>,
   recipe?: Recipe,
 ) {
+  const { locale } = useI18n()
   const [initial] = useState(() => ({
     name: recipe?.name ?? '',
     slots: recipe?.slots ?? DEFAULT_SLOTS,
-    ingredients: toRecipeIngredientDrafts(recipe?.ingredients ?? []),
+    ingredients: toRecipeIngredientDrafts(recipe?.ingredients ?? [], locale),
   }))
   const [name, setName] = useState(initial.name)
   const [slots, setSlots] = useState(initial.slots)
@@ -37,8 +39,8 @@ export function useRecipeForm(
     Boolean(recipe?.ingredients.length),
   )
   const submissionInFlight = useRef(false)
-  const hasInvalidQuantity = ingredients.some(
-    ({ quantity }) => !recipeQuantityDraftSchema.safeParse(quantity).success,
+  const hasInvalidQuantity = ingredients.some((row) =>
+    Number.isNaN(parseRecipeQuantity(row)),
   )
   // maxLength only limits typing: an older name can arrive over the limit.
   const nameTooLong = name.trim().length > RECIPE_NAME_MAX_LENGTH
