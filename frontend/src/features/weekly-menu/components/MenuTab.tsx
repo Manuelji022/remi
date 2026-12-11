@@ -89,6 +89,8 @@ export function MenuTab({
     <div className="planner-menu-tab">
       <div
         className="planner-day-grid"
+        // The CSS picks the row shapes from the number of days in the stack.
+        data-past={isStacked ? pastCount : undefined}
         // With four notes or fewer to show, the stacked board has room.
         data-stacked={
           isStacked ? (pastCount >= 3 ? 'roomy' : 'compact') : undefined
