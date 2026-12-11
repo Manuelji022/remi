@@ -1,0 +1,67 @@
+{
+ "busy-during-exit-sheet": {
+  "counts": {},
+  "stillOpen": true,
+  "closingAttr": false,
+  "watch": {
+   "log": [
+    "add",
+    "remove"
+   ],
+   "starts": [
+    "sheet-out",
+    "sheet-in"
+   ]
+  }
+ },
+ "busy-during-exit-dialog": {
+  "counts": {},
+  "stillOpen": true,
+  "closingAttr": false,
+  "watch": {
+   "log": [
+    "add",
+    "remove"
+   ],
+   "starts": [
+    "dialog-out",
+    "dialog-in"
+   ]
+  }
+ },
+ "refused-no-replay": {
+  "counts": {
+   "sheet": 1
+  },
+  "stillOpen": true,
+  "closingAttr": false,
+  "watch": {
+   "log": [
+    "add",
+    "remove"
+   ],
+   "starts": [
+    "sheet-out",
+    "sheet-in"
+   ]
+  },
+  "animationsNow": [
+   "sheet-in"
+  ]
+ },
+ "escape-mid-drag-far-release": {
+  "counts": {
+   "sheet": 1
+  },
+  "connected": false,
+  "watch": {
+   "log": [
+    "add"
+   ],
+   "starts": [
+    "sheet-out"
+   ]
+  },
+  "focusOnOpener": true
+ }
+}
