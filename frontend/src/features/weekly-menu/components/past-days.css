@@ -175,4 +175,114 @@
       background: var(--color-bg-fill-hover);
     }
   }
+
+  /* Opening and closing the stack (MenuTab starts the view transition). The
+     closed stack and Monday's note share a name, so one becomes the other;
+     the other past notes come out from under it and go back in. */
+  .past-days:not([data-open]) {
+    view-transition-name: planner-day-0;
+    view-transition-class: past-note;
+  }
+
+  .past-days[data-open] {
+    view-transition-name: planner-past-line;
+  }
+
+  /* Notes that stay on the board move to their new place. */
+  :root[data-past-days-transition]::view-transition-group(*) {
+    z-index: 1;
+    animation-duration: var(--duration-base);
+    animation-timing-function: var(--ease-in-out);
+  }
+
+  /* Past notes pass under today's and the rest, never over them. */
+  :root[data-past-days-transition]::view-transition-group(root),
+  :root[data-past-days-transition]::view-transition-group(*.past-note) {
+    z-index: 0;
+  }
+
+  /* Their text reflows at the new width, so the two layouts swap quickly
+     and never show together for long. */
+  :root[data-past-days-transition]::view-transition-old(*),
+  :root[data-past-days-transition]::view-transition-new(*) {
+    animation-duration: var(--duration-fast);
+  }
+
+  /* The stack sits to the notes' start side on the board, above them on
+     phone. */
+  :root[data-past-days-transition] {
+    --past-note-from: -40% 0;
+  }
+
+  @media (max-width: 39.999rem) {
+    :root[data-past-days-transition] {
+      --past-note-from: 0 -40%;
+    }
+  }
+
+  :root[data-past-days-transition]::view-transition-new(*):only-child {
+    animation: past-note-out var(--duration-base) var(--ease-out) backwards;
+  }
+
+  /* Fanned out one after another, in reading order. */
+  :root[data-past-days-transition]::view-transition-new(
+      planner-day-2
+    ):only-child {
+    animation-delay: var(--stagger);
+  }
+
+  :root[data-past-days-transition]::view-transition-new(
+      planner-day-3
+    ):only-child {
+    animation-delay: calc(var(--stagger) * 2);
+  }
+
+  :root[data-past-days-transition]::view-transition-new(
+      planner-day-4
+    ):only-child {
+    animation-delay: calc(var(--stagger) * 3);
+  }
+
+  :root[data-past-days-transition]::view-transition-new(
+      planner-day-5
+    ):only-child {
+    animation-delay: calc(var(--stagger) * 4);
+  }
+
+  /* Going back in is quicker than coming out, and all at once. */
+  :root[data-past-days-transition]::view-transition-old(*):only-child {
+    animation: past-note-in var(--duration-fast) var(--ease-out) forwards;
+  }
+
+  /* Reduced motion: nothing moves; the board crossfades. The durations are
+     0ms here, so the fade uses the codebase's literal 200ms. */
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-past-days-transition] .past-days,
+    :root[data-past-days-transition] .planner-day-grid > [id] {
+      view-transition-name: none !important;
+    }
+
+    :root[data-past-days-transition]::view-transition-old(root),
+    :root[data-past-days-transition]::view-transition-new(root) {
+      animation-duration: 200ms;
+      animation-timing-function: var(--ease-out);
+    }
+  }
+}
+
+/* A note slides out from under the stack, and back under it. */
+@keyframes past-note-out {
+  from {
+    opacity: 0;
+    translate: var(--past-note-from);
+    scale: 0.95;
+  }
+}
+
+@keyframes past-note-in {
+  to {
+    opacity: 0;
+    translate: var(--past-note-from);
+    scale: 0.95;
+  }
 }
