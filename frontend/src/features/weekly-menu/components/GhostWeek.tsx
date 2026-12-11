@@ -31,6 +31,7 @@ export function GhostWeek({
     <div
       aria-hidden="true"
       className={loading ? 'ghost-week ghost-week-loading' : 'ghost-week'}
+      data-past={isStacked ? pastCount : undefined}
       data-stacked={
         isStacked ? (pastCount >= 3 ? 'roomy' : 'compact') : undefined
       }
