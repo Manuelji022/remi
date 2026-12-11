@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Banner, Button, Field, Icon, Input } from '#/components/primitives'
+import { Button, Field, Icon, Input } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
 import { MEAL_SLOTS, RECIPE_NAME_MAX_LENGTH } from '#/features/recipes/recipe'
 import type { useRecipeForm } from '../hooks/useRecipeForm'
@@ -24,8 +24,11 @@ export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
     if (saved) nameRef.current?.focus()
   }, [saved])
 
+  // A failed save is said here too: under Save, so nothing above it moves.
   let status = ''
-  if (!form.name.trim()) {
+  if (form.saveFailed) {
+    status = t('recipeForm.saveError')
+  } else if (!form.name.trim()) {
     status = saved
       ? t('recipeForm.saved', { name: saved.name })
       : t('recipeForm.nameMissing')
@@ -96,12 +99,6 @@ export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
         onOpen={form.openIngredients}
       />
 
-      {form.saveFailed && (
-        <Banner announce tone="error">
-          {t('recipeForm.saveError')}
-        </Banner>
-      )}
-
       <div className="recipe-form-submit">
         <Button
           className="recipe-form-save"
@@ -118,7 +115,12 @@ export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
         <p className="recipe-form-enter">
           {t('recipeForm.orPress')} <kbd>Enter ↵</kbd>
         </p>
-        <p className="recipe-form-status" role="status">
+        <p
+          className="recipe-form-status"
+          data-tone={form.saveFailed ? 'error' : undefined}
+          role="status"
+        >
+          {form.saveFailed && <Icon name="error" size="sm" />}
           {status}
         </p>
       </div>

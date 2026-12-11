@@ -191,7 +191,32 @@
   }
 
   .auth-resend .auth-link {
+    display: inline-grid;
+    justify-items: center;
     font-weight: var(--font-weight-semibold);
+  }
+
+  .auth-resend .auth-link > span {
+    grid-area: 1 / 1;
+  }
+
+  .auth-resend .auth-link > [aria-hidden='true'] {
+    visibility: hidden;
+  }
+
+  /* A late request error, under the actions. The app's messages take one line
+     at 320; three are kept for longer ones and larger text. */
+  .auth-form-error {
+    min-block-size: calc(var(--leading-caption) * 3);
+    color: var(--color-status-error-text);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    text-align: center;
+  }
+
+  .auth-form-error .icon {
+    margin-inline-end: var(--spacing-1);
+    vertical-align: top;
   }
 
   .auth-rule-met {
