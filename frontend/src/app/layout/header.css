@@ -8,13 +8,21 @@
     inset-block-start: 0;
     z-index: 10;
     background: var(--color-bg-surface);
+    padding-block-start: env(safe-area-inset-top, 0px);
   }
 
   .header-inner {
     /* Same lane as <main> and the footer, so the edges line up. */
     max-inline-size: 75rem;
     margin-inline: auto;
-    padding-inline: clamp(var(--spacing-4), 4vw, var(--spacing-6));
+    padding-inline: max(
+        clamp(var(--spacing-4), 4vw, var(--spacing-6)),
+        env(safe-area-inset-left, 0px)
+      )
+      max(
+        clamp(var(--spacing-4), 4vw, var(--spacing-6)),
+        env(safe-area-inset-right, 0px)
+      );
     min-block-size: 3.5rem;
     display: flex;
     align-items: center;

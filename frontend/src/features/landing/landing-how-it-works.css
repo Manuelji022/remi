@@ -587,20 +587,20 @@
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .landing-how-steps[data-stack] {
-        --how-stick: 5rem;
+        --how-stick: calc(5rem + env(safe-area-inset-top, 0px));
 
         timeline-scope: --how-step-2, --how-step-3;
       }
 
       @media (min-width: 64rem) {
         .landing-how-steps[data-stack] {
-          --how-stick: 7rem;
+          --how-stick: calc(7rem + env(safe-area-inset-top, 0px));
         }
       }
 
       @media (min-width: 80rem) {
         .landing-how-steps[data-stack] {
-          --how-stick: 120px;
+          --how-stick: calc(120px + env(safe-area-inset-top, 0px));
         }
       }
 

@@ -8,8 +8,16 @@
   .footer-inner {
     max-inline-size: 75rem;
     margin-inline: auto;
-    padding-block: var(--spacing-6) var(--spacing-5);
-    padding-inline: clamp(var(--spacing-4), 4vw, var(--spacing-6));
+    padding-block: var(--spacing-6)
+      max(var(--spacing-5), env(safe-area-inset-bottom, 0px));
+    padding-inline: max(
+        clamp(var(--spacing-4), 4vw, var(--spacing-6)),
+        env(safe-area-inset-left, 0px)
+      )
+      max(
+        clamp(var(--spacing-4), 4vw, var(--spacing-6)),
+        env(safe-area-inset-right, 0px)
+      );
     display: flex;
     flex-direction: column;
     gap: var(--spacing-4);
@@ -87,7 +95,8 @@
 
   /* Compact (auth pages). Paper: Auth / Footer. The 22 mark has no token. */
   .site-footer-compact .footer-inner {
-    padding-block: calc(var(--spacing-6) + var(--spacing-1)) var(--spacing-8);
+    padding-block: calc(var(--spacing-6) + var(--spacing-1))
+      max(var(--spacing-8), env(safe-area-inset-bottom, 0px));
   }
 
   .site-footer-compact .footer-actions {

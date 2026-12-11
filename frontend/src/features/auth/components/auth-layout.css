@@ -3,6 +3,10 @@
    board and a 400 form panel. Wordmark (26 / 30), pitch (52 / 54), panel and
    header widths have no token. */
 @layer components {
+  .auth-header {
+    padding-block-start: env(safe-area-inset-top, 0px);
+  }
+
   .auth-header-inner {
     display: flex;
     align-items: center;
@@ -11,7 +15,8 @@
     max-inline-size: 75rem;
     min-block-size: 3.5rem;
     margin-inline: auto;
-    padding-inline: var(--spacing-4);
+    padding-inline: max(var(--spacing-4), env(safe-area-inset-left, 0px))
+      max(var(--spacing-4), env(safe-area-inset-right, 0px));
   }
 
   .auth-wordmark {
@@ -45,8 +50,10 @@
     display: flex;
     flex-direction: column;
     /* Fills the first screen, so the footer starts below it on phone. */
-    min-block-size: calc(100dvh - 3.5rem);
+    min-block-size: calc(100svh - 3.5rem - env(safe-area-inset-top, 0px));
     padding: 0;
+    padding-inline: env(safe-area-inset-left, 0px)
+      env(safe-area-inset-right, 0px);
   }
 
   .auth-pitch {
