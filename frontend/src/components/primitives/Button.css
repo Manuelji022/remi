@@ -32,8 +32,8 @@
     user-select: none;
     -webkit-user-select: none;
     transition:
-      background-color var(--duration-fast) var(--ease-standard),
-      transform var(--duration-fast) var(--ease-standard);
+      background-color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
   }
 
   /* A link dressed as a button: no long-press preview. */
