@@ -77,7 +77,7 @@ function DrawerSurface({
   const baseId = id ?? generatedId
   const titleId = `${baseId}-title`
   const descriptionId = description ? `${baseId}-description` : undefined
-  const { ref, onCancel } = useModalDialog({
+  const { ref, onCancel, requestDismiss } = useModalDialog({
     onDismiss,
     dismissDisabled,
     returnFocusTo,
@@ -90,10 +90,6 @@ function DrawerSurface({
     titleRef.current?.focus()
   }, [])
 
-  function dismiss() {
-    if (!dismissDisabled) onDismiss()
-  }
-
   return (
     <dialog
       ref={ref}
@@ -103,7 +99,7 @@ function DrawerSurface({
       onCancel={onCancel}
       // A click on the scrim lands on the dialog itself, not on its content.
       onClick={(event) => {
-        if (event.target === event.currentTarget) dismiss()
+        if (event.target === event.currentTarget) requestDismiss()
       }}
     >
       <header className="drawer-header">
@@ -129,7 +125,7 @@ function DrawerSurface({
           icon="close"
           aria-label={closeLabel ?? t('common.close')}
           disabled={dismissDisabled}
-          onClick={dismiss}
+          onClick={requestDismiss}
         />
       </header>
       <div className="drawer-body">{children}</div>
