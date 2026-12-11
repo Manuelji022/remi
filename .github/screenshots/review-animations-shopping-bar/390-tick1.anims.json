@@ -1,0 +1,22 @@
+{
+  "anims": [
+    {
+      "dur": 200,
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "keyframes": [
+        {
+          "transform": "translateX(-100%)"
+        },
+        {
+          "transform": "translateX(-75%)"
+        }
+      ],
+      "prop": "transform",
+      "type": "CSSTransition"
+    }
+  ],
+  "checked": 1,
+  "midTransform": "matrix(1, 0, 0, 1, -312.432, 0)",
+  "progress": "0.25",
+  "reducedMotion": false
+}
