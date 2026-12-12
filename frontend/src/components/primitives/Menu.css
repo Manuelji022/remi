@@ -66,6 +66,10 @@
     .menu,
     .menu:popover-open {
       transform: none;
+      /* opacity, transform, overlay, display: the discrete two must last as
+         long as the fade, or the menu is gone before it shows on close. */
+      transition-duration:
+        var(--duration-fade), 0ms, var(--duration-fade), var(--duration-fade);
     }
   }
 

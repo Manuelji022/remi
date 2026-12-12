@@ -158,10 +158,15 @@
   }
 
   /* Reduced motion: no slide, the sheet and scrim fade. The duration tokens
-     already drop to 0 for the drag. */
+     drop to 0 for the drag; the fades keep their own. */
   @media (prefers-reduced-motion: reduce) {
     .sheet {
       animation-name: sheet-fade;
+      animation-duration: var(--duration-fade);
+    }
+
+    .sheet::backdrop {
+      animation-duration: var(--duration-fade);
     }
   }
 }
