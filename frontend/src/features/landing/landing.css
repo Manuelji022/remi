@@ -163,8 +163,8 @@
   }
 
   /* Reduced motion: sections still arrive, as a fade and nothing else.
-     Written as 200ms (--duration-base) because reduced motion zeroes the
-     duration tokens. Paper: Landing page / Scroll choreography. */
+     Timed by --duration-fade, which reduced motion never zeroes.
+     Paper: Landing page / Scroll choreography. */
   @keyframes landing-fade {
     from {
       opacity: 0;

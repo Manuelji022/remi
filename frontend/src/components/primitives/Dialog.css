@@ -105,10 +105,15 @@
     }
   }
 
-  /* Reduced motion: fade only. The duration tokens already drop to 0. */
+  /* Reduced motion: fade only, on the one duration that is never zeroed. */
   @media (prefers-reduced-motion: reduce) {
     .dialog {
       animation-name: dialog-fade;
+      animation-duration: var(--duration-fade);
+    }
+
+    .dialog::backdrop {
+      animation-duration: var(--duration-fade);
     }
   }
 }

@@ -114,6 +114,11 @@
 
   /* No travel, just the fade. */
   @media (prefers-reduced-motion: reduce) {
+    .toast,
+    .toast[data-leaving] {
+      animation-duration: var(--duration-fade);
+    }
+
     @keyframes toast-in {
       from {
         opacity: 0;

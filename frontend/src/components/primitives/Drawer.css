@@ -132,6 +132,11 @@
   @media (prefers-reduced-motion: reduce) {
     .drawer {
       animation-name: drawer-fade;
+      animation-duration: var(--duration-fade);
+    }
+
+    .drawer::backdrop {
+      animation-duration: var(--duration-fade);
     }
   }
 }

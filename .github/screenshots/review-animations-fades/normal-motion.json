@@ -1,0 +1,258 @@
+{
+ "reduced": false,
+ "items": {
+  "dialog": {
+   "computed": {
+    "animationName": "dialog-in",
+    "animationDuration": "0.32s",
+    "animationTimingFunction": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "transitionProperty": "all",
+    "transitionDuration": "0s"
+   },
+   "backdropComputed": {
+    "animationName": "dialog-fade",
+    "animationDuration": "0.32s",
+    "animationTimingFunction": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "transitionProperty": "all",
+    "transitionDuration": "0s"
+   },
+   "surface": [
+    {
+     "kind": "CSSAnimation",
+     "name": "dialog-in",
+     "duration": 320,
+     "easing": "linear",
+     "fill": "both",
+     "props": [
+      "opacity",
+      "scale"
+     ]
+    }
+   ],
+   "backdrop": [
+    {
+     "kind": "CSSAnimation",
+     "name": "dialog-fade",
+     "duration": 320,
+     "easing": "linear",
+     "fill": "both",
+     "props": [
+      "opacity"
+     ]
+    }
+   ]
+  },
+  "sheet": {
+   "computed": {
+    "animationName": "sheet-in",
+    "animationDuration": "0.32s",
+    "animationTimingFunction": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "transitionProperty": "translate",
+    "transitionDuration": "0.2s"
+   },
+   "backdropComputed": {
+    "animationName": "sheet-fade",
+    "animationDuration": "0.32s",
+    "animationTimingFunction": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "transitionProperty": "all",
+    "transitionDuration": "0s"
+   },
+   "surface": [
+    {
+     "kind": "CSSAnimation",
+     "name": "sheet-in",
+     "duration": 320,
+     "easing": "linear",
+     "fill": "both",
+     "props": [
+      "translate"
+     ]
+    }
+   ],
+   "backdrop": [
+    {
+     "kind": "CSSAnimation",
+     "name": "sheet-fade",
+     "duration": 320,
+     "easing": "linear",
+     "fill": "both",
+     "props": [
+      "opacity"
+     ]
+    }
+   ]
+  },
+  "drawer": {
+   "computed": {
+    "animationName": "drawer-in",
+    "animationDuration": "0.32s",
+    "animationTimingFunction": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "transitionProperty": "all",
+    "transitionDuration": "0s"
+   },
+   "backdropComputed": {
+    "animationName": "drawer-fade",
+    "animationDuration": "0.32s",
+    "animationTimingFunction": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "transitionProperty": "all",
+    "transitionDuration": "0s"
+   },
+   "surface": [
+    {
+     "kind": "CSSAnimation",
+     "name": "drawer-in",
+     "duration": 320,
+     "easing": "linear",
+     "fill": "both",
+     "props": [
+      "translate"
+     ]
+    }
+   ],
+   "backdrop": [
+    {
+     "kind": "CSSAnimation",
+     "name": "drawer-fade",
+     "duration": 320,
+     "easing": "linear",
+     "fill": "both",
+     "props": [
+      "opacity"
+     ]
+    }
+   ]
+  },
+  "menuOpen": {
+   "computed": {
+    "animationName": "none",
+    "animationDuration": "0s",
+    "animationTimingFunction": "ease",
+    "transitionProperty": "opacity, transform, overlay, display",
+    "transitionDuration": "0.2s"
+   },
+   "transform": "matrix(0.96, 0, 0, 0.96, 0, 0)",
+   "anims": [
+    {
+     "kind": "CSSTransition",
+     "name": "opacity",
+     "duration": 200,
+     "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+     "fill": "backwards",
+     "props": [
+      "opacity"
+     ]
+    },
+    {
+     "kind": "CSSTransition",
+     "name": "transform",
+     "duration": 200,
+     "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+     "fill": "backwards",
+     "props": [
+      "transform"
+     ]
+    }
+   ]
+  },
+  "menuClose": {
+   "computed": {
+    "animationName": "none",
+    "animationDuration": "0s",
+    "animationTimingFunction": "ease",
+    "transitionProperty": "opacity, transform, overlay, display",
+    "transitionDuration": "0.12s, 0.12s, 0.12s, 0.12s"
+   },
+   "display": "flex",
+   "anims": [
+    {
+     "kind": "CSSTransition",
+     "name": "display",
+     "duration": 120,
+     "easing": "ease",
+     "fill": "backwards",
+     "props": [
+      "display"
+     ]
+    },
+    {
+     "kind": "CSSTransition",
+     "name": "overlay",
+     "duration": 120,
+     "easing": "ease",
+     "fill": "backwards",
+     "props": [
+      "overlay"
+     ]
+    }
+   ],
+   "displayAfter400ms": "none"
+  },
+  "toastIn": {
+   "computed": {
+    "animationName": "toast-in",
+    "animationDuration": "0.32s",
+    "animationTimingFunction": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "transitionProperty": "all",
+    "transitionDuration": "0s"
+   },
+   "anims": [
+    {
+     "kind": "CSSAnimation",
+     "name": "toast-in",
+     "duration": 320,
+     "easing": "linear",
+     "fill": "both",
+     "props": [
+      "transform",
+      "opacity"
+     ]
+    }
+   ]
+  },
+  "toastOut": {
+   "computed": {
+    "animationName": "toast-out",
+    "animationDuration": "0.2s",
+    "animationTimingFunction": "cubic-bezier(0.2, 0, 0, 1)",
+    "transitionProperty": "all",
+    "transitionDuration": "0s"
+   },
+   "anims": [
+    {
+     "kind": "CSSAnimation",
+     "name": "toast-out",
+     "duration": 200,
+     "easing": "linear",
+     "fill": "forwards",
+     "props": [
+      "transform",
+      "opacity"
+     ]
+    }
+   ]
+  },
+  "banner": {
+   "computed": {
+    "animationName": "banner-in",
+    "animationDuration": "0.2s",
+    "animationTimingFunction": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "transitionProperty": "all",
+    "transitionDuration": "0s"
+   },
+   "anims": [
+    {
+     "kind": "CSSAnimation",
+     "name": "banner-in",
+     "duration": 200,
+     "easing": "linear",
+     "fill": "none",
+     "props": [
+      "opacity"
+     ]
+    }
+   ]
+  }
+ },
+ "rules": 9,
+ "token": ".2s"
+}

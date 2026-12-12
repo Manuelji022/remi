@@ -175,7 +175,7 @@
     }
 
     .landing-cta-note[data-inview] {
-      animation: landing-fade 200ms var(--ease-out) backwards;
+      animation: landing-fade var(--duration-fade) var(--ease-out) backwards;
     }
   }
 
