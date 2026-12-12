@@ -723,7 +723,7 @@ const sections = [
         ),
         wait(`${note}.getAnimations({ subtree: true }).length === 0`),
         check(
-          `getComputedStyle(${note}).opacity === '1' && getComputedStyle(${note}).transform === 'none' && getComputedStyle(${note}).rotate === '${phone ? '-1.5deg' : '-1.2deg'}' && ${tapes}.every(tape => getComputedStyle(tape).scale === 'none')`,
+          `getComputedStyle(${note}).opacity === '1' && getComputedStyle(${note}).transform === 'none' && getComputedStyle(${note}).rotate === '${phone ? '-1.5deg' : '-1.2deg'}' && ${tapes}.every(tape => getComputedStyle(tape).clipPath === 'none')`,
           'the note rests at its drawn tilt, tapes full length',
         ),
         ['eval', `scrollTo(0, 0); scrollTo(0, document.documentElement.scrollHeight); true`],
