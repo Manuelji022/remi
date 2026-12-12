@@ -175,6 +175,7 @@
     --press-scale: 0.97; /* :active scale on buttons and chips */
     --ease-standard: cubic-bezier(0.2, 0, 0, 1);
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* moving on screen */
     --ease-bounce: cubic-bezier(0.17, 0.67, 0.3, 1.33);
 
     /* --- Tilt (degrees; never on text the user must read beyond ±1.5) --- */
