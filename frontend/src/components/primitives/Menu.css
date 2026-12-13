@@ -28,8 +28,8 @@
     opacity: 0;
     transform: scale(0.96);
     transition:
-      opacity var(--duration-fast) var(--ease-standard),
-      transform var(--duration-fast) var(--ease-standard),
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out),
       overlay var(--duration-fast) allow-discrete,
       display var(--duration-fast) allow-discrete;
   }
@@ -66,6 +66,10 @@
     .menu,
     .menu:popover-open {
       transform: none;
+      /* opacity, transform, overlay, display: the discrete two must last as
+         long as the fade, or the menu is gone before it shows on close. */
+      transition-duration:
+        var(--duration-fade), 0ms, var(--duration-fade), var(--duration-fade);
     }
   }
 
@@ -120,7 +124,7 @@
     cursor: pointer;
     touch-action: manipulation;
     user-select: none;
-    transition: background-color var(--duration-fast) var(--ease-standard);
+    transition: background-color var(--duration-fast) var(--ease-out);
   }
 
   .menu-item-label {

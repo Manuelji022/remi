@@ -1,4 +1,4 @@
-/* Header. Paper: Header. White surface, two zones: wordmark and account.
+/* Header. Paper: Header. Page surface with wordmark and account controls.
    Phone is 56 tall with a 16 gutter; from lg (1024) it is 88 with a 40
    gutter and a 1200 lane. Wordmark sizes (24 / 30, 800) have no token, as in
    footer.css. */
@@ -7,7 +7,7 @@
     position: sticky;
     inset-block-start: 0;
     z-index: 10;
-    background: var(--color-bg-surface);
+    background: var(--color-bg-page);
     padding-block-start: env(safe-area-inset-top, 0px);
   }
 
@@ -47,8 +47,20 @@
 
   /* Phone: the globe alone, still named for screen readers by aria-label. */
   .header-auth .language-link {
-    inline-size: var(--size-control-sm);
+    inline-size: var(--size-control);
+    block-size: var(--size-control);
     padding: 0;
+    border-color: var(--color-gray-300);
+    font-size: var(--text-callout);
+    line-height: var(--leading-callout);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Unlike the compact auth-footer control, this already fills the tap target. */
+  .header-auth .language-link::after {
+    content: none;
   }
 
   .header-auth .language-link-name {
@@ -89,7 +101,6 @@
     background-clip: padding-box;
   }
 
-  /* Phone: one secondary Log in outside the landing. */
   .header-login.button {
     --button-bg: var(--color-bg-surface);
     --button-fg: var(--color-text-primary);
@@ -135,20 +146,6 @@
       0 0 0 4px var(--color-gray-300);
   }
 
-  /* Landing: the header sits on the page grey and shows a single outlined
-     Log in at every width, so its width does not change with the language.
-     Paper: Landing page / Nav. */
-  .site-header[data-landing] {
-    background: var(--color-bg-page);
-  }
-
-  .site-header[data-landing] .header-auth .language-link {
-    block-size: var(--size-control);
-    border-color: var(--color-gray-300);
-    font-size: var(--text-callout);
-    line-height: var(--leading-callout);
-  }
-
   /* Section links: desktop only, centred between wordmark and buttons. On
      phone the bar holds only the wordmark, language and Log in. */
   .header-sections {
@@ -181,18 +178,6 @@
   .header-section-link:active {
     color: var(--color-text-primary);
     transform: scale(var(--press-scale));
-  }
-
-  .header-auth .language-link {
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-  }
-
-  @media (max-width: 39.99rem) {
-    .site-header[data-landing] .header-auth .language-link {
-      inline-size: var(--size-control);
-    }
   }
 
   /* Narrow phones: tighter gutters and buttons down to 320. */
@@ -235,11 +220,6 @@
       line-height: 36px;
     }
 
-    .header-login.button {
-      --button-bg: transparent;
-      border-color: transparent;
-    }
-
     .header-signup {
       display: inline-flex;
     }
@@ -266,11 +246,6 @@
     .header-sections {
       display: flex;
       gap: var(--spacing-1);
-    }
-
-    .site-header[data-landing] .header-login.button {
-      --button-bg: var(--color-bg-surface);
-      border-color: var(--color-gray-300);
     }
 
     .site-header[data-landing] .header-auth[aria-busy='true']::after {

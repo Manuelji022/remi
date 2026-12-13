@@ -1,6 +1,9 @@
 @layer components {
+  /* The board's columns follow the shell's width, so zoom and window size
+     count the same. */
   .planner-shell {
     display: grid;
+    container: planner-board / inline-size;
   }
 
   /* Paper: Planner controls · v2. Three zones: week + lock, the one hero
@@ -159,14 +162,10 @@
   .planner-day-grid {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: var(--spacing-3);
     padding-block: var(--spacing-4) var(--spacing-3);
-  }
-
-  .planner-day-grid > :has(> .day-card-today) {
-    grid-column: span 2;
   }
 
   /* Only the phone list needs a heading between today and what follows. */
@@ -197,12 +196,7 @@
     }
 
     .planner-day-grid {
-      grid-template-columns: minmax(0, 1fr);
       gap: 10px; /* Paper's gap between phone notes. */
-    }
-
-    .planner-day-grid > :has(> .day-card-today) {
-      grid-column: auto;
     }
   }
 
@@ -231,49 +225,194 @@
     }
   }
 
-  /* Wide enough for the whole week in one row: today keeps its width and the
-     other days share the rest. */
-  @media (min-width: 80rem) {
-    .planner-day-grid {
+  /* From sm the week is laid out in even rows, never one note alone on the
+     last. The loading week takes the same rules, so nothing moves when it
+     lands. `data-past` counts the days in the closed stack. */
+  @media (min-width: 40rem) {
+    /* Narrow: six tracks, so seven notes fill rows of 3, 2 and 2. */
+    :is(.planner-day-grid, .ghost-week.ghost-week-loading) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+
+      & > :is(*) {
+        grid-column: span 2;
+      }
+    }
+
+    @container planner-board (max-width: 36.249rem) {
+      :is(.planner-day-grid, .ghost-week.ghost-week-loading) {
+        /* From Monday: today across the top, then 3 and 3. */
+        &:has(
+            > :first-child > .day-card-today,
+            > [data-timing='today']:first-child
+          )
+          > :is(:has(> .day-card-today), [data-timing='today']) {
+          grid-column: 1 / -1;
+        }
+
+        /* Any other week without a stack: 3, 2 and 2. */
+        &:not(
+            [data-past],
+            :has(
+              > :first-child > .day-card-today,
+              > [data-timing='today']:first-child
+            )
+          )
+          > :nth-last-child(
+            -n + 4 of :not(.past-days, .planner-rest-heading, .ghost-heading)
+          ) {
+          grid-column: span 3;
+        }
+
+        /* One or two days gone: the stack and today, then 3 and 2, or 2
+           and 2. */
+        &:is([data-past='1'], [data-past='2'])
+          > :is(:has(> .day-card-today), [data-timing='today']) {
+          grid-column: span 4;
+        }
+
+        &[data-past='2']
+          > :not(
+            .past-days,
+            .ghost-past,
+            :has(> .day-card-today),
+            [data-timing='today']
+          ),
+        &[data-past='1']
+          > :nth-last-child(
+            -n + 2 of :not(.planner-rest-heading, .ghost-heading)
+          ) {
+          grid-column: span 3;
+        }
+      }
+    }
+
+    /* Three or four days gone: the stack and today, then the rest across. */
+    :is(.planner-day-grid, .ghost-week.ghost-week-loading):is(
+        [data-past='3'],
+        [data-past='4']
+      )
+      > :is(:has(> .day-card-today), [data-timing='today']) {
+      grid-column: span 4;
+    }
+
+    :is(.planner-day-grid, .ghost-week.ghost-week-loading)[data-past='4']
+      > :not(
+        .past-days,
+        .ghost-past,
+        :has(> .day-card-today),
+        [data-timing='today']
+      ) {
+      grid-column: span 3;
+    }
+
+    /* Middle: rows of four notes on twelve tracks, today taking two. A last
+       row of three shares the full width, four tracks each. */
+    @container planner-board (min-width: 36.25rem) and (max-width: 67.999rem) {
+      :is(.planner-day-grid, .ghost-week.ghost-week-loading):is(
+        :not([data-past]),
+        [data-past='1'],
+        [data-past='2']
+      ) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+
+        & > :is(*) {
+          grid-column: span 3;
+        }
+
+        & > :is(:has(> .day-card-today), [data-timing='today']) {
+          grid-column: span 6;
+        }
+
+        /* Past days open on a Thursday: a wide today would not fit the first
+           row and would leave Sunday alone. */
+        & > :has(> .day-card-today[data-day='3']) {
+          grid-column: span 3;
+        }
+
+        /* No today, today on Thursday, or a stack of two: 4 and 3. */
+        &:is(
+            :not([data-past]):not(:has(.day-card-today, [data-timing='today'])),
+            :has(.day-card-today[data-day='3']),
+            [data-past='2']
+          )
+          > :nth-last-child(
+            -n + 3 of :not(.past-days, .planner-rest-heading, .ghost-heading)
+          ) {
+          grid-column: span 4;
+        }
+      }
+    }
+
+    /* Few notes left: one row as soon as they fit. */
+    :is(.planner-day-grid, .ghost-week.ghost-week-loading):is(
+      [data-past='5'],
+      [data-past='6']
+    ) {
       display: flex;
-      gap: var(--spacing-2);
     }
 
-    .planner-day-grid > * {
-      flex: 1 1 0;
-      min-inline-size: 0;
+    @container planner-board (min-width: 44rem) {
+      :is(.planner-day-grid, .ghost-week.ghost-week-loading)[data-past='4'] {
+        display: flex;
+      }
     }
 
-    .planner-day-grid > :has(> .day-card-today) {
-      flex: 0 0 16.5rem;
+    @container planner-board (min-width: 53rem) {
+      :is(.planner-day-grid, .ghost-week.ghost-week-loading)[data-past='3'] {
+        display: flex;
+      }
     }
 
-    /* Past days stacked: the stack keeps its width, and with few days left
-       the notes stop growing and the row centres. */
-    .planner-day-grid[data-stacked] {
-      justify-content: center;
+    :is(.planner-day-grid, .ghost-week.ghost-week-loading) {
+      & > * {
+        flex: 1 1 0;
+        min-inline-size: 0;
+      }
+
+      & > :is(:has(> .day-card-today), [data-timing='today']) {
+        flex-grow: 2;
+      }
+
+      &[data-past] > :is(.past-days, .ghost-past) {
+        flex: 0 0 7.5rem;
+      }
     }
 
-    .planner-day-grid[data-stacked] > * {
-      max-inline-size: 15rem;
-    }
+    /* Wide enough for the whole week in one row: today keeps its width and the
+       other days share the rest. */
+    @container planner-board (min-width: 68rem) {
+      :is(.planner-day-grid, .ghost-week.ghost-week-loading) {
+        display: flex;
+        gap: var(--spacing-2);
 
-    .planner-day-grid[data-stacked] > .past-days {
-      flex: 0 0 7.5rem;
-    }
+        & > :is(:has(> .day-card-today), [data-timing='today']) {
+          flex: 0 0 16.5rem;
+        }
 
-    .planner-day-grid[data-stacked] > :has(> .day-card-today) {
-      max-inline-size: none;
-    }
+        /* Past days stacked: the stack keeps its width, and with few days
+           left the notes stop growing and the row centres. */
+        &[data-stacked] {
+          justify-content: center;
 
-    /* Paper: the stationery board, 300 for today and 24 between notes. */
-    .planner-day-grid[data-stacked='roomy'] {
-      gap: var(--spacing-6);
-      padding-inline: var(--spacing-3);
-    }
+          & > * {
+            max-inline-size: 15rem;
+          }
 
-    .planner-day-grid[data-stacked='roomy'] > :has(> .day-card-today) {
-      flex-basis: 18.75rem;
+          & > :is(:has(> .day-card-today), [data-timing='today']) {
+            max-inline-size: none;
+          }
+        }
+
+        /* Paper: the stationery board, 300 for today and 24 between notes. */
+        &[data-stacked='roomy'] {
+          gap: var(--spacing-6);
+          padding-inline: var(--spacing-3);
+
+          & > :is(:has(> .day-card-today), [data-timing='today']) {
+            flex-basis: 18.75rem;
+          }
+        }
+      }
     }
   }
 
