@@ -20,9 +20,9 @@
     /* Paper has no shadow token: value from the Sheet artboard. */
     box-shadow: 0 -8px 32px
       color-mix(in srgb, var(--color-ink) 14%, transparent);
-    /* Set while a drag moves the sheet down. */
-    translate: 0 var(--sheet-drag, 0px);
-    transition: translate var(--duration-base) var(--ease-standard);
+    /* A drag sets an inline `translate`; on release this carries the sheet
+       back (or out) from the finger's velocity. */
+    transition: translate var(--duration-base) var(--ease-drawer);
     animation: sheet-in var(--duration-slow) var(--ease-out) both;
   }
 
