@@ -1,7 +1,7 @@
 import { TourCallout } from './TourCallout'
 import type { useFirstRunTour } from '../hooks/useFirstRunTour'
 import { useEffect, useRef } from 'react'
-import { MenuTab } from './MenuTab'
+import { ReviewDays } from './ReviewDays'
 import { Banner, Button, TextLink } from '#/components/primitives'
 import type { Day } from '../constants'
 import type { CalendarWeekMenu } from '../week'
@@ -158,16 +158,13 @@ export function AiMenuPreview({
           {t('planner.loadingWeek')}
         </Banner>
       )}
-      <div className="planner-ai-preview-menu">
-        <MenuTab
-          editableRecipes={isCatalogReady ? recipes : undefined}
-          isGenerating={false}
-          menu={menu}
-          onUpdateRecipe={onUpdateRecipe}
-          areRecipeEditsDisabled={isAccepting}
-          recipeNames={recipeNames}
-        />
-      </div>
+      <ReviewDays
+        menu={menu}
+        recipeNames={recipeNames}
+        recipes={isCatalogReady ? recipes : undefined}
+        disabled={isAccepting}
+        onUpdateRecipe={onUpdateRecipe}
+      />
     </div>
   )
 }

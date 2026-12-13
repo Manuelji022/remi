@@ -28,7 +28,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
     }
   }
   await generate(undefined, 'Plan week', true)
-  const shown = await evaluate(`Array.from(${preview}.querySelectorAll('.day-card'), card => ({day:Number(card.dataset.day), ids:Array.from(card.querySelectorAll('.meal-slot[data-recipe-id]'), slot=>slot.dataset.recipeId || null), names:Array.from(card.querySelectorAll('.meal-name'), s=>s.textContent)}))`)
+  const shown = await evaluate(`Array.from(${preview}.querySelectorAll('.review-day'), card => ({day:Number(card.dataset.day), ids:Array.from(card.querySelectorAll('.review-slot[data-recipe-id]'), slot=>slot.dataset.recipeId || null), names:Array.from(card.querySelectorAll('.review-slot-name'), s=>s.textContent)}))`)
   assert.deepEqual(shown.map((day) => day.day), [...week.keys()])
   assert(shown.every((day) => day.names.includes('Synthetic dinner') && day.names.includes('Synthetic lunch')))
   assert.deepEqual(await saved(), [])
@@ -78,7 +78,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   emit('planner context read failure shows an error and leaves the saved week unchanged')
 
   const fixture = await seedDeterministicFixture()
-  const read = () => evaluate(`Array.from(${preview}.querySelectorAll('.day-card'), card => Array.from(card.querySelectorAll('.meal-slot'), slot => slot.dataset.recipeId || null))`)
+  const read = () => evaluate(`Array.from(${preview}.querySelectorAll('.review-day'), card => Array.from(card.querySelectorAll('.review-slot'), slot => slot.dataset.recipeId || null))`)
   const assertions = []
   const check = async (name, run) => {
     await run()
@@ -87,7 +87,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   }
   const origin = await evaluate('location.origin')
   await browser(['open', `${origin}/weekly-menu-planner`])
-  await wait(readyButton)
+  await wait(`Boolean(${readyButton})`)
   await evaluate("window.deterministicRequests = []; true")
   async function fresh(label) {
     await open(undefined, label)
@@ -135,10 +135,9 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   })
   await browser(['screenshot', `${stem}-preview.png`])
   const beforeEditCalls = await evaluate('window.deterministicRequests.length')
-  const slot = `${preview}.querySelectorAll('.day-card')[1].querySelectorAll('.meal-slot')[1]`
+  const slot = `${preview}.querySelectorAll('.review-day')[1].querySelectorAll('.review-slot')[1]`
   const alternative = fixture.catalog.find(recipe => recipe.slots.includes('dinner') && recipe.id !== another[1][1])
-  await evaluate(`${slot}.querySelector('.meal-swap').scrollIntoView({ block: 'center' }); true`)
-  await click('Swap Tuesday dinner')
+  await evaluate(`${slot}.querySelector('.review-swap').scrollIntoView({ block: 'center' }); ${slot}.querySelector('.review-swap').click(); true`)
   await browser(['find', 'role', 'menuitemradio', 'click', '--name', `Deterministic dinner ${alternative.id.split('-').at(-1)}`, '--exact'])
   await wait(`${slot}.dataset.recipeId === ${JSON.stringify(alternative.id)}`)
   await wait(`Array.from(document.querySelectorAll('.menu')).every(menu => getComputedStyle(menu).display === 'none')`)

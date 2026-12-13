@@ -7,9 +7,9 @@ const dialog = `document.querySelector(${JSON.stringify(dialogSelector)})`
 const previewSelector = '.planner-ai-preview'
 const preview = `document.querySelector(${JSON.stringify(previewSelector)})`
 const generateAnotherButton = `[...${preview}.querySelectorAll('.planner-ai-preview-actions button')].find(button => /Generate another|Generar otra/.test(button.textContent))`
-const firstDinnerSlot = `${previewSelector} .delay-1 .meal-slot:last-child`
+const firstDinnerSlot = `${previewSelector} .review-day[data-day="0"] .review-slot[data-slot="dinner"]`
 // The swap button of Monday's dinner; its menu rows are role=menuitemradio.
-const firstDayDinnerSelector = `${firstDinnerSlot} .meal-swap`
+const firstDayDinnerSelector = `${firstDinnerSlot} .review-swap`
 // In-page swap: the pointer-driven steps above race the popover's open and close
 // animation when many scenarios run back to back, so only the first scenario uses them.
 const swapDinnerInPage = (name) => [[
@@ -19,16 +19,16 @@ const swapDinnerInPage = (name) => [[
     document.querySelector(${JSON.stringify(firstDayDinnerSelector)}).click()
     const row = await until('menu row', () => [...document.querySelectorAll('.menu:popover-open [role="menuitemradio"]')].find(item => item.textContent.includes(${JSON.stringify(name)})))
     row.click()
-    await until('name updated', () => document.querySelector(${JSON.stringify(`${firstDinnerSlot} .meal-name`)}).textContent === ${JSON.stringify(name)})
+    await until('name updated', () => document.querySelector(${JSON.stringify(`${firstDinnerSlot} .review-slot-name`)}).textContent === ${JSON.stringify(name)})
     await until('menu closed', () => [...document.querySelectorAll('.menu')].every(menu => getComputedStyle(menu).display === 'none'))
     return true
   })()`,
 ]]
-const firstDinnerName = `${preview}.querySelector(${JSON.stringify(`${firstDinnerSlot} .meal-name`)}).textContent`
+const firstDinnerName = `${preview}.querySelector(${JSON.stringify(`${firstDinnerSlot} .review-slot-name`)}).textContent`
 const swapDinnerTo = (name) => [
   // Centre the button: scrollintoview parks it under the sticky header.
   ['eval', `document.querySelector(${JSON.stringify(firstDayDinnerSelector)}).scrollIntoView({ block: 'center' })`],
-  ['find', 'role', 'button', 'click', '--name', 'Swap Monday dinner', '--exact'],
+  ['click', firstDayDinnerSelector],
   // Wait until the open menu is placed (focus moves in only then), has stopped growing,
   // and its first row is the topmost element at its centre.
   ['wait', '--fn', `(() => { const row = document.querySelector('.menu:popover-open [role="menuitemradio"]'); const menu = row?.closest('.menu'); if (!menu?.contains(document.activeElement) || menu.getAnimations().length) return false; const box = row.getBoundingClientRect(); return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.closest('[role="menuitemradio"]') === row })()`],
@@ -176,7 +176,7 @@ await scenario('schedule confirmation is required; accept alone persists next we
   click('Generate menu'),
   wait(`${preview} !== null`),
   assert(
-    `${fixture}.generationRequests.length===1 && ${fixture}.saveRequests.length===0 && ${preview}.querySelectorAll('.day-card').length===7 && JSON.stringify(${fixture}.generationRequests[0].payload).includes(${fixture}.targetWeekStart)`,
+    `${fixture}.generationRequests.length===1 && ${fixture}.saveRequests.length===0 && ${preview}.querySelectorAll('.review-day').length===7 && JSON.stringify(${fixture}.generationRequests[0].payload).includes(${fixture}.targetWeekStart)`,
 
     'fresh complete preview targets next week and does not save',
   ),
@@ -187,7 +187,7 @@ await scenario('schedule confirmation is required; accept alone persists next we
   wait(`${preview}.querySelector(${JSON.stringify(firstDayDinnerSelector)}) !== null`),
   ...swapDinnerTo('Mushroom barley bowl'),
   assert(
-    `${firstDinnerName}==='Mushroom barley bowl' && ${preview}.querySelector(${JSON.stringify(firstDayDinnerSelector)}).closest('.meal-slot').querySelector('.meal-name').textContent==='Mushroom barley bowl'`,
+    `${firstDinnerName}==='Mushroom barley bowl' && ${preview}.querySelector(${JSON.stringify(firstDayDinnerSelector)}).closest('.review-slot').querySelector('.review-slot-name').textContent==='Mushroom barley bowl'`,
     'preview assignments can be manually changed in the first day dinner slot to an owned dinner recipe',
   ),
   waitPreviewAcceptable(),
@@ -698,7 +698,7 @@ await scenario('confirming closes the dialog and shows a target-week skeleton un
   wait(`${fixture}.pendingGeneration`),
   assert(`!${dialog} && ${skeleton} !== null`, 'dialog is closed and the skeleton is visible while generation is held'),
   assert(
-    `${skeleton}.getAttribute('role')==='status' && ${skeleton}.getAttribute('aria-live')==='polite' && ${skeleton}.getAttribute('aria-busy')==='true' && ${skeleton}.innerText.includes('Building next week’s menu…') && ${skeleton}.querySelectorAll('.day-card').length===7 && document.querySelectorAll('.planner-ai-skeleton').length===1`,
+    `${skeleton}.getAttribute('role')==='status' && ${skeleton}.getAttribute('aria-live')==='polite' && ${skeleton}.getAttribute('aria-busy')==='true' && ${skeleton}.innerText.includes('Building next week’s menu…') && ${skeleton}.querySelectorAll('.review-day').length===7 && document.querySelectorAll('.planner-ai-skeleton').length===1`,
     'skeleton is one polite busy status region with the label and seven day cards',
   ),
   assert(
@@ -707,7 +707,7 @@ await scenario('confirming closes the dialog and shows a target-week skeleton un
   ),
   evaluate(`${fixture}.holdGeneration=false; ${fixture}.releaseGeneration()`),
   wait(`${shell}.querySelector('.planner-ai-preview-actions') !== null`),
-  assert(`${skeleton}===null && ${preview}.querySelectorAll('.day-card').length===7 && ${generationCount}===1 && ${saveCount}===0`, 'the skeleton is replaced by the editable preview'),
+  assert(`${skeleton}===null && ${preview}.querySelectorAll('.review-day').length===7 && ${generationCount}===1 && ${saveCount}===0`, 'the skeleton is replaced by the editable preview'),
 ])
 
 await scenario('skeleton is replaced by the existing error and Retry on failure', [
@@ -1006,8 +1006,8 @@ await scenario('Generate another is disabled while the preview is being saved', 
 // Swap menu rows render inside the slot (a closed popover), so they can be read without opening it.
 // Monday by default; its lunch is an office lunch (copied from this week), so
 // lunch options are read from Tuesday.
-const slotOptions = (slot, day = 'delay-1') => `[...${preview}.querySelectorAll(${JSON.stringify(`.${day} .meal-slot:${slot} [role="menuitemradio"]`)})]`
-const dinnerOptions = `${slotOptions('last-child')}.map(option => option.textContent)`
+const slotOptions = (slot, day = 0) => `[...${preview}.querySelectorAll(${JSON.stringify(`.review-day[data-day="${day}"] .review-slot[data-slot="${slot}"] [role="menuitemradio"]`)})]`
+const dinnerOptions = `${slotOptions('dinner')}.map(option => option.textContent)`
 
 await scenario('preview alternatives are alphabetical per locale, with No recipe last and the selection kept', [
   open('sorted-catalog'),
@@ -1018,11 +1018,11 @@ await scenario('preview alternatives are alphabetical per locale, with No recipe
   ),
   ['screenshot', `${process.cwd()}/e2e/artifacts/ai-sorted-alternatives.png`],
   assert(
-    `${firstDinnerName}==='Roasted vegetable bowl' && ${slotOptions('last-child')}.find(option => option.getAttribute('aria-checked')==='true').textContent==='Roasted vegetable bowl'`,
+    `${firstDinnerName}==='Roasted vegetable bowl' && ${slotOptions('dinner')}.find(option => option.getAttribute('aria-checked')==='true').textContent==='Roasted vegetable bowl'`,
     'the generated recipe stays selected after sorting',
   ),
   assert(
-    `JSON.stringify(${slotOptions('first-child', 'delay-2')}.map(option => option.textContent))===JSON.stringify(['Crispy lentil salad','Lemon chickpea pasta','No recipe'])`,
+    `JSON.stringify(${slotOptions('lunch', 1)}.map(option => option.textContent))===JSON.stringify(['Crispy lentil salad','Lemon chickpea pasta','No recipe'])`,
     'lunch alternatives are alphabetical too',
   ),
 ])
@@ -1035,7 +1035,7 @@ await scenario('Spanish selectors use the Spanish collation', [
   click('Generar menú'),
   wait(`${preview} !== null`),
   assert(
-    `(() => { const names=${slotOptions('last-child')}.slice(0, -1).map(option => option.textContent); const expected=[...names].sort(new Intl.Collator('es',{sensitivity:'base',numeric:true}).compare); return JSON.stringify(names)===JSON.stringify(expected) && names.indexOf('Épinards crème') < names.indexOf('Mushroom barley bowl') })()`,
+    `(() => { const names=${slotOptions('dinner')}.slice(0, -1).map(option => option.textContent); const expected=[...names].sort(new Intl.Collator('es',{sensitivity:'base',numeric:true}).compare); return JSON.stringify(names)===JSON.stringify(expected) && names.indexOf('Épinards crème') < names.indexOf('Mushroom barley bowl') })()`,
     'Spanish dinner options follow the es collator',
   ),
 ])
