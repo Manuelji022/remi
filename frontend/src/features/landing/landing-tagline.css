@@ -71,9 +71,8 @@
   }
 
   /* Without scroll timelines: once the tagline scrolls in, on a clock,
-     gently (most of each word's change is not spent in its first quarter).
-     Hidden only under `data-motion`, which the page sets when it can show it
-     again. */
+     600ms per word with a strong ease-out, 60ms apart. Hidden only under
+     `data-motion`, which the page sets when it can show it again. */
   @supports not (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .landing[data-motion]
@@ -83,8 +82,8 @@
       }
 
       .landing-tagline[data-inview] .landing-tagline-word {
-        animation: landing-tagline-word 1000ms cubic-bezier(0.25, 0.1, 0.25, 1)
-          calc(var(--i) * 120ms) backwards;
+        animation: landing-tagline-word 600ms var(--ease-out)
+          calc(var(--i) * 60ms) backwards;
       }
     }
   }
@@ -95,7 +94,7 @@
     }
 
     .landing-tagline[data-inview] {
-      animation: landing-fade 200ms var(--ease-out) backwards;
+      animation: landing-fade var(--duration-fade) var(--ease-out) backwards;
     }
   }
 

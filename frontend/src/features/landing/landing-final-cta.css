@@ -146,7 +146,7 @@
 
   /* The note gets pinned, once it scrolls in. Paper: Landing page / Scroll
      choreography, 5. It comes up 40px at -8deg, swings 3deg past its tilt
-     and settles (the hero notes' swing); then the tapes stretch across,
+     and settles (the hero notes' swing); then the tapes unroll across,
      --stagger apart. `transform` stacks on the note's own `rotate`, so the
      drawn tilt stays. The button is left alone: press feedback is only for
      presses. Hidden only under `data-motion` (see LandingPage). */
@@ -175,7 +175,7 @@
     }
 
     .landing-cta-note[data-inview] {
-      animation: landing-fade 200ms var(--ease-out) backwards;
+      animation: landing-fade var(--duration-fade) var(--ease-out) backwards;
     }
   }
 
@@ -197,10 +197,15 @@
     }
   }
 
-  /* The tape's own transform-origin is its start corner. */
+  /* Unrolls from the start edge. A clip, so the paper is never squashed; `to`
+     is spelled out because `inset()` does not interpolate with `none`. */
   @keyframes landing-cta-tape {
     from {
-      scale: 0 1;
+      clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+      clip-path: inset(0);
     }
   }
 }

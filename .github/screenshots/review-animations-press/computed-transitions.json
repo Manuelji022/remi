@@ -1,0 +1,27 @@
+{
+ "button": {
+  "fn": "cubic-bezier(0.16, 1, 0.3, 1), cubic-bezier(0.16, 1, 0.3, 1)",
+  "prop": "background-color, transform",
+  "dur": "0.12s, 0.12s"
+ },
+ "chipSurface": {
+  "fn": "cubic-bezier(0.16, 1, 0.3, 1), cubic-bezier(0.16, 1, 0.3, 1), cubic-bezier(0.16, 1, 0.3, 1)",
+  "prop": "transform, background-color, border-color",
+  "dur": "0.12s, 0.12s, 0.12s"
+ },
+ "menuItem": {
+  "fn": "cubic-bezier(0.16, 1, 0.3, 1)",
+  "prop": "background-color",
+  "dur": "0.12s"
+ },
+ "menuClosed": {
+  "fn": "cubic-bezier(0.16, 1, 0.3, 1), cubic-bezier(0.16, 1, 0.3, 1), ease, ease",
+  "prop": "opacity, transform, overlay, display",
+  "dur": "0.12s, 0.12s, 0.12s, 0.12s"
+ },
+ "menuOpen": {
+  "fn": "cubic-bezier(0.16, 1, 0.3, 1)",
+  "prop": "opacity, transform, overlay, display",
+  "dur": "0.2s"
+ }
+}
