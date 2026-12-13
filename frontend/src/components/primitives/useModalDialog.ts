@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from 'react'
 import { flushSync } from 'react-dom'
 import type { SyntheticEvent } from 'react'
 
@@ -17,6 +23,10 @@ import type { SyntheticEvent } from 'react'
  *  so keep it in step with those two tokens. */
 const EXIT_MS = 200
 const EXIT_FALLBACK_MS = EXIT_MS + 50
+
+/** Lets a button inside the surface (its own Cancel or Close) take the same
+ *  way out as Escape. Read it through `DismissButton`. */
+export const DismissContext = createContext<(() => void) | null>(null)
 
 export function useModalDialog({
   onDismiss,

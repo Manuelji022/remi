@@ -1,4 +1,4 @@
-import { Button } from '#/components/primitives'
+import { Button, DismissButton } from '#/components/primitives'
 import { Dialog } from '#/components/primitives/Dialog'
 import { useI18n } from '#/shared/i18n'
 
@@ -23,9 +23,7 @@ export function RecipesNeededDialog({
       onDismiss={onClose}
       actions={
         <>
-          <Button variant="secondary" onClick={onClose}>
-            {t('common.close')}
-          </Button>
+          <DismissButton variant="secondary">{t('common.close')}</DismissButton>
           <Button variant="brand" onClick={onAddRecipes}>
             {t('planner.aiAddRecipes')}
           </Button>

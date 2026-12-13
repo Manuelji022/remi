@@ -1,4 +1,4 @@
-import { Button, Dialog } from '#/components/primitives'
+import { Button, Dialog, DismissButton } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
 
 interface DiscardPreviewDialogProps {
@@ -29,9 +29,9 @@ export function DiscardPreviewDialog({
       onDismiss={onKeep}
       actions={
         <>
-          <Button variant="secondary" onClick={onKeep}>
+          <DismissButton variant="secondary">
             {t('planner.aiKeepPreview')}
-          </Button>
+          </DismissButton>
           <Button variant="brand" onClick={onDiscard} disabled={isSaving}>
             {t('planner.aiConfirmDiscardPreview')}
           </Button>

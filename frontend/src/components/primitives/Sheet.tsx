@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { useModalDialog } from './useModalDialog'
+import { DismissContext, useModalDialog } from './useModalDialog'
 import './Sheet.css'
 import type { PointerEvent, ReactNode } from 'react'
 
@@ -118,36 +118,38 @@ export function Sheet({
   }
 
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby={titleId}
-      aria-describedby={descriptionId}
-      className={['sheet', className].filter(Boolean).join(' ')}
-      onCancel={onCancel}
-      // A tap on the scrim lands on the dialog itself, not on its content.
-      onClick={(event) => {
-        if (event.target === event.currentTarget) requestDismiss()
-      }}
-    >
-      <header
-        className="sheet-header"
-        onPointerDown={startDrag}
-        onPointerMove={moveDrag}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
+    <DismissContext.Provider value={requestDismiss}>
+      <dialog
+        ref={ref}
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+        className={['sheet', className].filter(Boolean).join(' ')}
+        onCancel={onCancel}
+        // A tap on the scrim lands on the dialog itself, not on its content.
+        onClick={(event) => {
+          if (event.target === event.currentTarget) requestDismiss()
+        }}
       >
-        <span className="sheet-handle" aria-hidden="true" />
-        <h2 id={titleId} ref={titleRef} tabIndex={-1} className="sheet-title">
-          {title}
-        </h2>
-        {description && (
-          <p id={descriptionId} className="sheet-description">
-            {description}
-          </p>
-        )}
-      </header>
-      <div className="sheet-body">{children}</div>
-      {actions && <footer className="sheet-footer">{actions}</footer>}
-    </dialog>
+        <header
+          className="sheet-header"
+          onPointerDown={startDrag}
+          onPointerMove={moveDrag}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+        >
+          <span className="sheet-handle" aria-hidden="true" />
+          <h2 id={titleId} ref={titleRef} tabIndex={-1} className="sheet-title">
+            {title}
+          </h2>
+          {description && (
+            <p id={descriptionId} className="sheet-description">
+              {description}
+            </p>
+          )}
+        </header>
+        <div className="sheet-body">{children}</div>
+        {actions && <footer className="sheet-footer">{actions}</footer>}
+      </dialog>
+    </DismissContext.Provider>
   )
 }

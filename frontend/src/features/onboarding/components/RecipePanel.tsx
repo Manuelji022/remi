@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Button, Icon, Sheet } from '#/components/primitives'
+import { Button, DismissButton, Icon, Sheet } from '#/components/primitives'
 import type { Recipe } from '#/features/recipes/recipe'
 import { useI18n } from '#/shared/i18n'
 import { countLabel, countRecipes } from '../recipe-summary'
@@ -96,9 +96,7 @@ export function RecipePanel({
           title={t('onboarding.listTitle')}
           onDismiss={() => setIsListOpen(false)}
           actions={
-            <Button onClick={() => setIsListOpen(false)} variant="ghost">
-              {t('common.close')}
-            </Button>
+            <DismissButton variant="ghost">{t('common.close')}</DismissButton>
           }
         >
           <div className="recipe-panel-sheet">{list}</div>
