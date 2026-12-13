@@ -207,9 +207,6 @@ export function WeeklyMenuPlanner({ userId }: { userId: string }) {
             )
           }}
           onRetryGeneration={generation.handleRetryGeneration}
-          previewSaveError={previewSaveError}
-          canAcceptPreview={canAcceptPreview}
-          onRetryPreviewSave={() => void acceptPreview()}
         />
 
         <PlannerContent

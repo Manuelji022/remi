@@ -14,9 +14,6 @@ interface PlannerFeedbackProps {
   isWriting: boolean
   onRetrySchedule: () => void
   onRetryGeneration: () => void
-  previewSaveError: string | null
-  canAcceptPreview: boolean
-  onRetryPreviewSave: () => void
 }
 
 export function PlannerFeedback({
@@ -25,9 +22,6 @@ export function PlannerFeedback({
   isWriting,
   onRetrySchedule,
   onRetryGeneration,
-  previewSaveError,
-  canAcceptPreview,
-  onRetryPreviewSave,
 }: PlannerFeedbackProps) {
   const { t } = useI18n()
   const errorMessageKey =
@@ -74,21 +68,6 @@ export function PlannerFeedback({
           }
         >
           {generationErrorMessage}
-        </Banner>
-      )}
-
-      {previewSaveError && (
-        <Banner
-          tone="error"
-          announce
-          className="planner-banner"
-          action={
-            <TextLink onClick={onRetryPreviewSave} disabled={!canAcceptPreview}>
-              {t('planner.retryPreviewSave')}
-            </TextLink>
-          }
-        >
-          {previewSaveError}
         </Banner>
       )}
     </>

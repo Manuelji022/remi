@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
 // Acceptance criteria: ../WEEK-REVIEW.md
-export default async function scenario({ assert, browser, evaluate, wait, click, open, saved, seedRecipes, emit, artifact }) {
+export default async function scenario({ assert, browser, evaluate, wait, click, open, saved, seedRecipes, withRecipeTableHidden, emit, artifact }) {
   const dir = join(dirname(artifact), 'week-review')
   await mkdir(dir, { recursive: true })
   const assertions = []
@@ -45,6 +45,19 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   await click('Generar menú')
   await wait(`${preview} !== null`)
   await acceptable()
+
+  const button = (label) =>
+    `Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === ${JSON.stringify(label)})`
+  const press = (label) => evaluate(`${button(label)}.click(); true`)
+  const tourStep = (step) =>
+    wait(`document.querySelector('.planner-tour')?.textContent.includes('Paso ${step} de 3')`)
+  await check('tour steps 2 and 3 still appear on the review', async () => {
+    await tourStep(2)
+    await press('Siguiente')
+    await tourStep(3)
+    await press('Listo')
+    await wait(`document.querySelector('.planner-tour') === null`)
+  })
 
   await check('the preview is one ordered list of seven days, Monday first', async () => {
     assert.equal(await evaluate(`document.querySelectorAll('.planner-ai-preview ol.review-days').length`), 1)
@@ -128,8 +141,81 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
     assert.equal(await focused(), true)
   })
 
+  const heading = 'Tu menú para la semana'
+  const review = (width) =>
+    evaluate(`(() => { const box = (e) => e.getBoundingClientRect(); const save = box(document.querySelector('.review-save')), list = box(document.querySelector('.review-week')), aside = box(document.querySelector('.review-summary')); return {
+      saveOnScreen: save.top >= 0 && save.bottom <= window.innerHeight && save.height >= 44,
+      beside: aside.left >= list.right,
+      pinned: Math.abs(window.innerHeight - aside.bottom) < 1,
+      noOverflow: document.documentElement.scrollWidth <= ${width},
+    } })()`)
+  await check('the review is headed, hinted and keeps only the week switcher', async () => {
+    assert.equal(await evaluate(`document.querySelector('.planner-ai-preview h2').textContent`), heading)
+    assert.equal(await evaluate(`${preview}.textContent.includes('Toca una receta para cambiarla')`), true)
+    assert.equal(await evaluate(`${button('Editar días')} !== undefined`), true)
+    assert.equal(await evaluate(`document.querySelector('.planner-week-nav') !== null`), true)
+    assert.equal(await evaluate(`document.querySelector('.planner-generate')`), null)
+  })
+  await check('the summary counts the meals to cook as listed', async () => {
+    const meals = await evaluate(`document.querySelectorAll('.planner-ai-preview .review-swap').length`)
+    assert.equal(await evaluate(`document.querySelector('.review-summary .plan-week-dishes').textContent`), `${meals} platos`)
+    assert.equal(await evaluate(`document.querySelector('.review-summary .plan-week-facts').textContent.includes('1 día de oficina')`), true)
+  })
+  await evaluate('window.scrollTo(0, 0); true')
+  await check('desktop: the summary is a column with the save button on screen', async () => {
+    const { pinned, ...seen } = await review(1440)
+    assert.deepEqual(seen, { saveOnScreen: true, beside: true, noOverflow: true })
+  })
+  await shot('review-es-1440')
+  await viewport(390, 844)
+  await evaluate('window.scrollTo(0, 0); true')
+  await check('phone: the save bar is pinned to the bottom without scrolling', async () => {
+    assert.deepEqual(await review(390), { saveOnScreen: true, beside: false, pinned: true, noOverflow: true })
+  })
+  // Viewport captures: a full-page one would draw the pinned bar mid-list.
+  await browser(['screenshot', join(dir, 'review-es-390.png')])
+  await evaluate('window.scrollTo(0, document.body.scrollHeight); true')
+  await check('phone: scrolled to the end, the bar covers neither meals nor actions', async () => {
+    assert.equal(await evaluate(`${button('Descartar vista previa')}.getBoundingClientRect().bottom <= document.querySelector('.review-summary').getBoundingClientRect().top`), true)
+  })
+  await browser(['screenshot', join(dir, 'review-es-390-end.png')])
+  await viewport(1440, 1200)
+
+  const meals = await ids()
+  await check('changing week asks first, and keeping the preview changes nothing', async () => {
+    await evaluate(`document.querySelector('.planner-week-nav button').click(); true`)
+    await wait(`document.querySelector('dialog[aria-labelledby="ai-preview-discard-title"][open]') !== null`)
+    await press('Conservar vista previa')
+    await wait(`document.querySelector('dialog[open]') === null`)
+    assert.deepEqual(await ids(), meals)
+  })
+  await check('leaving the page asks first, and keeping the preview stays on it', async () => {
+    await evaluate(`document.querySelector('.site-header .header-logo').click(); true`)
+    await wait(`document.querySelector('dialog[aria-labelledby="ai-preview-discard-title"][open]') !== null`)
+    await press('Conservar vista previa')
+    await wait(`document.querySelector('dialog[open]') === null`)
+    assert.equal(await evaluate('location.pathname'), '/es/weekly-menu-planner')
+    assert.deepEqual(await ids(), meals)
+  })
+  await check('Editar días reopens the plan screen and cancelling restores the preview', async () => {
+    await press('Editar días')
+    await wait(`document.querySelector('dialog.plan-week[open]') !== null`)
+    await browser(['press', 'Escape'])
+    await wait(`${preview} !== null && document.querySelector('dialog.plan-week') === null`)
+    await acceptable()
+    assert.deepEqual(await ids(), meals)
+  })
+
   const shown = await ids()
-  await evaluate(`Array.from(${preview}.querySelectorAll('button')).find(b => b.textContent.trim() === 'Aceptar y guardar menú').click(); true`)
+  await check('a failed save keeps the preview, with the retry by the save button', async () => {
+    await withRecipeTableHidden(async () => {
+      await press('Guardar menú')
+      await wait(`document.querySelector('.review-summary [role="alert"] button') !== null`)
+    })
+    assert.deepEqual(await ids(), shown)
+    assert.deepEqual(await saved(), [])
+  })
+  await press('Reintentar el guardado')
   await browser(['wait', '--text', 'Menú Semanal guardado.'])
   await check('saving keeps exactly the listed meals, and the saved board is unchanged', async () => {
     const week = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -139,6 +225,27 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
     assert.deepEqual(await evaluate(`[document.querySelector('.review-days'), document.querySelector('.planner-shell .day-card button')]`), [null, null])
   })
 
+  await check('over a saved week the button replaces it, with no extra dialog, and discard still asks', async () => {
+    const baseline = await saved()
+    await wait(`${button('Planificar semana')} && !${button('Planificar semana')}.disabled`)
+    await press('Planificar semana')
+    await wait(`document.querySelector('dialog.plan-week[open]') !== null`)
+    await press('Generar menú')
+    await wait(`${preview} !== null`)
+    await acceptable()
+    assert.equal(await evaluate(`document.querySelector('.review-save').textContent.trim()`), 'Reemplazar menú')
+    await press('Descartar vista previa')
+    await wait(`document.querySelector('dialog[aria-labelledby="ai-preview-discard-title"][open]') !== null`)
+    await press('Conservar vista previa')
+    await wait(`document.querySelector('dialog[open]') === null`)
+    await evaluate('window.scrollTo(0, 0); true')
+    await browser(['screenshot', join(dir, 'replace-es-1440.png')])
+    await press('Reemplazar menú')
+    await wait(`${preview} === null`)
+    assert.equal(await evaluate(`document.querySelector('dialog[open]')`), null)
+    assert.equal((await saved()).length, baseline.length)
+  })
+
   // Dates, ports and durations stay out so two runs can be compared.
-  await writeFile(join(dir, 'meals-results.json'), JSON.stringify({ scenario: 'week-review', verdict: 'PASS', assertions }, null, 2) + '\n')
+  await writeFile(join(dir, 'results.json'), JSON.stringify({ scenario: 'week-review', verdict: 'PASS', assertions }, null, 2) + '\n')
 }

@@ -49,8 +49,10 @@ const click = (name) => ['find', 'role', 'button', 'click', '--name', name, '--e
 const textButton = (scope, labels) =>
   `Array.from(${scope}.querySelectorAll('button')).find(button => ${JSON.stringify(labels)}.some(label => button.textContent.includes(label)))`
 const acceptButton = textButton(preview, [
-  'Accept and save menu',
-  'Aceptar y guardar menú',
+  'Save menu',
+  'Guardar menú',
+  'Replace menu',
+  'Reemplazar menú',
 ])
 const discardButton = textButton(discardDialog, [
   'Discard generated preview',
@@ -191,7 +193,7 @@ await scenario('schedule confirmation is required; accept alone persists next we
     'preview assignments can be manually changed in the first day dinner slot to an owned dinner recipe',
   ),
   waitPreviewAcceptable(),
-  click('Accept and save menu'),
+  ['click', '.review-save'],
   text('Weekly Menu saved.'),
   assert(
     `${fixture}.saveRequests.length===1 && JSON.stringify(${fixture}.saveRequests[0].payload).includes(${fixture}.targetWeekStart) && JSON.stringify(${fixture}.saveRequests[0].payload).includes('saved-dinner-alternative')`,
@@ -214,7 +216,7 @@ await scenario('accept waits for the saved target menu and owned recipe catalog'
   ),
   evaluate(`(() => { ${fixture}.holdTargetLoad=false; ${fixture}.releaseTargetLoad(); return true })()`),
   waitPreviewAcceptable(),
-  click('Accept and save menu'),
+  ['click', '.review-save'],
   text('Weekly Menu saved.'),
   assert(`${saveCount}===1`, 'the preview is accepted after its target recipe catalog is ready'),
 ])
@@ -296,7 +298,7 @@ await scenario('discard and edit schedule guard the fresh preview', [
     `${firstDinnerName}==='Mushroom barley bowl'`,
     'manual recipe swap is in place before schedule edits',
   ),
-  click('Edit target schedule'),
+  click('Edit days'),
   text("What does your week look like?"),
   pickMeal('Sunday', 'dinner', 'Out'),
   assert(`${preview}===null && ${generationCount}===1 && ${saveCount}===0`, 'changing the schedule hides the stale preview without saving'),
@@ -305,7 +307,7 @@ await scenario('discard and edit schedule guard the fresh preview', [
     `${preview}!==null && ${firstDinnerName}==='Mushroom barley bowl' && ${saveCount}===0`,
     'cancel restores the preview with its manual recipe swap and does not save',
   ),
-  click('Edit target schedule'),
+  click('Edit days'),
   text("What does your week look like?"),
   pickMeal('Sunday', 'dinner', 'Out'),
   assert(`${preview}===null && ${generationCount}===1 && ${saveCount}===0`, 'schedule edit invalidates stale preview without saving'),
@@ -360,7 +362,7 @@ await scenario('route navigation protects a preview stashed by schedule editing'
     const alternative = [...document.querySelectorAll('[role="menuitemradio"]')].find(item => item.textContent.includes('Mushroom barley bowl'))
     if (!alternative) throw new Error('missing swap option')
     alternative.click()
-    button('Edit target schedule')
+    button('Edit days')
     await waitFor('edit schedule dialog', () => ${dialog}?.open)
     const dinnerOut = [...(${meal('Sunday', 'dinner')}?.querySelectorAll('[role="radio"]') ?? [])].find(radio => radio.textContent === 'Out')
     if (!dinnerOut) throw new Error('missing Sunday dinner choice')
@@ -386,19 +388,19 @@ await scenario('unchanged selected scope and failed regeneration preserve manual
   wait(`${preview} !== null`),
   waitPreviewAcceptable(),
   ...swapDinnerInPage('Mushroom barley bowl'),
-  click('Edit target schedule'),
+  click('Edit days'),
   text('What does your week look like?'),
   evaluate(`${meal('Monday', 'lunch')}.querySelector('[aria-checked="true"]').click()`),
   assert(`${preview}!==null && ${generationCount}===1`, 'choosing the selected meal again keeps the edited preview'),
   click('Cancel'),
   assert(`${firstDinnerName}==='Mushroom barley bowl'`, 'selecting the effective scope and cancelling retains manual edits'),
-  click('Edit target schedule'),
+  click('Edit days'),
   evaluate(`${fixture}.failGeneration=true`),
   click('Generate menu'),
   text('Could not generate next week’s menu'),
   assert(`${firstDinnerName}==='Mushroom barley bowl'`, 'failed unchanged regeneration retains manual edits'),
   waitPreviewAcceptable(),
-  click('Accept and save menu'),
+  ['click', '.review-save'],
   text('Weekly Menu saved.'),
 ])
 
@@ -411,7 +413,7 @@ for (const fail of [false, true]) {
     wait(`${preview} !== null`),
     waitPreviewAcceptable(),
     evaluate(`${fixture}.holdSave=true; ${fixture}.failSave=${fail}`),
-    click('Accept and save menu'),
+    ['click', '.review-save'],
     wait(`${fixture}.pendingSave`),
     ['find', 'role', 'link', 'click', '--name', 'Remi, home', '--exact'],
     text('Wait for saving to finish before leaving or discarding this preview.'),
@@ -494,7 +496,7 @@ await scenario('recipe edits are disabled and ignored while acceptance save is p
   wait(`${preview} !== null`),
   waitPreviewAcceptable(),
   evaluate(`${fixture}.holdSave=true; ${fixture}.failSave=true`),
-  click('Accept and save menu'),
+  ['click', '.review-save'],
   wait(`${fixture}.pendingSave`),
   assert(
     `${preview}.querySelector(${JSON.stringify(firstDayDinnerSelector)}).disabled && ${saveCount}===1`,
@@ -538,7 +540,7 @@ await scenario('a successful Sunday preview remains editable and acceptable afte
     `${firstDinnerName}==='Mushroom barley bowl'`,
     'the absolute preview week remains loaded, editable, and acceptable after rollover',
   ),
-  click('Accept and save menu'),
+  ['click', '.review-save'],
   text('Weekly Menu saved.'),
   assert(
     `${fixture}.saveRequests.length===1 && JSON.stringify(${fixture}.saveRequests[0].payload).includes(${fixture}.targetWeekStart) && JSON.stringify(${fixture}.saveRequests[0].payload).includes('saved-dinner-alternative')`,
@@ -554,7 +556,7 @@ await scenario('editing a Sunday preview after Monday preserves its absolute tar
   wait(`${preview} !== null`),
   evaluate(`${fixture}.advanceClock(2 * 60 * 1000)`),
   assert(`new Date().getDay()===1`, 'the preview is now past the Sunday-to-Monday rollover'),
-  click('Edit target schedule'),
+  click('Edit days'),
   text("What does your week look like?"),
   assert(
     `${dialog} && ${dialog}.querySelectorAll('tbody tr').length===7 && ${saveCount}===0`,
@@ -564,7 +566,7 @@ await scenario('editing a Sunday preview after Monday preserves its absolute tar
   text('The Calendar Week changed.'),
   assert(`${fixture}.generationRequests[1].weekStart===${fixture}.targetWeekStart && ${preview}!==null && ${saveCount}===0`, 'stale regeneration requests the original absolute week and retains its saveable preview'),
   waitPreviewAcceptable(),
-  click('Accept and save menu'),
+  ['click', '.review-save'],
   text('Weekly Menu saved.'),
 ])
 
@@ -618,7 +620,7 @@ await scenario('failed acceptance keeps the preview and saved target menu retrya
   wait(`${preview} !== null`),
   waitPreviewAcceptable(),
   evaluate(`${fixture}.failSave=true`),
-  click('Accept and save menu'),
+  ['click', '.review-save'],
   text('Could not confirm the preview was saved.'),
   assert(`${preview} !== null && ${saveCount}===1`, 'failed acceptance leaves the replacement preview in place'),
   assert(
@@ -702,7 +704,7 @@ await scenario('confirming closes the dialog and shows a target-week skeleton un
     'skeleton is one polite busy status region with the label and seven day cards',
   ),
   assert(
-    `![...${shell}.querySelectorAll('button')].some(button => /Accept|Discard|Edit target/.test(button.textContent)) && ${preview}===null && !${shell}.querySelector('.planner-current-week-label') && ${shell}.querySelector('button[aria-label="Next week"]').disabled`,
+    `![...${shell}.querySelectorAll('button')].some(button => /Save menu|Discard|Edit days/.test(button.textContent)) && ${preview}===null && !${shell}.querySelector('.planner-current-week-label') && ${shell}.querySelector('button[aria-label="Next week"]').disabled`,
     'no preview actions are reachable and the planner shows the target (next) week',
   ),
   evaluate(`${fixture}.holdGeneration=false; ${fixture}.releaseGeneration()`),
@@ -732,14 +734,14 @@ await scenario('regenerating from an edited preview shows the skeleton, not the 
   click('Plan week'),
   click('Generate menu'),
   wait(`${preview} !== null`),
-  click('Edit target schedule'),
+  click('Edit days'),
   text("What does your week look like?"),
   pickMeal('Sunday', 'dinner', 'Out'),
   evaluate(`${fixture}.holdGeneration=true`),
   click('Generate menu'),
   wait(`${fixture}.pendingGeneration`),
   assert(
-    `!${dialog} && ${skeleton} !== null && !${shell}.querySelector('.planner-ai-preview-menu') && ![...${shell}.querySelectorAll('button')].some(button => /Accept|Discard|Edit target/.test(button.textContent))`,
+    `!${dialog} && ${skeleton} !== null && !${shell}.querySelector('.planner-ai-preview-menu') && ![...${shell}.querySelectorAll('button')].some(button => /Save menu|Discard|Edit days/.test(button.textContent))`,
     'edited-schedule regeneration hides the stale preview behind the skeleton',
   ),
   evaluate(`${fixture}.holdGeneration=false; ${fixture}.releaseGeneration()`),
@@ -765,7 +767,7 @@ await scenario('AI schedule and preview feedback are localized in Spanish', [
   click('Generar menú'),
   wait(`${preview} !== null`),
   assert(
-    `${preview}.innerText.includes('Vista previa del menú semanal') && ${saveCount}===0`,
+    `${preview}.innerText.includes('Tu menú para la semana') && ${saveCount}===0`,
     'Spanish schedule confirmation produces an unsaved localized preview',
   ),
   assert(`${generateAnotherButton} !== null && ${generateAnotherButton}.textContent.includes('Generar otra')`, 'the Generar otra button is localized'),
@@ -855,7 +857,7 @@ await scenario('replace note shows in dialog and banner for a saved target week 
   waitPreviewAcceptable(),
   assert(`${preview}.querySelector('.planner-ai-preview-banner').innerText.includes('Accepting replaces the menu already saved for this week.')`, 'banner shows the replace note'),
   shot('ai-preview-actions-banner.png'),
-  click('Edit target schedule'),
+  click('Edit days'),
   text("What does your week look like?"),
   assert(`${dialog}.innerText.includes('Next week already has a menu')`, 'note still shows after the Edit schedule round trip'),
   click('Cancel'),
@@ -932,7 +934,7 @@ await scenario('failed Generate another keeps the previous edited proposal and A
   ),
   evaluate(`${fixture}.failGeneration=false`),
   waitPreviewAcceptable(),
-  click('Accept and save menu'),
+  ['click', '.review-save'],
   text('Weekly Menu saved.'),
   assert(`${saveCount}===1 && JSON.stringify(${fixture}.saveRequests[0].payload).includes('saved-dinner-alternative')`, 'Accept saves the previous proposal'),
 ])
@@ -995,7 +997,7 @@ await scenario('Generate another is disabled while the preview is being saved', 
   open('ready'),
   ...generateFromReady,
   evaluate(`${fixture}.holdSave=true`),
-  click('Accept and save menu'),
+  ['click', '.review-save'],
   wait(`${fixture}.pendingSave`),
   assert(`${generateAnotherButton}.disabled && ${generationCount}===1`, 'the button is disabled during acceptance'),
   evaluate(`${generateAnotherButton}.click(); ${fixture}.holdSave=false; ${fixture}.releaseSave()`),
@@ -1065,11 +1067,11 @@ await scenario('first-run tour follows generation through Done without blocking 
   ...swapDinnerInPage('Mushroom barley bowl'),
   click('Next'),
   text('Accept when you like it'),
-  assert(`${tour}?.textContent.includes('Step 3 of 3') && ${tour}.nextElementSibling.textContent.includes('Accept and save menu') && !${tour}.nextElementSibling.disabled`, 'step 3 is adjacent to usable Accept'),
+  assert(`${tour}?.textContent.includes('Step 3 of 3') && ${tour}.nextElementSibling.textContent.includes('Save menu') && !${tour}.nextElementSibling.disabled`, 'step 3 is adjacent to usable Accept'),
   shot('ai-first-run-tour-step-3.png'),
   click('Done'),
   assert(`!${tour} && localStorage.getItem('${tourKey}')==='done' && ${saveCount}===0`, 'Done persists completion without saving a menu'),
-  click('Accept and save menu'),
+  ['click', '.review-save'],
   text('Weekly Menu saved.'),
   assert(`${saveCount}===1`, 'tour leaves acceptance usable'),
   ['reload'],
@@ -1118,7 +1120,7 @@ for (const mode of ['blocked', 'write-blocked']) {
     tourReset, tourOpen(mode), ...tourStart,
     click('Skip tour'), click('Generate menu'), waitPreviewAcceptable(),
     assert(`!${tour}`, 'failed completion write still ends the tour for the session'),
-    click('Accept and save menu'), text('Weekly Menu saved.'),
+    ['click', '.review-save'], text('Weekly Menu saved.'),
     click('Plan week'), text('What does your week look like?'),
     assert(`!${tour} && ${saveCount}===1`, 'storage failure never breaks generation or acceptance'),
     // Leave the throwing-storage document before resetting the next scenario.

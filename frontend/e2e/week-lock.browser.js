@@ -4,7 +4,7 @@ const lock = `document.querySelector('.week-lock-button')`
 const f = 'window.weekLockFixture'
 const wait = condition => ['wait', '--fn', `Boolean(${condition})`]
 const click = name => ['find', 'role', 'button', 'click', '--name', name, '--exact']
-const acceptButton = `Array.from(document.querySelector('.planner-ai-preview-actions').querySelectorAll('button')).find(button => button.textContent.includes('Accept and save menu'))`
+const acceptButton = `document.querySelector('.planner-ai-preview .review-save')`
 const ev = code => ['eval', `(async () => { ${code}; return true })()`]
 const check = (condition, message) => ev(`if (!(${condition})) throw new Error(${JSON.stringify(message)})`)
 const open = (fixtureScenario = 'ready', locale = '') => [
@@ -105,7 +105,7 @@ await scenario('Sunday pinned preview stays editable and acceptable on Monday wi
   check(`new Date().getDay()===1`, 'controlled local Sunday to Monday'),
   wait(`${acceptButton} && !${acceptButton}.disabled`),
   check(`document.querySelector('.planner-ai-preview .review-swap:not(:disabled)') && !${lock}`, 'preview recipes editable despite current target week'),
-  click('Accept and save menu'), wait(`${f}.saveRequests.length===1 && !document.querySelector('.planner-ai-preview')`), locked(),
+  ['click', '.review-save'], wait(`${f}.saveRequests.length===1 && !document.querySelector('.planner-ai-preview')`), locked(),
 ])
 await scenario('empty weeks do not show a lock', [
   ...open('empty'), wait(`document.querySelector('.planner-shell')?.innerText.includes('Nothing planned this week.')`), unlocked(),
