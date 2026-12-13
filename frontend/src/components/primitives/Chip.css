@@ -32,6 +32,11 @@
     font-weight: var(--font-weight-medium);
     line-height: var(--leading-callout);
     white-space: nowrap;
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
   .chip-surface-icon {

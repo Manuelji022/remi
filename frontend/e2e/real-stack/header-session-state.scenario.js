@@ -23,8 +23,27 @@ export default async function scenario({
   assert.deepEqual(plannerServerHeader, { pending: 'avatar', link: false })
   emit('the planner header has no link to itself', plannerServerHeader)
 
+  const sharedHeaderStyles = async () => {
+    const styles = []
+    for (const width of [390, 1440]) {
+      await browser(['set', 'viewport', String(width), '1200'])
+      styles.push(await evaluate(`document.fonts.ready.then(() => {
+        const header = getComputedStyle(document.querySelector('.site-header'))
+        const language = getComputedStyle(document.querySelector('.header-auth a[hreflang]'))
+        return { width: innerWidth, background: header.backgroundColor,
+          language: [language.fontSize, language.lineHeight, language.borderColor, language.width, language.height] }
+      })`))
+    }
+    return styles
+  }
+  const plannerStyles = await sharedHeaderStyles()
+
   await browser(['find', 'role', 'link', 'click', '--name', 'Remi, home', '--exact'])
   await wait(`location.pathname === '/' && !!document.querySelector('.header-planner')`)
+  const landingStyles = await sharedHeaderStyles()
+  assert.deepEqual(plannerStyles, landingStyles, 'Shared header styles match the landing on mobile and desktop')
+  emit('header background and language control styles match across pages', landingStyles)
+
   await browser(['find', 'role', 'link', 'click', '--name', 'Weekly menu', '--exact'])
   await wait(
     `location.pathname === '/weekly-menu-planner' && ${signedInAs} && !document.querySelector('.header-planner')`,
