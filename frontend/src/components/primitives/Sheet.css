@@ -41,6 +41,18 @@
     animation: sheet-fade var(--duration-slow) var(--ease-out) both;
   }
 
+  /* A dismissal the user started: the surface and scrim leave on the mirror of
+     the entrance, a little faster. `useModalDialog` listens for the `-out`
+     name on the dialog itself. */
+  .sheet[data-closing] {
+    pointer-events: none;
+    animation: sheet-out var(--duration-base) var(--ease-out) forwards;
+  }
+
+  .sheet[data-closing]::backdrop {
+    animation: sheet-fade-out var(--duration-base) var(--ease-out) forwards;
+  }
+
   /* The page keeps its scroll position underneath. */
   body:has(.sheet[open]) {
     overflow: hidden;
@@ -139,6 +151,18 @@
     }
   }
 
+  @keyframes sheet-out {
+    to {
+      translate: 0 100%;
+    }
+  }
+
+  @keyframes sheet-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
   @keyframes sheet-fade {
     from {
       opacity: 0;
@@ -166,6 +190,15 @@
     }
 
     .sheet::backdrop {
+      animation-duration: var(--duration-fade);
+    }
+
+    .sheet[data-closing] {
+      animation-name: sheet-fade-out;
+      animation-duration: var(--duration-fade);
+    }
+
+    .sheet[data-closing]::backdrop {
       animation-duration: var(--duration-fade);
     }
   }

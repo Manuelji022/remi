@@ -36,6 +36,18 @@
     animation: drawer-fade var(--duration-slow) var(--ease-out) both;
   }
 
+  /* A dismissal the user started: the surface and scrim leave on the mirror of
+     the entrance, a little faster. `useModalDialog` listens for the `-out`
+     name on the dialog itself. */
+  .drawer[data-closing] {
+    pointer-events: none;
+    animation: drawer-out var(--duration-base) var(--ease-out) forwards;
+  }
+
+  .drawer[data-closing]::backdrop {
+    animation: drawer-fade-out var(--duration-base) var(--ease-out) forwards;
+  }
+
   /* The page keeps its scroll position underneath. */
   body:has(.drawer[open]) {
     overflow: hidden;
@@ -122,6 +134,18 @@
     }
   }
 
+  @keyframes drawer-out {
+    to {
+      translate: 100% 0;
+    }
+  }
+
+  @keyframes drawer-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
   @keyframes drawer-fade {
     from {
       opacity: 0;
@@ -136,6 +160,15 @@
     }
 
     .drawer::backdrop {
+      animation-duration: var(--duration-fade);
+    }
+
+    .drawer[data-closing] {
+      animation-name: drawer-fade-out;
+      animation-duration: var(--duration-fade);
+    }
+
+    .drawer[data-closing]::backdrop {
       animation-duration: var(--duration-fade);
     }
   }
