@@ -741,11 +741,11 @@ await scenario('regenerating from an edited preview shows the skeleton, not the 
   click('Generate menu'),
   wait(`${fixture}.pendingGeneration`),
   assert(
-    `!${dialog} && ${skeleton} !== null && !${shell}.querySelector('.planner-ai-preview-menu') && ![...${shell}.querySelectorAll('button')].some(button => /Save menu|Discard|Edit days/.test(button.textContent))`,
+    `!${dialog} && ${skeleton} !== null && !${shell}.querySelector('.planner-ai-preview') && ![...${shell}.querySelectorAll('button')].some(button => /Save menu|Discard|Edit days/.test(button.textContent))`,
     'edited-schedule regeneration hides the stale preview behind the skeleton',
   ),
   evaluate(`${fixture}.holdGeneration=false; ${fixture}.releaseGeneration()`),
-  wait(`${shell}.querySelector('.planner-ai-preview-menu') !== null`),
+  wait(`${shell}.querySelector('.planner-ai-preview') !== null`),
   assert(`${skeleton}===null && ${generationCount}===2`, 'the regenerated preview replaces the skeleton'),
 ])
 
@@ -840,7 +840,7 @@ await scenario('replace note is absent when the target week is empty (dialog and
   assert(`!${dialog}.innerText.includes('already has a menu')`, 'no replace note in the dialog for an empty week'),
   click('Generate menu'),
   wait(`${preview} !== null`),
-  assert(`!${preview}.innerText.includes('replaces the menu already saved')`, 'no replace note in the banner for an empty week'),
+  assert(`!${preview}.innerText.includes('replaces the menu you already saved')`, 'no replace note in the banner for an empty week'),
 ])
 
 await scenario('replace note shows in dialog and banner for a saved target week and survives Edit schedule', [
@@ -855,14 +855,14 @@ await scenario('replace note shows in dialog and banner for a saved target week 
   click('Generate menu'),
   wait(`${preview} !== null`),
   waitPreviewAcceptable(),
-  assert(`${preview}.querySelector('.planner-ai-preview-banner').innerText.includes('Accepting replaces the menu already saved for this week.')`, 'banner shows the replace note'),
+  assert(`${preview}.querySelector('.plan-week-note').innerText.includes('Saving replaces the menu you already saved for this week.')`, 'summary shows the replace note'),
   shot('ai-preview-actions-banner.png'),
   click('Edit days'),
   text("What does your week look like?"),
   assert(`${dialog}.innerText.includes('Next week already has a menu')`, 'note still shows after the Edit schedule round trip'),
   click('Cancel'),
   wait(`${preview} !== null`),
-  assert(`${preview}.innerText.includes('replaces the menu already saved')`, 'note survives Cancel (restored preview)'),
+  assert(`${preview}.innerText.includes('replaces the menu you already saved')`, 'note survives Cancel (restored preview)'),
   assert(`${generateAnotherButton} !== null && !${generateAnotherButton}.disabled`, 'Generate another works after a restored preview'),
 ])
 
@@ -1062,11 +1062,11 @@ await scenario('first-run tour follows generation through Done without blocking 
   assert(`!${tour} && !${preview}`, 'pending generation has no premature step 2'),
   evaluate(`${fixture}.releaseGeneration()`),
   text('Review and tweak'),
-  assert(`${tour}?.textContent.includes('Step 2 of 3') && ${tour}.closest('.planner-ai-preview-banner') && !${tour}.contains(document.activeElement) && !${tour}.closest('[aria-live]')`, 'step 2 accompanies the preview without moving focus or duplicate announcements'),
+  assert(`${tour}?.textContent.includes('Step 2 of 3') && ${tour}.closest('.planner-ai-preview') && !${tour}.contains(document.activeElement) && !${tour}.closest('[aria-live]')`, 'step 2 accompanies the preview without moving focus or duplicate announcements'),
   waitPreviewAcceptable(),
   ...swapDinnerInPage('Mushroom barley bowl'),
   click('Next'),
-  text('Accept when you like it'),
+  text('Save when you like it'),
   assert(`${tour}?.textContent.includes('Step 3 of 3') && ${tour}.nextElementSibling.textContent.includes('Save menu') && !${tour}.nextElementSibling.disabled`, 'step 3 is adjacent to usable Accept'),
   shot('ai-first-run-tour-step-3.png'),
   click('Done'),
@@ -1101,7 +1101,7 @@ await scenario('cancel and discard restart the incomplete tour', [
   click('Plan week'), text('Confirm your week’s schedule'),
   assert(`!localStorage.getItem('${tourKey}') && ${tour}.textContent.includes('Step 1 of 3')`, 'cancel after Next restarts at step 1'),
   click('Generate menu'), text('Review and tweak'),
-  click('Next'), text('Accept when you like it'),
+  click('Next'), text('Save when you like it'),
   click('Discard preview'), click('Discard generated preview'),
   // The header's Generate button (next week has no menu now), not the screen's.
   wait(`!${preview}`), ['click', '.planner-generate'], text('Confirm your week’s schedule'),
