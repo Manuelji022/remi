@@ -1,11 +1,4 @@
-import {
-  Badge,
-  Button,
-  Card,
-  Menu,
-  MenuDivider,
-  MenuItem,
-} from '#/components/primitives'
+import { Badge, Card } from '#/components/primitives'
 import type { Day } from '#/features/weekly-menu/constants'
 import './day-card.css'
 import type { DayContext } from '#/features/weekly-menu/types'
@@ -13,13 +6,6 @@ import type { MealSlot } from '#/features/recipes/recipe'
 import { useI18n } from '#/shared/i18n'
 import { dayHeading, noteTone } from './day-note'
 import type { DayTiming, ShownMeal } from '#/features/weekly-menu/week'
-
-type EditableMeal = {
-  recipeId: string | null
-  disabled: boolean
-  recipes: readonly { id: string; name: string }[]
-  onChange: (recipeId: string | null) => void
-}
 
 interface DayCardProps {
   day: Day
@@ -30,7 +16,6 @@ interface DayCardProps {
   dayIndex: number
   timing: DayTiming
   weekStart: string
-  editableMeals?: Partial<Record<MealSlot, EditableMeal>>
 }
 
 export function DayCard({
@@ -42,7 +27,6 @@ export function DayCard({
   dayIndex,
   timing,
   weekStart,
-  editableMeals,
 }: DayCardProps) {
   const { t, locale } = useI18n()
   const dayContextLabel = dayContext ? t(`contexts.${dayContext}`) : null
@@ -71,20 +55,8 @@ export function DayCard({
           {dayContextLabel && <Badge shape="square">{dayContextLabel}</Badge>}
         </div>
         <div className="day-meals">
-          <MealSlotDisplay
-            dayName={t(`days.${day}`)}
-            editableMeal={editableMeals?.lunch}
-            meal={lunch}
-            slot="lunch"
-            timing={timing}
-          />
-          <MealSlotDisplay
-            dayName={t(`days.${day}`)}
-            editableMeal={editableMeals?.dinner}
-            meal={dinner}
-            slot="dinner"
-            timing={timing}
-          />
+          <MealSlotDisplay meal={lunch} slot="lunch" timing={timing} />
+          <MealSlotDisplay meal={dinner} slot="dinner" timing={timing} />
         </div>
       </Card>
     </article>
@@ -92,35 +64,22 @@ export function DayCard({
 }
 
 interface MealSlotDisplayProps {
-  dayName: string
   meal: ShownMeal
   slot: MealSlot
   timing: DayTiming
-  editableMeal?: EditableMeal
 }
 
-function MealSlotDisplay({
-  dayName,
-  meal,
-  slot,
-  timing,
-  editableMeal,
-}: MealSlotDisplayProps) {
+function MealSlotDisplay({ meal, slot, timing }: MealSlotDisplayProps) {
   const { t } = useI18n()
   const home = meal.kind === 'recipe' || meal.kind === 'unplanned'
   const name = meal.kind === 'recipe' ? meal.name : t('meal.unplannedName')
   // Today's dinner is the one lifted slot on the board.
   const tonight = timing === 'today' && slot === 'dinner' && home
-  const swapLabel = t('planner.swapSlot', {
-    day: dayName,
-    slot: t(`slots.${slot}`).toLowerCase(),
-  })
 
   return (
     <div
       className={`meal-slot ${home ? '' : 'unplanned'}`}
       data-empty={meal.kind === 'unplanned' || undefined}
-      data-recipe-id={editableMeal ? (editableMeal.recipeId ?? '') : undefined}
       data-tonight={tonight || undefined}
     >
       <div className="meal-slot-text">
@@ -130,40 +89,6 @@ function MealSlotDisplay({
         <span className="meal-name">{name}</span>
         {meal.kind === 'outside' ? t('meal.outsideScope') : null}
       </div>
-      {editableMeal && (
-        <Menu
-          header={swapLabel}
-          trigger={(props) => (
-            <Button
-              {...props}
-              aria-label={swapLabel}
-              className="meal-swap"
-              disabled={editableMeal.disabled}
-              icon="let-remi-choose"
-              iconOnly
-              variant="secondary"
-            />
-          )}
-          wide
-        >
-          {editableMeal.recipes.map((recipe) => (
-            <MenuItem
-              checked={recipe.id === editableMeal.recipeId}
-              key={recipe.id}
-              onSelect={() => editableMeal.onChange(recipe.id)}
-            >
-              {recipe.name}
-            </MenuItem>
-          ))}
-          <MenuDivider />
-          <MenuItem
-            checked={editableMeal.recipeId === null}
-            onSelect={() => editableMeal.onChange(null)}
-          >
-            {t('planner.aiPreviewNoRecipe')}
-          </MenuItem>
-        </Menu>
-      )}
     </div>
   )
 }

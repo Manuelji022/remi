@@ -1,0 +1,168 @@
+/* The review list: stacked meals on a phone, lunch and dinner columns from md,
+   on the plan-week screen's white sheet and hairline rows. */
+@layer components {
+  .review-week {
+    padding-inline: var(--spacing-4);
+    border-radius: var(--radius-surface);
+    background: var(--color-bg-surface);
+    box-shadow: 0 0 0 1px var(--color-border-subtle);
+  }
+
+  .review-columns {
+    display: none;
+  }
+
+  .review-days {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .review-day {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-2);
+    padding-block: var(--spacing-3);
+    border-block-end: 1px solid var(--color-border-subtle);
+  }
+
+  .review-day:last-child {
+    border-block-end: 0;
+  }
+
+  .review-day-name {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+  }
+
+  .review-day-name h3 {
+    margin: 0;
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--leading-body);
+  }
+
+  .review-date {
+    color: var(--color-text-dimmed);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .review-slot {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  div.review-slot:not(:has(.review-swap)) {
+    align-content: center;
+    min-block-size: var(--size-control);
+    padding-inline: var(--spacing-3);
+  }
+
+  .review-slot[data-away] {
+    border-radius: var(--radius-inner);
+    background: var(--color-bg-fill);
+  }
+
+  /* The shared button, made a full-width row that lets the name wrap. */
+  .review-slot .review-swap {
+    inline-size: 100%;
+    block-size: auto;
+    min-block-size: var(--size-control);
+    justify-content: stretch;
+    padding: var(--spacing-1-5) var(--spacing-3);
+    border-color: var(--color-border-subtle);
+    border-radius: var(--radius-inner);
+    text-align: start;
+    white-space: normal;
+  }
+
+  .review-swap > .button-content {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--spacing-2);
+  }
+
+  .review-swap .icon {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    color: var(--color-text-dimmed);
+  }
+
+  .review-slot-label {
+    grid-column: 1;
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-caption);
+  }
+
+  .review-slot-name {
+    grid-column: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .review-slot-away {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1-5);
+    color: var(--color-text-secondary);
+    font-size: var(--text-callout);
+    line-height: var(--leading-callout);
+  }
+
+  @media (min-width: 48rem) {
+    .review-week {
+      padding-inline: var(--spacing-6);
+    }
+
+    .review-columns,
+    .review-day {
+      display: grid;
+      grid-template-columns: 9rem repeat(2, minmax(0, 1fr));
+      column-gap: var(--spacing-4);
+    }
+
+    .review-columns {
+      padding-block: var(--spacing-4) var(--spacing-2);
+      color: var(--color-text-dimmed);
+      font-size: var(--text-caption);
+      font-weight: var(--font-weight-semibold);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .review-columns span {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-1-5);
+    }
+
+    .review-day {
+      align-items: stretch;
+    }
+
+    .review-day-name {
+      flex-wrap: wrap;
+      align-content: center;
+    }
+
+    /* The column headings name the meal; the row only needs it for readers. */
+    .review-slot-label {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .review-slot-name,
+    .review-swap .icon {
+      grid-row: 1;
+    }
+  }
+}

@@ -24,7 +24,7 @@
     advanceClock(ms) { clockOffset += ms },
   }
   const recipes = ['lunch','dinner'].map(slot => ({
-    id: `saved-${slot}`, name: `Saved ${slot}`, slot,
+    id: `saved-${slot}`, name: `Saved ${slot}`, slots: [slot],
     ingredients: [{ id: `ingredient-${slot}`, name: 'Carrot', quantity: 1, unit: 'unit', position: 0 }],
   }))
   const recipeNames = Object.fromEntries(recipes.map(recipe => [recipe.id, recipe.name]))

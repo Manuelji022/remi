@@ -250,6 +250,16 @@ try {
         ),
       }
     }
+    // Replaces the catalog with named recipes, for readable screenshots.
+    const seedRecipes = async (
+      names: Record<'lunch' | 'dinner', readonly string[]>,
+    ) => {
+      await sql`delete from weekly_menu where user_id=${userId}`
+      await sql`delete from recipe where user_id=${userId}`
+      for (const slot of ['lunch', 'dinner'] as const)
+        for (const [i, name] of names[slot].entries())
+          await sql`insert into recipe (id,user_id,name,slots) values (${`named-${slot}-${i}`},${userId},${name},ARRAY[${slot}]::text[])`
+    }
     try {
       emit(
         'real server accepts signed post-2FA session and rejects tampered cookie',
@@ -289,6 +299,7 @@ try {
         withSessionExpiry,
         withSessionUserChanged,
         seedDeterministicFixture,
+        seedRecipes,
         emit,
         artifact,
       })

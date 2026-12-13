@@ -8,7 +8,7 @@ scenario="$(realpath "${1:?Usage: run.sh <scenario-file> [artifact-path]}")"
 artifact="$(realpath -m "${2:-e2e/artifacts/real-stack-$(basename "$scenario" .scenario.js)-results.json}")"
 # Re-enter with an allowlisted environment before any application tooling runs.
 if [[ "${REMI_REAL_STACK_CLEAN:-}" != 1 ]]; then
-  exec env -i PATH="$PATH" HOME="$HOME" REAL_STACK_BROWSER_BIN="${REAL_STACK_BROWSER_BIN:-$(command -v agent-browser)}" REMI_REAL_STACK_CLEAN=1 bash "$runner" "$scenario" "$artifact"
+  exec env -i PATH="$PATH" HOME="$HOME" REAL_STACK_BROWSER_BIN="${REAL_STACK_BROWSER_BIN:-$(command -v agent-browser)}" REMI_REAL_STACK_CLEAN=1 REAL_STACK_SERVER="${REAL_STACK_SERVER:-dev}" bash "$runner" "$scenario" "$artifact"
 fi
 unset DATABASE_URL
 export NODE_ENV=development AI_WEEKLY_MENU_MOCK=true TZ=UTC
@@ -90,7 +90,14 @@ export NODE_OPTIONS="--import=$PWD/e2e/real-stack/network.mjs"
 # The copied migration config sees no .env; all repository migrations run.
 run_stage pnpm db:migrate
 run_stage pnpm exec tsx e2e/real-stack/helper.ts seed "$tmp/cookie.json"
-setsid pnpm dev --config real-stack.vite.ts --host 127.0.0.1 --port "$app_port" --strictPort >"$tmp/server.log" 2>&1 &
+# REAL_STACK_SERVER=build serves a production build, for hosts where the dev
+# server compiles too slowly for the browser waits. `mock` params need dev.
+if [[ "${REAL_STACK_SERVER:-dev}" == build ]]; then
+  run_stage env NODE_ENV=production pnpm exec vite build --config real-stack.vite.ts
+  NODE_ENV=production HOST=127.0.0.1 PORT="$app_port" setsid node .output/server/index.mjs >"$tmp/server.log" 2>&1 &
+else
+  setsid pnpm dev --config real-stack.vite.ts --host 127.0.0.1 --port "$app_port" --strictPort >"$tmp/server.log" 2>&1 &
+fi
 server=$!
 printf 'RUNNER pid=%s container=%s temp=%s serverPort=%s\n' "$$" "$container" "$tmp" "$app_port"
 ready=0
