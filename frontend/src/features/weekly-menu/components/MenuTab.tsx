@@ -1,4 +1,5 @@
 import { Fragment, useId, useMemo, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { DayCard } from './DayCard'
 import { GhostWeek } from './GhostWeek'
 import { PastDaysToggle } from './PastDaysToggle'
@@ -85,10 +86,27 @@ export function MenuTab({
   const isPastOpen = openPastWeek === menu.weekStart
   const isStacked = canStack && !isPastOpen
 
+  // The stack opens into the past notes and closes back into one (reduced
+  // motion crossfades instead). Paper: Week, stationery / Board.
+  const togglePastDays = () => {
+    const next = isPastOpen ? null : menu.weekStart
+    if (typeof document.startViewTransition !== 'function') {
+      setOpenPastWeek(next)
+      return
+    }
+    const root = document.documentElement
+    root.dataset.pastDaysTransition = ''
+    document
+      .startViewTransition(() => flushSync(() => setOpenPastWeek(next)))
+      .finished.finally(() => delete root.dataset.pastDaysTransition)
+  }
+
   return (
     <div className="planner-menu-tab">
       <div
         className="planner-day-grid"
+        // The CSS picks the row shapes from the number of days in the stack.
+        data-past={isStacked ? pastCount : undefined}
         // With four notes or fewer to show, the stacked board has room.
         data-stacked={
           isStacked ? (pastCount >= 3 ? 'roomy' : 'compact') : undefined
@@ -101,7 +119,7 @@ export function MenuTab({
               .join(' ')}
             count={pastCount}
             isOpen={isPastOpen}
-            onToggle={() => setOpenPastWeek(isPastOpen ? null : menu.weekStart)}
+            onToggle={togglePastDays}
             weekStart={menu.weekStart}
           />
         )}
@@ -141,6 +159,17 @@ export function MenuTab({
                 className={`delay-${index + 1}`}
                 hidden={isStacked && timings[index] === 'past'}
                 id={`${dayId}-${index}`}
+                // Named so each note moves to its new place when the stack
+                // opens; the closed stack takes Monday's name in past-days.css.
+                style={
+                  canStack
+                    ? {
+                        viewTransitionName: `planner-day-${index}`,
+                        viewTransitionClass:
+                          timings[index] === 'past' ? 'past-note' : undefined,
+                      }
+                    : undefined
+                }
               >
                 <DayCard
                   day={day}

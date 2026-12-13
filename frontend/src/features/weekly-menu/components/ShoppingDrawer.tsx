@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { CSSProperties } from 'react'
 import {
   Checkbox,
   DismissButton,
@@ -90,7 +91,7 @@ export function ShoppingDrawer({
             <div className="shopping-ticket-bar" aria-hidden="true">
               <div
                 className="shopping-ticket-fill"
-                style={{ inlineSize: `${(done / total) * 100}%` }}
+                style={{ '--progress': done / total } as CSSProperties}
               />
             </div>
           </div>
