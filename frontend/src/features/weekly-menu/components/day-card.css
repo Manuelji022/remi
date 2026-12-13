@@ -107,7 +107,8 @@
     content: '';
     position: absolute;
     inset-block-start: -14px;
-    inset-inline-start: 110px;
+    /* Pulled in on a note too narrow to carry it there. */
+    inset-inline-start: min(110px, calc(100% - 96px));
     inline-size: 84px;
     block-size: 26px;
     border-radius: 3px;

@@ -2,7 +2,7 @@
 @layer components {
   .ghost-week {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--spacing-3);
     padding-block: var(--spacing-4) var(--spacing-6);
   }
@@ -57,9 +57,40 @@
     border-radius: var(--radius-inner);
   }
 
-  @media (min-width: 64rem) {
-    .ghost-week {
+  /* Seven equal notes: rows of 3, 2 and 2, then 4 and 3, then one. The
+     loading week follows the board's rules instead. */
+  .ghost-week:not(.ghost-week-loading) > .ghost-note {
+    grid-column: span 2;
+  }
+
+  @container planner-board (max-width: 36.249rem) {
+    .ghost-week:not(.ghost-week-loading) > .ghost-note:nth-last-child(-n + 4) {
+      grid-column: span 3;
+    }
+  }
+
+  @container planner-board (min-width: 36.25rem) {
+    .ghost-week:not(.ghost-week-loading) {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .ghost-week:not(.ghost-week-loading) > .ghost-note {
+      grid-column: span 3;
+    }
+
+    .ghost-week:not(.ghost-week-loading) > .ghost-note:nth-last-child(-n + 3) {
+      grid-column: span 4;
+    }
+  }
+
+  @container planner-board (min-width: 50rem) {
+    .ghost-week:not(.ghost-week-loading) {
       grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .ghost-week:not(.ghost-week-loading) > .ghost-note,
+    .ghost-week:not(.ghost-week-loading) > .ghost-note:nth-last-child(-n + 3) {
+      grid-column: auto;
     }
   }
 
@@ -70,10 +101,10 @@
     }
   }
 
-  /* The loading week. Same columns, gaps and padding as .planner-day-grid, and
-     notes as tall as a loaded week's with short dish names. */
+  /* The loading week. Its rows come from the board's own rules in
+     weekly-menu-planner.css; same gaps and padding, and notes as tall as a
+     loaded week's with short dish names. */
   .ghost-week.ghost-week-loading {
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
     align-items: start;
     padding-block: var(--spacing-12) var(--spacing-10);
     animation: ghost-pulse var(--duration-loader) var(--ease-standard) infinite;
@@ -86,10 +117,6 @@
     min-inline-size: 0;
   }
 
-  .ghost-week-loading .ghost-note[data-timing='today'] {
-    grid-column: span 2;
-  }
-
   .ghost-past {
     block-size: 11.25rem;
     min-inline-size: 7.5rem;
@@ -100,46 +127,6 @@
   /* Holds the line of "Rest of the week" on the phone list. */
   .ghost-heading {
     display: none;
-  }
-
-  @media (min-width: 80rem) {
-    .ghost-week.ghost-week-loading {
-      display: flex;
-      gap: var(--spacing-2);
-    }
-
-    .ghost-week-loading > * {
-      flex: 1 1 0;
-    }
-
-    .ghost-week-loading .ghost-note[data-timing='today'] {
-      flex: 0 0 16.5rem;
-    }
-
-    .ghost-week.ghost-week-loading[data-stacked] {
-      justify-content: center;
-    }
-
-    .ghost-week-loading[data-stacked] > * {
-      max-inline-size: 15rem;
-    }
-
-    .ghost-week-loading[data-stacked] > .ghost-past {
-      flex: 0 0 7.5rem;
-    }
-
-    .ghost-week-loading[data-stacked] .ghost-note[data-timing='today'] {
-      max-inline-size: none;
-    }
-
-    .ghost-week.ghost-week-loading[data-stacked='roomy'] {
-      gap: var(--spacing-6);
-      padding-inline: var(--spacing-3);
-    }
-
-    .ghost-week-loading[data-stacked='roomy'] .ghost-note[data-timing='today'] {
-      flex-basis: 18.75rem;
-    }
   }
 
   /* On a phone the loaded week is a list of rows under a larger today. */
@@ -173,7 +160,6 @@
 
     .ghost-week-loading .ghost-note[data-timing='today'] {
       display: flex;
-      grid-column: auto;
       gap: var(--spacing-1-5);
       block-size: 14.625rem;
       padding: 10px;
