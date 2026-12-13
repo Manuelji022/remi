@@ -213,23 +213,19 @@ export const messages = {
       'Your menu is planned around where you eat. Nothing is saved until you accept the menu.',
     'planner.tourReviewTitle': 'Review and tweak',
     'planner.tourReviewBody':
-      'Use the recipe selectors to swap meals, or Generate another to try a new proposal.',
-    'planner.tourAcceptTitle': 'Accept when you like it',
+      'Tap a recipe to change it, or Generate another to try a new proposal.',
+    'planner.tourAcceptTitle': 'Save when you like it',
     'planner.tourAcceptBody':
-      'Accepting saves the week and replaces its previous menu, if there was one.',
+      'Saving keeps the week and replaces its previous menu, if there was one.',
     'planner.aiGenerateError':
       'Could not generate next week’s menu. Your saved menu is unchanged. Review and confirm the schedule to retry.',
     'planner.aiStaleWeekError':
       'The Calendar Week changed. Review and confirm the new schedule before generating.',
     'planner.aiReconfirmSchedule': 'Review schedule and retry',
-    'planner.aiPreviewLabel': 'Weekly Menu preview',
-    'planner.aiPreviewBody':
-      'This is a fresh full-week replacement preview. Your saved menu has not changed.',
     'planner.aiPreviewSaveUnconfirmed':
       'This is a fresh full-week replacement preview. The save result is unconfirmed, so your saved menu may have changed. Reload to check before retrying.',
     'planner.swapSlot': 'Swap {day} {slot}',
     'planner.aiPreviewNoRecipe': 'No recipe',
-    'planner.aiEditSchedule': 'Edit target schedule',
     'planner.aiGenerateAnother': 'Generate another',
     'planner.aiGenerateAnotherTitle': 'Generate another?',
     'planner.aiGenerateAnotherBody':
@@ -237,9 +233,8 @@ export const messages = {
     'planner.aiReplaceNote':
       'Next week already has a menu. Accepting the new proposal will replace all of it.',
     'planner.aiPreviewReplaceNote':
-      'Accepting replaces the menu already saved for this week.',
+      'Saving replaces the menu you already saved for this week.',
     'planner.aiDiscardPreview': 'Discard preview',
-    'planner.aiAcceptPreview': 'Accept and save menu',
     'planner.aiSavingPreview': 'Saving menu...',
     'planner.aiDiscardTitle': 'Discard this generated preview?',
     'planner.aiDiscardBody':
@@ -271,6 +266,13 @@ export const messages = {
     'planner.aiSignInRequired':
       'Sign in to generate a menu. Guest planning stays available here.',
     'planner.generateMenu': 'Generate menu',
+    'review.title': 'Your menu for the week',
+    'review.hint':
+      'Tap a recipe to change it. Nothing is saved until you save the menu.',
+    'review.editDays': 'Edit days',
+    'review.summary': 'Your week',
+    'review.save': 'Save menu',
+    'review.replace': 'Replace menu',
     'planWeek.title': 'What does your week look like?',
     'planWeek.bodyCurrent':
       'We copied this week’s schedule. Tap a meal to change it and Remi will only plan what you cook at home.',
@@ -780,23 +782,19 @@ export const messages = {
       'El menú se adapta a dónde comes. No se guarda nada hasta que lo aceptes.',
     'planner.tourReviewTitle': 'Revisa y ajusta',
     'planner.tourReviewBody':
-      'Cambia platos con los selectores de recetas o pulsa Generar otra para probar otra propuesta.',
-    'planner.tourAcceptTitle': 'Acepta cuando te guste',
+      'Toca una receta para cambiarla o pulsa Generar otra para probar otra propuesta.',
+    'planner.tourAcceptTitle': 'Guarda cuando te guste',
     'planner.tourAcceptBody':
-      'Al aceptar, guardas la semana y sustituyes el menú anterior, si lo había.',
+      'Al guardar, te quedas con la semana y sustituyes el menú anterior, si lo había.',
     'planner.aiGenerateError':
       'No se pudo generar el menú de la próxima semana. El menú guardado no ha cambiado. Revisa y confirma la agenda para volver a intentarlo.',
     'planner.aiStaleWeekError':
       'La Semana Calendario ha cambiado. Revisa y confirma la nueva agenda antes de generar.',
     'planner.aiReconfirmSchedule': 'Revisar agenda y reintentar',
-    'planner.aiPreviewLabel': 'Vista previa del menú semanal',
-    'planner.aiPreviewBody':
-      'Esta es una vista previa nueva que reemplaza toda la semana. El menú guardado no ha cambiado.',
     'planner.aiPreviewSaveUnconfirmed':
       'Esta es una vista previa nueva que reemplaza toda la semana. No se pudo confirmar el resultado del guardado, así que el menú guardado podría haber cambiado. Recarga para comprobarlo antes de volver a intentarlo.',
     'planner.swapSlot': 'Cambiar {slot} · {day}',
     'planner.aiPreviewNoRecipe': 'Sin receta',
-    'planner.aiEditSchedule': 'Editar agenda de destino',
     'planner.aiGenerateAnother': 'Generar otra',
     'planner.aiGenerateAnotherTitle': '¿Generar otra?',
     'planner.aiGenerateAnotherBody':
@@ -804,9 +802,8 @@ export const messages = {
     'planner.aiReplaceNote':
       'La próxima semana ya tiene un menú. Si aceptas la nueva propuesta, lo reemplazará por completo.',
     'planner.aiPreviewReplaceNote':
-      'Al aceptar, se reemplaza el menú que ya tienes guardado esta semana.',
+      'Al guardar, se reemplaza el menú que ya tienes guardado esta semana.',
     'planner.aiDiscardPreview': 'Descartar vista previa',
-    'planner.aiAcceptPreview': 'Aceptar y guardar menú',
     'planner.aiSavingPreview': 'Guardando menú...',
     'planner.aiDiscardTitle': '¿Descartar esta vista previa generada?',
     'planner.aiDiscardBody':
@@ -838,6 +835,13 @@ export const messages = {
     'planner.aiSignInRequired':
       'Inicia sesión para generar un menú. Aquí puedes seguir planificando como invitado.',
     'planner.generateMenu': 'Generar menú',
+    'review.title': 'Tu menú para la semana',
+    'review.hint':
+      'Toca una receta para cambiarla. No se guarda nada hasta que guardes el menú.',
+    'review.editDays': 'Editar días',
+    'review.summary': 'Tu semana',
+    'review.save': 'Guardar menú',
+    'review.replace': 'Reemplazar menú',
     'planWeek.title': '¿Cómo es tu semana?',
     'planWeek.bodyCurrent':
       'Hemos copiado tu horario de esta semana. Toca una comida para cambiarla y Remi solo planificará lo que cocinas en casa.',

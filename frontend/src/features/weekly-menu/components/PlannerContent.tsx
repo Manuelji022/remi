@@ -117,7 +117,7 @@ function PlannerBoard(props: PlannerContentProps) {
         hasCatalogLoadFailed={props.loadFailed}
         isWriting={props.isWriting}
         isAccepting={props.isAcceptingPreview}
-        isSaveUnconfirmed={Boolean(props.previewSaveError)}
+        saveError={props.previewSaveError}
         canAccept={props.canAcceptPreview}
         replacesSavedMenu={currentPreview.replacesSavedMenu}
         canGenerateAnother={props.canGenerateAnother}

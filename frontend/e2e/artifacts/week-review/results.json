@@ -1,0 +1,24 @@
+{
+  "scenario": "week-review",
+  "verdict": "PASS",
+  "assertions": [
+    "tour steps 2 and 3 still appear on the review",
+    "the preview is one ordered list of seven days, Monday first",
+    "office and eating-out meals say why and offer no recipe",
+    "desktop: lunch and dinner in aligned columns, separate 44px targets",
+    "phone: dinner stacks under lunch with no sideways scroll, separate 44px targets",
+    "tapping a recipe then an option changes that meal only, with no request or save",
+    "keyboard: Escape keeps the meal, Enter and arrows change it, focus returns",
+    "the review is headed, hinted and keeps only the week switcher",
+    "the summary counts the meals to cook as listed",
+    "desktop: the summary is a column with the save button on screen",
+    "phone: the save bar is pinned to the bottom without scrolling",
+    "phone: scrolled to the end, the bar covers neither meals nor actions",
+    "changing week asks first, and keeping the preview changes nothing",
+    "leaving the page asks first, and keeping the preview stays on it",
+    "Editar días reopens the plan screen and cancelling restores the preview",
+    "a failed save keeps the preview, with the retry by the save button",
+    "saving keeps exactly the listed meals, and the saved board is unchanged",
+    "over a saved week the button replaces it, with no extra dialog, and discard still asks"
+  ]
+}

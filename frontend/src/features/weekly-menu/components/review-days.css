@@ -1,13 +1,6 @@
 /* The review list: stacked meals on a phone, lunch and dinner columns from md,
-   on the plan-week screen's white sheet and hairline rows. */
+   with the plan-week screen's hairline rows. */
 @layer components {
-  .review-week {
-    padding-inline: var(--spacing-4);
-    border-radius: var(--radius-surface);
-    background: var(--color-bg-surface);
-    box-shadow: 0 0 0 1px var(--color-border-subtle);
-  }
-
   .review-columns {
     display: none;
   }
@@ -115,10 +108,6 @@
   }
 
   @media (min-width: 48rem) {
-    .review-week {
-      padding-inline: var(--spacing-6);
-    }
-
     .review-columns,
     .review-day {
       display: grid;

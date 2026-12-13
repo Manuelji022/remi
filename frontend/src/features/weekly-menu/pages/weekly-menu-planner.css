@@ -416,65 +416,6 @@
     }
   }
 
-  .planner-ai-preview {
-    display: grid;
-    gap: var(--spacing-stack-md);
-  }
-
-  .planner-ai-preview-banner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-4);
-    flex-wrap: wrap;
-    padding: var(--spacing-card-pad);
-    background: var(--color-bg-surface);
-    border-radius: var(--radius-surface);
-    box-shadow: 0 0 0 1px var(--color-border-subtle);
-  }
-
-  .planner-ai-preview-banner > div:first-child {
-    display: grid;
-    gap: var(--spacing-1);
-  }
-
-  .planner-ai-preview-banner p {
-    color: var(--color-text-secondary);
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-  }
-
-  .planner-ai-preview-kicker {
-    color: var(--color-text-primary) !important;
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .planner-ai-replace-note {
-    margin-block-start: var(--spacing-2);
-    color: var(--color-text-secondary);
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-  }
-
-  .planner-ai-preview-banner .planner-ai-replace-note {
-    margin-block-start: 0;
-  }
-
-  .planner-ai-preview-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    flex-wrap: wrap;
-  }
-
-  .planner-ai-shortage {
-    padding: var(--spacing-card-pad-compact);
-    color: var(--color-text-secondary);
-    background: var(--color-bg-surface);
-    border-inline-start: 1px solid var(--color-action);
-    border-radius: var(--radius-surface);
-  }
-
   /* The ticket inside the shopping drawer, Paper: Shopping ticket. */
   /* The perforations are dashed gray-300 hairlines. */
   .shopping-ticket-progress {

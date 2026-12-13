@@ -23,7 +23,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
       await wait(`${dialog} === null`)
       if (first) emit('confirmation closes dialog and settles to preview')
       await wait(`${preview} !== null`)
-      const acceptButton = textButton(preview, 'Accept and save menu')
+      const acceptButton = textButton(preview, 'Save menu')
       await wait(`${acceptButton} && !${acceptButton}.disabled`)
     }
   }
@@ -34,7 +34,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   assert.deepEqual(await saved(), [])
   emit('real planner produces a preview without saving', shown)
   await browser(['screenshot', artifact.replace(/\.json$/, '.png')])
-  await click('Accept and save menu')
+  await click('Save menu')
   await browser(['wait', '--text', 'Weekly Menu saved.'])
   const baseline = await saved()
   const nextMonday = new Date()
@@ -95,7 +95,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
     await wait(`${dialog} !== null`)
     await evaluate(`Array.from(document.querySelector('[role="radiogroup"][aria-label="Monday lunch"]').querySelectorAll('[role="radio"]')).find(b => b.textContent === 'Office').click(); true`)
     await click('Generate menu')
-    await wait(`${preview} !== null && ${textButton(preview, 'Accept and save menu')} && !${textButton(preview, 'Accept and save menu')}.disabled`)
+    await wait(`${preview} !== null && ${textButton(preview, 'Save menu')} && !${textButton(preview, 'Save menu')}.disabled`)
     return read()
   }
   // The first flow starts on the saved current week. Its preview moves the view to
@@ -109,7 +109,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
     assert.deepEqual(await evaluate('window.deterministicObservationErrors'), [])
   })
   await click('Generate another')
-  await wait(`window.deterministicRequests.length === 3 && ${preview} !== null && ${textButton(preview, 'Accept and save menu')} && !${textButton(preview, 'Accept and save menu')}.disabled`)
+  await wait(`window.deterministicRequests.length === 3 && ${preview} !== null && ${textButton(preview, 'Save menu')} && !${textButton(preview, 'Save menu')}.disabled`)
   const another = await read()
   await check('Generate another carries variant 1 and changes the proposal', async () => {
     assert.deepEqual(await evaluate('window.deterministicRequests.map(r => r.variant)'), [0, 0, 1])
@@ -148,7 +148,7 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
     assert.deepEqual(edited, expected)
     assert.equal(await evaluate('window.deterministicRequests.length'), beforeEditCalls)
   })
-  await click('Accept and save menu')
+  await click('Save menu')
   await browser(['wait', '--text', 'Weekly Menu saved.'])
   const rows = (await saved()).filter(row => row.week_start === target).sort((a, b) => week.indexOf(a.day) - week.indexOf(b.day))
   await check('Accept persists exactly the visible edited menu and schedule in PostgreSQL', () => {

@@ -93,49 +93,54 @@ export function PlannerHeader(props: PlannerHeaderProps) {
           />
         )}
       </div>
-      <Button
-        ref={(button) => {
-          generateRef.current = button
-          props.onGenerateButtonRef(button)
-        }}
-        className="planner-generate"
-        variant="brand"
-        size="xl"
-        onClick={props.onGenerateMenu}
-        disabled={!props.canWrite || props.isWriting || props.hasPreview}
-      >
-        {props.isGenerating || props.isPreparingSchedule ? (
-          <>
-            {t(
-              props.isPreparingSchedule
-                ? 'planner.aiPreparingSchedule'
-                : 'planner.generating',
-            )}{' '}
-            <Dots />
-          </>
-        ) : (
-          <>
-            <Icon name="let-remi-choose" size="lg" />
-            {t('planner.planWeek')}
-          </>
-        )}
-      </Button>
+      {/* A review has its own actions; the week switcher stays. */}
+      {!props.hasPreview && (
+        <Button
+          ref={(button) => {
+            generateRef.current = button
+            props.onGenerateButtonRef(button)
+          }}
+          className="planner-generate"
+          variant="brand"
+          size="xl"
+          onClick={props.onGenerateMenu}
+          disabled={!props.canWrite || props.isWriting}
+        >
+          {props.isGenerating || props.isPreparingSchedule ? (
+            <>
+              {t(
+                props.isPreparingSchedule
+                  ? 'planner.aiPreparingSchedule'
+                  : 'planner.generating',
+              )}{' '}
+              <Dots />
+            </>
+          ) : (
+            <>
+              <Icon name="let-remi-choose" size="lg" />
+              {t('planner.planWeek')}
+            </>
+          )}
+        </Button>
+      )}
       <div className="planner-tools" aria-label={t('planner.actionsLabel')}>
         <Button leadingIcon="add" onClick={props.onAddRecipes}>
           {t('planner.addRecipes')}
         </Button>
-        <Button
-          leadingIcon="shopping-list"
-          // `null` holds the badge's space, so the toolbar never moves.
-          count={props.shoppingCount > 0 ? props.shoppingCount : null}
-          countTone="pop"
-          aria-haspopup="dialog"
-          aria-expanded={props.isShoppingOpen}
-          onClick={props.onOpenShopping}
-          disabled={props.isShoppingDisabled}
-        >
-          {t('planner.shoppingList')}
-        </Button>
+        {!props.hasPreview && (
+          <Button
+            leadingIcon="shopping-list"
+            // `null` holds the badge's space, so the toolbar never moves.
+            count={props.shoppingCount > 0 ? props.shoppingCount : null}
+            countTone="pop"
+            aria-haspopup="dialog"
+            aria-expanded={props.isShoppingOpen}
+            onClick={props.onOpenShopping}
+            disabled={props.isShoppingDisabled}
+          >
+            {t('planner.shoppingList')}
+          </Button>
+        )}
       </div>
     </div>
   )
