@@ -25,7 +25,7 @@ export function AuthNotes() {
           </div>
           <div className="auth-note-meal">
             <span className="auth-note-slot">{t('slots.dinner')}</span>
-            <span className="auth-note-name">{t('auth.noteCurry')}</span>
+            <span className="auth-note-name">{t('auth.noteCocido')}</span>
           </div>
         </div>
         <div className="auth-note auth-note-saturday">
@@ -34,7 +34,7 @@ export function AuthNotes() {
           </div>
           <div className="auth-note-meal">
             <span className="auth-note-slot">{t('slots.lunch')}</span>
-            <span className="auth-note-name">{t('auth.noteShakshuka')}</span>
+            <span className="auth-note-name">{t('auth.noteGoatCheese')}</span>
           </div>
         </div>
       </div>

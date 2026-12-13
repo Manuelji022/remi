@@ -103,7 +103,7 @@ const DISHES: ReadonlyArray<[MessageKey, DayNoteTone]> = [
   ['landing.howDishSoup', 'lilac'],
   ['landing.howDishCarbonara', 'lilac'],
   ['landing.howDishQuinoa', 'mint'],
-  ['landing.howDishShakshuka', 'lilac'],
+  ['landing.howDishGoatCheese', 'lilac'],
 ]
 
 function DishVisual() {
@@ -170,7 +170,7 @@ const WEEK: ReadonlyArray<[MessageKey, DayNoteTone, Meal, Meal]> = [
     'landing.howDayFri',
     'lilac',
     'landing.howMealLeftovers',
-    'landing.howMealCurry',
+    'landing.howMealCocido',
   ],
   [
     'landing.howDaySat',
