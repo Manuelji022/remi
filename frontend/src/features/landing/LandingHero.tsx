@@ -26,7 +26,7 @@ export function LandingHero() {
         >
           <DayNoteSlot
             label={t('slots.dinner')}
-            meal={t('landing.heroMealCurry')}
+            meal={t('landing.heroMealCocido')}
           />
         </DayNote>
         <DayNote
@@ -63,7 +63,7 @@ export function LandingHero() {
         >
           <DayNoteSlot
             label={t('slots.lunch')}
-            meal={t('landing.heroMealShakshuka')}
+            meal={t('landing.heroMealGoatCheese')}
           />
         </DayNote>
       </div>
