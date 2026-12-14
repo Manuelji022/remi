@@ -3,6 +3,7 @@ import '@tanstack/react-start/server-only'
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { betterAuth } from 'better-auth'
 import { createAuthMiddleware } from 'better-auth/api'
+import { organization } from 'better-auth/plugins/organization'
 import { twoFactor } from 'better-auth/plugins/two-factor'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { db, schema } from '#/shared/db'
@@ -11,6 +12,7 @@ import {
   localizeResetPasswordUrl,
   resolveEmailLocale,
 } from '#/features/auth/email-locale'
+import { ensurePersonalHousehold } from '#/features/household/store'
 import { localeSchema } from '#/shared/i18n/messages'
 
 const baseURL = process.env.BETTER_AUTH_URL
@@ -98,6 +100,10 @@ export const auth = betterAuth({
             },
           }
         },
+        async after(user) {
+          // Better Auth calls this after commit, so interruption can leave a user without membership.
+          await ensurePersonalHousehold(user.id, user.name)
+        },
       },
     },
   },
@@ -130,6 +136,36 @@ export const auth = betterAuth({
         },
       },
     }),
+    organization({
+      allowUserToCreateOrganization: false,
+      disableOrganizationDeletion: true,
+      membershipLimit: 8,
+      invitationExpiresIn: 7 * 24 * 60 * 60,
+      cancelPendingInvitationsOnReInvite: true,
+      requireEmailVerificationOnInvitation: true,
+      schema: {
+        organization: {
+          additionalFields: {
+            kind: {
+              type: ['personal', 'household'],
+              defaultValue: 'personal',
+              input: false,
+            },
+          },
+        },
+      },
+    }),
+    {
+      id: 'server-only-organization',
+      async onRequest(request, ctx) {
+        const basePath = new URL(ctx.baseURL).pathname
+        if (
+          new URL(request.url).pathname.startsWith(`${basePath}/organization/`)
+        ) {
+          return { response: new Response(null, { status: 404 }) }
+        }
+      },
+    },
     tanstackStartCookies(),
   ],
 })

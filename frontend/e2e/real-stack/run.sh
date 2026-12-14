@@ -88,6 +88,23 @@ if [[ "$(basename "$scenario")" == auth-sign-in.scenario.js ]]; then
 fi
 export NODE_OPTIONS="--import=$PWD/e2e/real-stack/network.mjs"
 # The copied migration config sees no .env; all repository migrations run.
+if [[ "$(basename "$scenario")" == household-personal.scenario.js ]]; then
+  journal=drizzle/meta/_journal.json
+  cp "$journal" "$tmp/migration-journal.json"
+  node --input-type=module - "$journal" <<'JOURNAL'
+import { readFileSync, writeFileSync } from 'node:fs'
+const path = process.argv[2]
+const journal = JSON.parse(readFileSync(path, 'utf8'))
+const household = journal.entries.findIndex(entry => entry.tag === '0012_household_personal')
+if (household < 0) throw new Error('Personal household migration missing')
+journal.entries = journal.entries.slice(0, household)
+writeFileSync(path, JSON.stringify(journal))
+JOURNAL
+  run_stage pnpm db:migrate
+  mv "$tmp/migration-journal.json" "$journal"
+  run_stage docker exec "$container" psql -U postgres -d remi_real_stack -v ON_ERROR_STOP=1 \
+    -c "INSERT INTO \"user\" (id, name, email) VALUES ('pre-household-user', 'Existing User', 'pre-household@example.invalid')"
+fi
 run_stage pnpm db:migrate
 run_stage pnpm exec tsx e2e/real-stack/helper.ts seed "$tmp/cookie.json"
 # REAL_STACK_SERVER=build serves a production build, for hosts where the dev

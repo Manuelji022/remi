@@ -217,6 +217,17 @@ try {
       Array.from(
         await sql`select m.week_start::text, d.day,d.context,d.scope,d.lunch_recipe_id,d.dinner_recipe_id from weekly_menu m join weekly_menu_day d on d.weekly_menu_id=m.id where m.user_id=${userId} order by d.day`,
       )
+    const householdsForUser = async (id: string) =>
+      Array.from(
+        await sql`select o.id, o.name, o.slug, o.kind, m.role from member m join organization o on o.id = m.organization_id where m.user_id = ${id}`,
+      )
+    const insertMembership = (id: string, organizationId: string) =>
+      sql`insert into member (id, user_id, organization_id, role, created_at) values ('duplicate-test-member', ${id}, ${organizationId}, 'member', now())`
+    const latestEmailOtp = async () => {
+      const rows =
+        await sql`select value from verification where identifier like '2fa-otp-%' and expires_at > now() order by created_at desc limit 1`
+      return rows.at(0)?.value.split(':')[0]
+    }
     // Seed ample, owned, slot-specific alternatives.
     const seedDeterministicFixture = async () => {
       await sql`delete from weekly_menu where user_id=${userId}`
@@ -294,6 +305,9 @@ try {
         click,
         open,
         saved,
+        householdsForUser,
+        insertMembership,
+        latestEmailOtp,
         withRecipeTableHidden,
         withSessionTableHidden,
         withSessionExpiry,
