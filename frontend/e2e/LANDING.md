@@ -270,9 +270,13 @@ to put Remi on their home screen.
 - A closed answer is still visible, or an open one is not.
 - The keyboard cannot reach a question, or Enter does not toggle it.
 - The browser's own disclosure triangle shows beside the plus.
-- An open item shows the plus, a closed one the minus, or both at once; the
-  icon is read aloud by screen readers.
-- The open/close is animated.
+- Once at rest, an open item shows the plus, a closed one the minus, or both
+  at once; an icon is read aloud by screen readers.
+- Opening does not run the answer's height and fade and the icon swap in 200ms,
+  or closing does not take the answer away in 150ms (where `::details-content`
+  and `interpolate-size` exist; elsewhere the height changes at once).
+- Under reduced motion anything moves or changes height over time, instead of
+  the answer and icons only fading.
 - An answer promises something the app cannot do: a leftovers setting, a
   shared or family account, or a recipe minimum other than the app's (one
   lunch and one dinner to start, five or more for variety).
