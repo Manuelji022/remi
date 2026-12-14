@@ -20,7 +20,7 @@ export const TOAST_ACTION_DURATION_MS = 5000
 const EXIT_MS = 200
 
 export interface ToastOptions {
-  /** Past tense, two to five words, full stop: "Week locked." */
+  /** Past tense, two to five words, full stop: "Week planned." */
   message: string
   /** Adds the status disc. Neutral (no disc) is the default. */
   tone?: 'success' | 'error'
@@ -38,7 +38,7 @@ const ToastContext = createContext<((options: ToastOptions) => void) | null>(
   null,
 )
 
-/** `const toast = useToast()`, then `toast({ message: 'Week locked.' })`. */
+/** `const toast = useToast()`, then `toast({ message: 'Week planned.' })`. */
 export function useToast() {
   const toast = useContext(ToastContext)
   if (!toast) throw new Error('useToast needs a <ToastProvider> above it.')

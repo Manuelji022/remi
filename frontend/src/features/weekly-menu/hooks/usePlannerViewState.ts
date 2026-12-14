@@ -15,8 +15,6 @@ import type {
   ReadyData,
 } from '#/features/weekly-menu/planner-view'
 import { shoppingList } from '#/features/weekly-menu/shopping'
-import { isWeekLocked } from '#/features/weekly-menu/week'
-import { weekLockEnabled } from '#/features/weekly-menu/feature-flags'
 import { useI18n } from '#/shared/i18n'
 
 interface PlannerStatusOptions {
@@ -104,20 +102,16 @@ interface PlannerWeekViewOptions {
   currentPreview: CurrentPreview
   generatingTargetWeek: string | null
   weekOffset: number
-  unlockedWeek: string | null
-  viewedWeek: string
 }
 
 // What the planner shows for the viewed week: header labels, the visible menu,
-// lock state and the shopping list. Pure derivation.
+// and the shopping list. Pure derivation.
 export function usePlannerWeekView({
   userId,
   readyData,
   currentPreview,
   generatingTargetWeek,
   weekOffset,
-  unlockedWeek,
-  viewedWeek,
 }: PlannerWeekViewOptions) {
   const { formatWeekRange } = useI18n()
   const selectedWeekDate = selectWeekDate(
@@ -130,14 +124,6 @@ export function usePlannerWeekView({
     readyData,
     currentPreview,
   })
-  const isLocked = Boolean(
-    weekLockEnabled &&
-    visibleMenu &&
-    !currentPreview &&
-    !generatingTargetWeek &&
-    isWeekLocked(viewedWeek, new Date()) &&
-    unlockedWeek !== viewedWeek,
-  )
   const shoppingEnabled = Boolean(
     userId && !currentPreview && readyData?.week.hasSavedMenu,
   )
@@ -149,7 +135,6 @@ export function usePlannerWeekView({
       ? calendarWeekOffset(generatingTargetWeek)
       : weekOffset,
     visibleMenu,
-    isLocked,
     shoppingEnabled,
     lines:
       shoppingEnabled && readyData

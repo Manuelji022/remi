@@ -7,13 +7,6 @@ export const LOCALES = localeSchema.options
 
 export const messages = {
   en: {
-    'planner.holdToUnlock': 'Hold to unlock',
-    'planner.weekLockedLabel':
-      'Menu locked. Hold to unlock: press and hold, or hold Enter or Space, for 1 second.',
-    'planner.weekUnlocked': 'Menu unlocked',
-    'planner.menuLocked': 'Menu locked',
-    'planner.keepHolding': 'Keep holding…',
-    'planner.youCanEdit': 'You can edit it',
     'app.title': 'Remi - Your weekly meal planner',
     'header.languageLabel': 'Language',
     'header.languageEn': 'English',
@@ -615,13 +608,6 @@ export const messages = {
     'landing.ctaLogin': 'I already have an account',
   },
   es: {
-    'planner.holdToUnlock': 'Mantén pulsado para desbloquear',
-    'planner.weekLockedLabel':
-      'Menú bloqueado. Mantén pulsado para desbloquear: pulsa y mantén, o mantén Enter o Espacio, durante 1 segundo.',
-    'planner.weekUnlocked': 'Menú desbloqueado',
-    'planner.menuLocked': 'Menú bloqueado',
-    'planner.keepHolding': 'Sigue pulsando…',
-    'planner.youCanEdit': 'Puedes editarlo',
     'app.title': 'Remi - Tu planificador semanal de comidas',
     'header.languageLabel': 'Idioma',
     'header.languageEn': 'Inglés',

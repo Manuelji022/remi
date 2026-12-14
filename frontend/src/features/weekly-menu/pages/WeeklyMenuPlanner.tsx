@@ -26,19 +26,13 @@ import {
   usePlannerWeekView,
 } from '#/features/weekly-menu/hooks/usePlannerViewState'
 import { usePlannerWeek } from '#/features/weekly-menu/hooks/usePlannerWeek'
-import { weekLockEnabled } from '#/features/weekly-menu/feature-flags'
 import { viewWeekStart } from '#/features/weekly-menu/week'
 
 export function WeeklyMenuPlanner({ userId }: { userId: string }) {
   const [isShoppingOpen, setIsShoppingOpen] = useState(false)
   const { checkedIngredients, toggleIngredient } = useCheckedIngredients()
-  const {
-    weekOffset,
-    setWeekOffset,
-    unlockedWeek,
-    setUnlockedWeek,
-    onPreviewWeek,
-  } = usePlannerWeekNavigation()
+  const { weekOffset, setWeekOffset, onPreviewWeek } =
+    usePlannerWeekNavigation()
   const { isHydrated, legacyCustomRecipes, clearLegacyCustomRecipes } =
     useLegacyPlannerStorage()
   const navigate = useNavigate()
@@ -89,7 +83,6 @@ export function WeeklyMenuPlanner({ userId }: { userId: string }) {
     weekRange,
     displayedWeekOffset,
     visibleMenu,
-    isLocked,
     shoppingEnabled,
     lines,
   } = usePlannerWeekView({
@@ -98,8 +91,6 @@ export function WeeklyMenuPlanner({ userId }: { userId: string }) {
     currentPreview,
     generatingTargetWeek,
     weekOffset,
-    unlockedWeek,
-    viewedWeek,
   })
 
   const {
@@ -113,9 +104,7 @@ export function WeeklyMenuPlanner({ userId }: { userId: string }) {
     previewWeekStart: currentPreview?.menu.weekStart ?? null,
     isSavingPreview,
     discardPreview: aiGeneration.discard,
-    weekOffset,
     setWeekOffset,
-    setUnlockedWeek,
   })
 
   const generation = usePlannerGeneration({
@@ -171,19 +160,6 @@ export function WeeklyMenuPlanner({ userId }: { userId: string }) {
           isShoppingOpen={isShoppingOpen}
           isGenerating={isGenerating}
           isPreparingSchedule={aiGeneration.isPreparing}
-          lock={{
-            // Same cases where the menu itself is on screen.
-            isVisible:
-              weekLockEnabled &&
-              Boolean(visibleMenu) &&
-              !currentPreview &&
-              !generatingTargetWeek &&
-              !isLoading &&
-              !loadFailed,
-            isLocked,
-            weekStart: viewedWeek,
-            onUnlock: setUnlockedWeek,
-          }}
           onNavigate={handleWeekNavigation}
           onOpenShopping={() => setIsShoppingOpen(true)}
           onAddRecipes={openOnboardingRecipes}

@@ -11,7 +11,6 @@ Audit of `frontend/src` (2026-11-10). It lists what the app needs from a design 
 | Auth (5 pages) | `features/auth` | Card, form, field, input, inline error/success, switch/forgot links |
 | Planner | `features/weekly-menu/pages`, `components` | Hero + week nav, week pill, "current week" label, tabs (menu/shopping), day card, meal slot, context badges, feedback banner, shopping list, empty state, first-run tour callout |
 | AI flow | `components/Ai*`, `*Dialog`, `ScheduleEditor` | Preview banner, preview menu, skeleton, loading dots, schedule dialog, discard dialog, recipes-needed dialog, shortage note |
-| Week lock | `WeekLockButton` | Hold-to-confirm ring, track, progress, sr-only status |
 | Preferences drawer | `preferences-panel/*` | Drawer, overlay, header, tablist, section, day card, pills, recipe form, ingredient rows, recipe card, chips, footer |
 
 ## 2. Token layers
@@ -28,7 +27,7 @@ The file already has two layers: raw primitives, and semantic tokens that compon
 |---|---|---|
 | Surface | `bg-page`, `bg-surface`, `bg-fill`, `bg-fill-hover`, `bg-selected-soft`, `bg-bar` (translucent header), `bg-overlay`, `bg-disabled` | Add per-accent soft surfaces for notes and sections |
 | Text | `text-primary`, `text-secondary`, `text-disabled`, `accent-text`, `on-accent`, `destructive`, `success-text` | `destructive` is defined but only used on icon hover |
-| Accent | `accent-solid` + `-hover` + `-pressed` | One accent only today. Brief assigns meaning by color (tomato = action, blue = locked/safe, basil = done/shopping, butter = notes) |
+| Accent | `accent-solid` + `-hover` + `-pressed` | One accent only today. Brief assigns meaning by color (tomato = action, basil = done/shopping, butter = notes) |
 | Border | `border-subtle` (decoration), `border-control` (inputs, 3:1), `border-hairline` (shadow ring) | |
 | Focus | `focus-ring-color` | |
 | Status | success text only | Missing: error surface/text, warning, info. `.auth-error` is a gray box today |
@@ -69,7 +68,7 @@ The file already has two layers: raw primitives, and semantic tokens that compon
 
 - Durations: 120, 200, 320, 1400 (loader). Easings: standard, out. Press scale 0.98.
 - All collapse to 0 under `prefers-reduced-motion`.
-- Brief adds: bounce easing `cubic-bezier(0.17, 0.67, 0.3, 1.33)`, a 150–450 ms band, stagger delay for the card-deal cascade, and named choreographies (lock, generate, accept, swap, strike-through).
+- Brief adds: bounce easing `cubic-bezier(0.17, 0.67, 0.3, 1.33)`, a 150–450 ms band, stagger delay for the card-deal cascade, and named choreographies (generate, accept, swap, strike-through).
 
 ### 2.7 Sizes and hit targets
 
@@ -95,14 +94,12 @@ Today the primitives folder has only `Dialog` and 14 icons. Everything else is a
 | Banner / callout | feedback, AI preview banner, first-run tour, shortage note, auth error/success | five different treatments, tour is unstyled by tokens |
 | Empty state | icon, heading, copy | `.empty-state` |
 | Page header | title + actions, eyebrow, kicker | `.planner-hero`, `.home-*`, `.panel-kicker` |
-| Progress / hold ring | week lock | custom SVG, raw values |
 | Skeleton, loading dots | shimmer, pulse | have reduced-motion fallbacks |
 | Layout | Stack, Inline, Grid (day grid, feature grid), Container (`main`, header wrapper, footer inner) | patterns repeated in CSS |
 | Nav | header link (current page), logo with accent span, skip link | `header-*` |
 | Icon | 14 SVG icons, sizes 16/20/48 | `components/primitives/icons`, plus `lucide-react` is a dependency |
-| Visually hidden | `.week-lock-status` | one-off |
 
-Domain blocks built on those primitives: DayCard + MealSlot (planned, unplanned, weekend), WeekNav, ShoppingList item, RecipeCard, RecipeForm with ingredient rows, ScheduleEditor, AiMenuPreview, WeekLockButton, TourCallout.
+Domain blocks built on those primitives: DayCard + MealSlot (planned, unplanned, weekend), WeekNav, ShoppingList item, RecipeCard, RecipeForm with ingredient rows, ScheduleEditor, AiMenuPreview, TourCallout.
 
 New pieces implied by the brief: note card (paper, rotation), magnet, washi tape, ticket (shopping, "out"), hand-drawn strike-through, bottom nav, sticky bottom action bar, PWA install prompt, 404 and offline screens.
 
@@ -116,9 +113,7 @@ The file header says `tokens.css` is "the only file allowed to hold raw values".
 | `weekly-menu-planner.css` dialog backdrop | `rgb(24 31 28 / 58%)` (a green-tinted black, unlike `bg-overlay`) | `bg-overlay` |
 | same, dialog sizing | `58rem`, `32rem`, `2rem`, `92dvh` | dialog-width tokens |
 | same, `.planner-tour*` (outside `@layer`) | `1rem`, `0.35rem`, `0.5rem`, `0.75rem`, `1px` | spacing, radius, border tokens, and move into a layer |
-| `week-lock-button.css` (outside `@layer`) | `0.5rem`, `0.4rem`, `1rem`, `2rem`, `2.5rem`, `1px`, `3px`, `currentColor` stroke | spacing, radius, icon size, focus tokens, and move into a layer |
 | `ai-menu-skeleton.css` | `1.25rem`, `1.4s ease-in-out` | size token, `duration-loader`, `ease-standard` |
-| `WeekLockButton.tsx:45` | inline `animationDuration` from `HOLD_DURATION_MS` | a CSS custom property fed by the constant |
 | `planner-ai-preview-kicker` | `!important` | fix specificity instead |
 | `controls.css` | `.home-title`, `.panel-header h2` etc. listed inside shared rules | role classes |
 | Media queries | `48rem` written in 5 files | no CSS variable support in media queries, so keep the comment convention or move to a PostCSS/custom-media step |
@@ -144,7 +139,7 @@ The earlier "Website-initial-brief" session approved the "fridge door" concept a
 - Fonts: Bricolage Grotesque (headlines), DM Sans (UI), Caveat (handwritten notes only). This replaces the Inter/SF stack and the stray Jersey 25 file.
 - Button accent: darker tomato `#D93A17` so white text passes AA. The vivid tomato `#FF5A36` stays for illustration only, so the system needs two tomato steps with different jobs.
 - Palette from the brief: cream `#FBF5E8`, ink `#2B2A26`, butter `#FFC93C`, basil `#6CC46A`, magnet blue `#3A7BFD`, grapefruit `#FFC7C2`. Contrast still unchecked for these.
-- Planner states shown in the mockup need tokens: past days dimmed, "today" highlight, office / eating-out as paper notes, lock ring in butter, magnet in blue.
+- Planner states shown in the mockup need tokens: past days dimmed, "today" highlight, office / eating-out as paper notes.
 - Shopping list: ticket surface, progress bar, hand-drawn strike-through, "ticket torn" completion state.
 - Not designed yet: desktop layouts, the AI-generation cascade, auth screens, recipes and the preferences drawer.
 

@@ -6,8 +6,8 @@
     container: planner-board / inline-size;
   }
 
-  /* Paper: Planner controls · v2. Three zones: week + lock, the one hero
-     action, tools. Below lg they stack; from lg they share a row, the tools
+  /* Three zones: week navigation, the primary action, and tools.
+     Below lg they stack; from lg they share a row, the tools
      sit at the end and wrap under it when the labels do not fit. */
   .planner-controls {
     display: grid;
@@ -17,21 +17,8 @@
     margin-block-end: var(--spacing-8);
   }
 
-  .planner-controls-start {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-3);
-    min-inline-size: 0;
-  }
-
-  .planner-controls-start > .week-lock {
-    flex: 1 1 14rem;
-  }
-
   .planner-week-nav {
     display: flex;
-    flex: 1 1 100%;
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-1);
@@ -120,7 +107,7 @@
 
   @media (min-width: 40rem) {
     .planner-week-nav {
-      flex: none;
+      justify-self: start;
     }
   }
 
@@ -132,15 +119,7 @@
       gap: var(--spacing-6);
     }
 
-    .planner-controls-start {
-      flex: none;
-      flex-wrap: nowrap;
-    }
-
-    .planner-controls-start > .week-lock {
-      flex: none;
-    }
-
+    .planner-week-nav,
     .planner-generate {
       flex: none;
     }

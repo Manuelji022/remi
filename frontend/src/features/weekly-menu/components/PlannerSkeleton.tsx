@@ -52,12 +52,6 @@ export function PlannerSkeleton() {
             isShoppingOpen={false}
             isGenerating={false}
             isPreparingSchedule={false}
-            lock={{
-              isVisible: false,
-              isLocked: false,
-              weekStart: '',
-              onUnlock: noop,
-            }}
             onNavigate={noop}
             onOpenShopping={noop}
             onAddRecipes={noop}
