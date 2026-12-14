@@ -124,6 +124,18 @@
   "first": [
     [
       null,
+      "det-dinner-6"
+    ],
+    [
+      "det-lunch-7",
+      "det-dinner-7"
+    ],
+    [
+      "det-lunch-6",
+      "det-dinner-5"
+    ],
+    [
+      "det-lunch-1",
       "det-dinner-1"
     ],
     [
@@ -135,25 +147,25 @@
       "det-dinner-3"
     ],
     [
-      "det-lunch-4",
-      "det-dinner-4"
-    ],
-    [
-      "det-lunch-5",
-      "det-dinner-5"
-    ],
-    [
-      "det-lunch-6",
-      "det-dinner-6"
-    ],
-    [
-      "det-lunch-7",
-      "det-dinner-7"
+      "det-lunch-8",
+      "det-dinner-8"
     ]
   ],
   "repeated": [
     [
       null,
+      "det-dinner-6"
+    ],
+    [
+      "det-lunch-7",
+      "det-dinner-7"
+    ],
+    [
+      "det-lunch-6",
+      "det-dinner-5"
+    ],
+    [
+      "det-lunch-1",
       "det-dinner-1"
     ],
     [
@@ -165,80 +177,68 @@
       "det-dinner-3"
     ],
     [
-      "det-lunch-4",
-      "det-dinner-4"
-    ],
-    [
-      "det-lunch-5",
-      "det-dinner-5"
-    ],
-    [
-      "det-lunch-6",
-      "det-dinner-6"
-    ],
-    [
-      "det-lunch-7",
-      "det-dinner-7"
+      "det-lunch-8",
+      "det-dinner-8"
     ]
   ],
   "another": [
     [
       null,
-      "det-dinner-6"
-    ],
-    [
-      "det-lunch-4",
-      "det-dinner-5"
-    ],
-    [
-      "det-lunch-7",
-      "det-dinner-4"
-    ],
-    [
-      "det-lunch-6",
-      "det-dinner-3"
-    ],
-    [
-      "det-lunch-8",
       "det-dinner-2"
     ],
     [
-      "det-lunch-1",
+      "det-lunch-6",
       "det-dinner-1"
     ],
     [
-      "det-lunch-5",
-      "det-dinner-8"
+      "det-lunch-7",
+      "det-dinner-3"
+    ],
+    [
+      "det-lunch-3",
+      "det-dinner-7"
+    ],
+    [
+      "det-lunch-4",
+      "det-dinner-6"
+    ],
+    [
+      "det-lunch-1",
+      "det-dinner-5"
+    ],
+    [
+      "det-lunch-2",
+      "det-dinner-4"
     ]
   ],
   "edited": [
     [
       null,
-      "det-dinner-6"
+      "det-dinner-2"
     ],
     [
-      "det-lunch-4",
+      "det-lunch-6",
       "det-dinner-0"
     ],
     [
       "det-lunch-7",
-      "det-dinner-4"
-    ],
-    [
-      "det-lunch-6",
       "det-dinner-3"
     ],
     [
-      "det-lunch-8",
-      "det-dinner-2"
+      "det-lunch-3",
+      "det-dinner-7"
+    ],
+    [
+      "det-lunch-4",
+      "det-dinner-6"
     ],
     [
       "det-lunch-1",
-      "det-dinner-1"
+      "det-dinner-5"
     ],
     [
-      "det-lunch-5",
-      "det-dinner-8"
+      "det-lunch-2",
+      "det-dinner-4"
     ]
   ],
   "persisted": [
@@ -247,13 +247,13 @@
       "context": "office",
       "scope": "dinner",
       "lunch_recipe_id": null,
-      "dinner_recipe_id": "det-dinner-6"
+      "dinner_recipe_id": "det-dinner-2"
     },
     {
       "day": "Tuesday",
       "context": null,
       "scope": "both",
-      "lunch_recipe_id": "det-lunch-4",
+      "lunch_recipe_id": "det-lunch-6",
       "dinner_recipe_id": "det-dinner-0"
     },
     {
@@ -261,35 +261,35 @@
       "context": null,
       "scope": "both",
       "lunch_recipe_id": "det-lunch-7",
-      "dinner_recipe_id": "det-dinner-4"
+      "dinner_recipe_id": "det-dinner-3"
     },
     {
       "day": "Thursday",
       "context": null,
       "scope": "both",
-      "lunch_recipe_id": "det-lunch-6",
-      "dinner_recipe_id": "det-dinner-3"
+      "lunch_recipe_id": "det-lunch-3",
+      "dinner_recipe_id": "det-dinner-7"
     },
     {
       "day": "Friday",
       "context": null,
       "scope": "both",
-      "lunch_recipe_id": "det-lunch-8",
-      "dinner_recipe_id": "det-dinner-2"
+      "lunch_recipe_id": "det-lunch-4",
+      "dinner_recipe_id": "det-dinner-6"
     },
     {
       "day": "Saturday",
       "context": null,
       "scope": "both",
       "lunch_recipe_id": "det-lunch-1",
-      "dinner_recipe_id": "det-dinner-1"
+      "dinner_recipe_id": "det-dinner-5"
     },
     {
       "day": "Sunday",
       "context": null,
       "scope": "both",
-      "lunch_recipe_id": "det-lunch-5",
-      "dinner_recipe_id": "det-dinner-8"
+      "lunch_recipe_id": "det-lunch-2",
+      "dinner_recipe_id": "det-dinner-4"
     }
   ],
   "assertions": [
