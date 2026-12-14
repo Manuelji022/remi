@@ -65,6 +65,17 @@ const copy = {
         ['On your phone and computer', 'With your account'],
       ],
     },
+    install: {
+      intro: ['Install the app', 'Remi, one tap from your home screen.'],
+      tabs: ['iPhone', 'Android', 'Computer'],
+      steps: {
+        iphone: ['Open Remi in Safari', 'Tap Share', 'Tap “Add to Home Screen”', 'Tap “Add”'],
+        android: ['Open Remi in Chrome', 'Tap the menu', 'Tap “Add to Home screen”', 'Tap “Install”'],
+        computer: ['Open Remi in Chrome or Edge', 'Click the install icon', 'Click “Install”'],
+      },
+      now: 'Install Remi',
+      done: 'Remi is already installed on this device.',
+    },
     statement: {
       line: 'The cooking is still yours. Deciding what to cook isn’t.',
       pop: 'Deciding what to cook isn’t.',
@@ -125,6 +136,17 @@ const copy = {
         ['Tus manías, respetadas', 'solo rellena las comidas que necesitas'],
         ['En el móvil y en el ordenador', 'Con tu cuenta'],
       ],
+    },
+    install: {
+      intro: ['Instala la app', 'Remi, a un toque desde tu pantalla de inicio.'],
+      tabs: ['iPhone', 'Android', 'Ordenador'],
+      steps: {
+        iphone: ['Abre Remi en Safari', 'Toca Compartir', 'Toca «Añadir a pantalla de inicio»', 'Toca «Añadir»'],
+        android: ['Abre Remi en Chrome', 'Toca el menú', 'Toca «Añadir a pantalla de inicio»', 'Toca «Instalar»'],
+        computer: ['Abre Remi en Chrome o Edge', 'Haz clic en el icono de instalar', 'Haz clic en «Instalar»'],
+      },
+      now: 'Instalar Remi',
+      done: 'Remi ya está instalada en este dispositivo.',
     },
     statement: {
       line: 'Cocinar sigue siendo cosa tuya. Pensar qué, ya no.',
@@ -489,8 +511,8 @@ const sections = [
         `(style => style.fontSize + '/' + style.lineHeight)(getComputedStyle(${$(selector)}))`
       return [
         check(
-          `${$(root)}?.previousElementSibling && ${$(root)}.nextElementSibling?.classList.contains('landing-statement') && Boolean(${$('.landing-tagline')}.compareDocumentPosition(${$(root)}) & Node.DOCUMENT_POSITION_FOLLOWING)`,
-          '#what-you-get sits after the tagline, before the statement',
+          `${$(root)}?.previousElementSibling && ${$(root)}.nextElementSibling?.id === 'install' && Boolean(${$('.landing-tagline')}.compareDocumentPosition(${$(root)}) & Node.DOCUMENT_POSITION_FOLLOWING)`,
+          '#what-you-get sits after the tagline, before Install the app',
         ),
         check(
           `['.landing-features-eyebrow', '.landing-features-title', '.landing-features-lede'].map(name => document.querySelector(name)?.textContent.trim()).join('|') === ${JSON.stringify(whatYouGet.intro.join('|'))}`,
@@ -569,6 +591,68 @@ const sections = [
         check(
           `${list}.getAnimations({ subtree: true }).length === 0`,
           'scrolling back does not play it again',
+        ),
+      ]
+    },
+  },
+  {
+    name: 'install',
+    checks: ({ locale }) => {
+      const { install } = copy[locale]
+      const tab = (key) => `#landing-install-tab-${key}`
+      const panel = (key) => `#landing-install-panel-${key}`
+      const keys = ['iphone', 'android', 'computer']
+      const visiblePanels = `[...document.querySelectorAll('.landing-install-panel')].filter(node => !node.hidden && node.checkVisibility())`
+      // Only the selected tab's panel shows, and the tab controls it.
+      const showing = (key) =>
+        `${visiblePanels}.length === 1 && ${visiblePanels}[0].id === 'landing-install-panel-${key}' && ${$(tab(key))}.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.landing-install [role=tab][aria-selected=true]').length === 1`
+      const pressOn = (key, name) => [
+        'eval',
+        `(() => { const node = ${$(`#landing-install-tab-${key}`)}; node.focus(); node.dispatchEvent(new KeyboardEvent('keydown', { key: '${name}', bubbles: true })); return true })()`,
+      ]
+      return [
+        check(
+          `${$('#what-you-get')}?.nextElementSibling?.id === 'install' && ${$('#install')}.nextElementSibling?.matches('.landing-statement')`,
+          'install sits between What you get and the statement',
+        ),
+        check(
+          `${$('#install')}.getAttribute('aria-labelledby') === 'landing-install-title' && ${text('#landing-install-title')} === ${JSON.stringify(install.intro[1])} && ${$('#landing-install-title')}.tagName === 'H2' && ${text('.landing-install-eyebrow')} === ${JSON.stringify(install.intro[0])}`,
+          'named by its h2, eyebrow translated',
+        ),
+        check(
+          `[...document.querySelectorAll('.landing-install [role=tablist] [role=tab]')].map(node => node.textContent.trim()).join('|') === ${JSON.stringify(install.tabs.join('|'))}`,
+          'a tablist of iPhone, Android, Computer',
+        ),
+        check(
+          `${keys.map((key) => `${$(tab(key))}.getAttribute('aria-controls') === '${panel(key).slice(1)}' && ${$(panel(key))}.getAttribute('role') === 'tabpanel'`).join(' && ')}`,
+          'each tab controls its panel',
+        ),
+        check(
+          `${keys.map((key) => `[...document.querySelectorAll('${panel(key)} > ol > li h3')].map(node => node.textContent.trim()).join('|') === ${JSON.stringify(install.steps[key].join('|'))}`).join(' && ')}`,
+          'each platform is one ordered list of its steps, translated',
+        ),
+        check(
+          `[...document.querySelectorAll('.landing-install-key, .landing-install-number')].every(node => node.getAttribute('aria-hidden') === 'true' && !node.querySelector('a, button, input, [tabindex]'))`,
+          'drawn numbers and button glyphs are hidden from screen readers',
+        ),
+        // Headless Chrome on Linux: no iPhone or Android in the user agent.
+        check(showing('computer'), 'a computer visitor lands on the computer steps'),
+        ['eval', `${$(tab('iphone'))}.click(); true`],
+        check(showing('iphone'), 'clicking iPhone shows only the iPhone steps'),
+        pressOn('iphone', 'ArrowRight'),
+        check(
+          `${showing('android')} && document.activeElement === ${$(tab('android'))}`,
+          'ArrowRight moves to Android',
+        ),
+        pressOn('android', 'End'),
+        check(showing('computer'), 'End moves to the last tab'),
+        check(
+          `(() => { const tabs = [...document.querySelectorAll('.landing-install [role=tab]')], section = ${rect('#install')}; return new Set(tabs.map(node => Math.round(node.getBoundingClientRect().top))).size === 1 && tabs.every(node => node.getBoundingClientRect().right <= section.right) })()`,
+          'tabs stay on one line inside the board',
+        ),
+        check(
+          `!${$('.landing-install-now')} || ${text('.landing-install-now .button')} === ${JSON.stringify(install.now)}`,
+          'no install button unless the browser offered its prompt',
         ),
       ]
     },
@@ -788,7 +872,7 @@ const sectionChecks = (name, context) =>
   sections.find((section) => section.name === name).checks(context)
 for (const { width, phone, names } of [
   { width: 375, phone: true, names: ['hero', 'how it works'] },
-  { width: 320, phone: true, names: ['shell', 'header', 'hero', 'how it works'] },
+  { width: 320, phone: true, names: ['shell', 'header', 'hero', 'how it works', 'install'] },
   { width: 1280, phone: false, names: ['hero'] },
   { width: 1200, phone: false, names: ['hero'] },
 ]) {
@@ -1083,6 +1167,78 @@ for (const [selector, path] of [
     ['click', selector],
     wait(`location.pathname === '${path}'`),
   ])
+}
+
+// Install: the browser's own prompt, stubbed (headless Chrome may never offer
+// it), the manifest it depends on, and one picture per platform for review.
+// Element screenshots come out blank here, so the section is scrolled to just
+// under the sticky header and the screen is captured.
+const showInstall = [
+  'eval',
+  `(() => { scrollTo(0, ${rect('#install')}.top + scrollY - ${rect('.site-header')}.bottom - 16); return true })()`,
+]
+const offerPrompt = [
+  'eval',
+  `(() => { const event = new Event('beforeinstallprompt', { cancelable: true }); event.prompt = () => { window.__installPrompted = true; return Promise.resolve() }; event.userChoice = Promise.resolve({ outcome: 'accepted' }); dispatchEvent(event); return true })()`,
+]
+for (const locale of ['en', 'es']) {
+  const { install } = copy[locale]
+  await scenario(`install ${locale}: one-tap button when the browser offers it`, [
+    ['set', 'viewport', '1440', '900'],
+    ['open', `${base}${prefixOf(locale) || '/'}`],
+    settled,
+    offerPrompt,
+    wait(`${$('.landing-install-now .button')}`),
+    check(
+      `${text('.landing-install-now .button')} === ${JSON.stringify(install.now)}`,
+      'the button is translated',
+    ),
+    showInstall,
+    [
+      'screenshot',
+      `${process.cwd()}/e2e/artifacts/landing/install-prompt-${locale}.png`,
+    ],
+    ['eval', `${$('.landing-install-now .button')}.click(); true`],
+    wait(`${$('.landing-install-done')}`),
+    check(
+      `window.__installPrompted === true && !${$('.landing-install-now')} && ${text('.landing-install-done')} === ${JSON.stringify(install.done)}`,
+      'tapping opens the prompt, then the button gives way to "installed"',
+    ),
+  ])
+}
+await scenario('install: the manifest keeps Remi installable', [
+  checkAsync(
+    `await fetch('/manifest.json').then(response => response.json()).then(manifest => manifest.name && manifest.start_url === '/' && manifest.display === 'standalone' && ['192x192', '512x512'].every(size => manifest.icons.some(icon => icon.sizes === size)))`,
+    'name, start URL, standalone and the 192 and 512 icons',
+  ),
+  checkAsync(
+    `await Promise.all(['/logo192.png', '/logo512.png', '/apple-touch-icon.png'].map(path => fetch(path).then(response => response.ok && response.headers.get('content-type')?.startsWith('image/')))).then(results => results.every(Boolean))`,
+    'the icons are served',
+  ),
+])
+for (const { label, width, height } of [
+  { label: 'desktop', width: 1440, height: 900 },
+  // Tall enough for the whole board in one screen.
+  { label: 'phone', width: 390, height: 1500 },
+]) {
+  for (const key of ['iphone', 'android', 'computer']) {
+    await scenario(`install ${label} es: ${key} steps`, [
+      ['set', 'viewport', String(width), String(height)],
+      ['open', `${base}/es`],
+      settled,
+      ['eval', `${$(`#landing-install-tab-${key}`)}.click(); true`],
+      showInstall,
+      check(
+        `!${$(`#landing-install-panel-${key}`)}.hidden && document.documentElement.scrollWidth <= innerWidth`,
+        'panel shows, no sideways scroll',
+      ),
+      ['wait', '--fn', 'document.fonts.status === "loaded"'],
+      [
+        'screenshot',
+        `${process.cwd()}/e2e/artifacts/landing/install-${label}-${key}.png`,
+      ],
+    ])
+  }
 }
 
 // Last: the media setting stays on for the rest of the session.

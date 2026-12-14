@@ -550,6 +550,47 @@ export const messages = {
     'landing.featuresDevicesTitle': 'On your phone and computer',
     'landing.featuresDevicesBody':
       'Plan on the sofa on Sunday, check the list at the shop. With your account, your recipes and saved menus are on both.',
+    // landing: install
+    'landing.installEyebrow': 'Install the app',
+    'landing.installTitle': 'Remi, one tap from your home screen.',
+    'landing.installLede':
+      'No app store, no download. Install it from your browser in under a minute, and it opens like any other app.',
+    'landing.installNow': 'Install Remi',
+    'landing.installNowHint': 'Your browser can do it in one tap.',
+    'landing.installDone': 'Remi is already installed on this device.',
+    'landing.installPlatformLabel': 'Your device',
+    'landing.installIphone': 'iPhone',
+    'landing.installAndroid': 'Android',
+    'landing.installComputer': 'Computer',
+    'landing.installIphone1Title': 'Open Remi in Safari',
+    'landing.installIphone1Body': 'The browser with the compass icon.',
+    'landing.installIphone2Title': 'Tap Share',
+    'landing.installIphone2Body':
+      'The square with an arrow pointing up, in the bar at the bottom. Don’t see it? Tap ··· first.',
+    'landing.installIphone3Title': 'Tap “Add to Home Screen”',
+    'landing.installIphone3Body':
+      'Scroll down the list if it isn’t there at first.',
+    'landing.installIphone4Title': 'Tap “Add”',
+    'landing.installIphone4Body':
+      'Remi appears on your home screen, next to your other apps.',
+    'landing.installAndroid1Title': 'Open Remi in Chrome',
+    'landing.installAndroid1Body': 'It comes with almost every Android phone.',
+    'landing.installAndroid2Title': 'Tap the menu',
+    'landing.installAndroid2Body': 'The three dots in the top right corner.',
+    'landing.installAndroid3Title': 'Tap “Add to Home screen”',
+    'landing.installAndroid3Body': 'On some phones it says “Install app”.',
+    'landing.installAndroid4Title': 'Tap “Install”',
+    'landing.installAndroid4Body':
+      'Remi appears on your home screen, next to your other apps.',
+    'landing.installComputer1Title': 'Open Remi in Chrome or Edge',
+    'landing.installComputer1Body':
+      'On a Mac with Safari, choose File, then “Add to Dock”.',
+    'landing.installComputer2Title': 'Click the install icon',
+    'landing.installComputer2Body':
+      'A screen with a down arrow, at the right end of the address bar.',
+    'landing.installComputer3Title': 'Click “Install”',
+    'landing.installComputer3Body':
+      'Remi opens in its own window. Pin it to the taskbar or Dock to keep it handy.',
     // landing: statement
     'landing.statementLead': 'The cooking is still yours.',
     'landing.statementPop': 'Deciding what to cook isn’t.',
@@ -1122,6 +1163,48 @@ export const messages = {
     'landing.featuresDevicesTitle': 'En el móvil y en el ordenador',
     'landing.featuresDevicesBody':
       'Planeas el domingo en el sofá y consultas la lista en el súper. Con tu cuenta, tus recetas y menús guardados están en los dos.',
+    // landing: install
+    'landing.installEyebrow': 'Instala la app',
+    'landing.installTitle': 'Remi, a un toque desde tu pantalla de inicio.',
+    'landing.installLede':
+      'Sin tienda de apps ni descargas. Se instala desde el navegador en menos de un minuto y se abre como cualquier otra app.',
+    'landing.installNow': 'Instalar Remi',
+    'landing.installNowHint': 'Tu navegador puede hacerlo con un toque.',
+    'landing.installDone': 'Remi ya está instalada en este dispositivo.',
+    'landing.installPlatformLabel': 'Tu dispositivo',
+    'landing.installIphone': 'iPhone',
+    'landing.installAndroid': 'Android',
+    'landing.installComputer': 'Ordenador',
+    'landing.installIphone1Title': 'Abre Remi en Safari',
+    'landing.installIphone1Body': 'El navegador con el icono de la brújula.',
+    'landing.installIphone2Title': 'Toca Compartir',
+    'landing.installIphone2Body':
+      'El cuadrado con una flecha hacia arriba, en la barra de abajo. ¿No lo ves? Toca primero ···.',
+    'landing.installIphone3Title': 'Toca «Añadir a pantalla de inicio»',
+    'landing.installIphone3Body':
+      'Si no aparece, desliza la lista hacia abajo.',
+    'landing.installIphone4Title': 'Toca «Añadir»',
+    'landing.installIphone4Body':
+      'Remi aparecerá en tu pantalla de inicio, junto al resto de apps.',
+    'landing.installAndroid1Title': 'Abre Remi en Chrome',
+    'landing.installAndroid1Body': 'Viene instalado en casi todos los Android.',
+    'landing.installAndroid2Title': 'Toca el menú',
+    'landing.installAndroid2Body': 'Los tres puntos de arriba a la derecha.',
+    'landing.installAndroid3Title': 'Toca «Añadir a pantalla de inicio»',
+    'landing.installAndroid3Body':
+      'En algunos móviles pone «Instalar aplicación».',
+    'landing.installAndroid4Title': 'Toca «Instalar»',
+    'landing.installAndroid4Body':
+      'Remi aparecerá en tu pantalla de inicio, junto al resto de apps.',
+    'landing.installComputer1Title': 'Abre Remi en Chrome o Edge',
+    'landing.installComputer1Body':
+      'En un Mac con Safari, elige Archivo y luego «Añadir al Dock».',
+    'landing.installComputer2Title': 'Haz clic en el icono de instalar',
+    'landing.installComputer2Body':
+      'Una pantalla con una flecha hacia abajo, al final de la barra de direcciones.',
+    'landing.installComputer3Title': 'Haz clic en «Instalar»',
+    'landing.installComputer3Body':
+      'Remi se abre en su propia ventana. Fíjala en la barra de tareas o en el Dock para tenerla a mano.',
     // landing: statement
     'landing.statementLead': 'Cocinar sigue siendo cosa tuya.',
     'landing.statementPop': 'Pensar qué, ya no.',
