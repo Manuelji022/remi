@@ -3,6 +3,7 @@ import { LandingFaq } from './LandingFaq'
 import { LandingFinalCta } from './LandingFinalCta'
 import { LandingHero } from './LandingHero'
 import { LandingHowItWorks } from './LandingHowItWorks'
+import { LandingInstall } from './LandingInstall'
 import { LandingStatement } from './LandingStatement'
 import { LandingTagline } from './LandingTagline'
 import { LandingWhatYouGet } from './LandingWhatYouGet'
@@ -21,6 +22,7 @@ export function LandingPage() {
       <LandingTagline />
       <LandingHowItWorks />
       <LandingWhatYouGet />
+      <LandingInstall />
       <LandingStatement />
       <LandingFaq />
       <LandingFinalCta />

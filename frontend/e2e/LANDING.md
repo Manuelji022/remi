@@ -181,7 +181,7 @@ played on a timer.
 
 ## What you get
 
-- The section is missing, is not between the tagline and whatever follows, or
+- The section is missing, is not between the tagline and "Install the app", or
   has no `id="what-you-get"`, so the later nav link lands nowhere.
 - The eyebrow, heading, intro, or a row title or description is missing,
   untranslated, or shows a raw `landing.*` key, in either locale.
@@ -214,6 +214,38 @@ Paper: Landing page / Scroll choreography, moment 4.
   look clickable.
 - It plays again every time the list scrolls back into view.
 - With reduced motion a row or sticker moves, or the list never shows.
+
+## Install the app
+
+Written before the section was implemented. The site already ships a web app
+manifest; this section teaches people who have never installed a web app how
+to put Remi on their home screen.
+
+- The section is missing, is not right after "What you get" (before the
+  statement), has no `id="install"`, or is not named by its heading.
+- The eyebrow, heading, intro, a platform tab or a step is missing,
+  untranslated, or shows a raw `landing.*` key, in either locale.
+- The platform picker is not a tablist of iPhone, Android and Computer, its
+  selected tab does not control the visible panel, or arrow keys do not move
+  between tabs.
+- More than one platform's steps show at once, or none do.
+- A platform's steps are not one ordered list, or a step does not name the
+  button to tap with the words the phone shows ("Share", "Add to Home
+  Screen", "Install").
+- The drawn button glyphs are read aloud or focusable.
+- The server-drawn page shows nothing until JavaScript runs (the iPhone steps
+  must be there without JavaScript).
+- An iPhone visitor lands on the Android steps, an Android visitor on the
+  iPhone ones, or a computer visitor on a phone's.
+- When the browser offers its own install prompt, there is no one-tap
+  "Install Remi" button; when it does not, a dead button shows anyway.
+- Tapping "Install Remi" does not open the browser's prompt, or the button
+  stays after the prompt was answered.
+- Opened from the installed app, the section still asks to install instead of
+  saying it is already installed.
+- The section overflows sideways at 390 or 320 wide, or the tabs wrap.
+- The manifest stops being valid: missing name, start URL, standalone display
+  or the 192 and 512 icons.
 
 ## Statement
 
