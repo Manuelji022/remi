@@ -3,45 +3,9 @@
    like "What you get". Each step ends with a drawing of the button it asks
    for, so people can match it to their screen. */
 @layer components {
+  /* Layout and heading column: landing-what-you-get.css. */
   .landing-install {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: start;
-    gap: var(--spacing-8);
     margin-block-start: var(--landing-gutter);
-    padding: var(--spacing-10) var(--spacing-6);
-  }
-
-  .landing-install-intro {
-    display: flex;
-    flex: 0 1 25rem;
-    flex-direction: column;
-    gap: var(--spacing-4);
-  }
-
-  .landing-install-eyebrow {
-    color: var(--color-text-brand);
-    font-size: var(--text-callout);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--leading-callout);
-  }
-
-  .landing-install-title,
-  .landing-install-step-title {
-    font-family: var(--font-display);
-    font-weight: var(--font-weight-extrabold);
-    text-wrap: initial;
-  }
-
-  .landing-install-title {
-    font-size: 40px;
-    letter-spacing: -0.03em;
-    line-height: 42px;
-  }
-
-  .landing-install-lede {
-    color: var(--color-text-secondary);
-    line-height: 24px;
   }
 
   .landing-install-now {
@@ -131,7 +95,10 @@
 
   .landing-install-step-title {
     color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-extrabold);
     font-size: 18px;
+    text-wrap: initial;
     letter-spacing: var(--tracking-title);
     line-height: 22px;
   }
@@ -156,21 +123,6 @@
   }
 
   @media (min-width: 40rem) {
-    .landing-install {
-      gap: var(--spacing-16);
-      padding: 80px var(--spacing-16);
-    }
-
-    .landing-install-title {
-      font-size: 56px;
-      line-height: 58px;
-    }
-
-    .landing-install-lede {
-      font-size: var(--text-headline);
-      line-height: 26px;
-    }
-
     .landing-install-guide {
       flex-basis: 27.5rem;
     }

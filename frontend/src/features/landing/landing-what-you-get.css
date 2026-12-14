@@ -2,7 +2,9 @@
    tile. Paper: Landing page / What you get. The two columns wrap on their own
    when the board is too narrow for both, so phone and tablet stack. */
 @layer components {
-  .landing-features {
+  /* "Install the app" draws its heading column and layout the same way. */
+  .landing-features,
+  .landing-install {
     display: flex;
     flex-wrap: wrap;
     align-items: start;
@@ -10,14 +12,16 @@
     padding: var(--spacing-10) var(--spacing-6);
   }
 
-  .landing-features-intro {
+  .landing-features-intro,
+  .landing-install-intro {
     display: flex;
     flex: 0 1 25rem;
     flex-direction: column;
     gap: var(--spacing-4);
   }
 
-  .landing-features-eyebrow {
+  .landing-features-eyebrow,
+  .landing-install-eyebrow {
     color: var(--color-text-brand);
     font-size: var(--text-callout);
     font-weight: var(--font-weight-medium);
@@ -25,20 +29,23 @@
   }
 
   .landing-features-title,
-  .landing-features-name {
+  .landing-features-name,
+  .landing-install-title {
     font-family: var(--font-display);
     font-weight: var(--font-weight-extrabold);
     /* Paper wraps these greedily; balancing breaks the lines elsewhere. */
     text-wrap: initial;
   }
 
-  .landing-features-title {
+  .landing-features-title,
+  .landing-install-title {
     font-size: 40px;
     letter-spacing: -0.03em;
     line-height: 42px;
   }
 
-  .landing-features-lede {
+  .landing-features-lede,
+  .landing-install-lede {
     color: var(--color-text-secondary);
     line-height: 24px;
   }
@@ -124,17 +131,20 @@
   }
 
   @media (min-width: 40rem) {
-    .landing-features {
+    .landing-features,
+    .landing-install {
       gap: var(--spacing-16);
       padding: 80px var(--spacing-16);
     }
 
-    .landing-features-title {
+    .landing-features-title,
+    .landing-install-title {
       font-size: 56px;
       line-height: 58px;
     }
 
-    .landing-features-lede {
+    .landing-features-lede,
+    .landing-install-lede {
       font-size: var(--text-headline);
       line-height: 26px;
     }
