@@ -19,36 +19,36 @@ import type {
 
 const { recipe, weeklyMenu, weeklyMenuDay } = schema
 
-export async function loadMenuWeekForUser(
-  userId: string,
+export async function loadMenuWeekForHousehold(
+  householdId: string,
   weekStart: string,
 ): Promise<LoadedMenuWeek> {
   const monday = parseWeekStart(weekStart)
-  const loaded = await readMenu(userId, monday)
+  const loaded = await readMenu(householdId, monday)
   return {
     menu: loaded.menu,
-    recipeNames: await recipeNamesFor(userId, loaded.menu),
+    recipeNames: await recipeNamesFor(householdId, loaded.menu),
     hasSavedMenu: loaded.hasSavedMenu,
   }
 }
 
-export async function saveMenuWeekForUser(
-  userId: string,
+export async function saveMenuWeekForHousehold(
+  householdId: string,
   input: CalendarWeekMenu,
 ): Promise<LoadedMenuWeek> {
   const menu = parseCalendarWeek(input)
-  await assertPlacedRecipes(userId, menu)
+  await assertPlacedRecipes(householdId, menu)
 
   await db.transaction(async (tx) => {
     const saved = await tx
       .insert(weeklyMenu)
       .values({
         id: crypto.randomUUID(),
-        userId,
+        organizationId: householdId,
         weekStart: menu.weekStart,
       })
       .onConflictDoUpdate({
-        target: [weeklyMenu.userId, weeklyMenu.weekStart],
+        target: [weeklyMenu.organizationId, weeklyMenu.weekStart],
         set: { updatedAt: new Date() },
       })
       .returning({ id: weeklyMenu.id })
@@ -58,25 +58,32 @@ export async function saveMenuWeekForUser(
 
     await tx
       .delete(weeklyMenuDay)
-      .where(eq(weeklyMenuDay.weeklyMenuId, weeklyMenuId))
+      .where(
+        and(
+          eq(weeklyMenuDay.weeklyMenuId, weeklyMenuId),
+          eq(weeklyMenuDay.organizationId, householdId),
+        ),
+      )
 
     await tx
       .insert(weeklyMenuDay)
       .values(
-        DAYS.map((day) => dayRow(weeklyMenuId, userId, day, menu.days[day])),
+        DAYS.map((day) =>
+          dayRow(weeklyMenuId, householdId, day, menu.days[day]),
+        ),
       )
   })
 
-  return loadMenuWeekForUser(userId, menu.weekStart)
+  return loadMenuWeekForHousehold(householdId, menu.weekStart)
 }
 
 async function readMenu(
-  userId: string,
+  householdId: string,
   weekStart: string,
 ): Promise<{ menu: CalendarWeekMenu; hasSavedMenu: boolean }> {
   const row = await db.query.weeklyMenu.findFirst({
     where: and(
-      eq(weeklyMenu.userId, userId),
+      eq(weeklyMenu.organizationId, householdId),
       eq(weeklyMenu.weekStart, weekStart),
     ),
     with: { days: true },
@@ -97,7 +104,7 @@ async function readMenu(
 }
 
 async function recipeNamesFor(
-  userId: string,
+  householdId: string,
   menu: CalendarWeekMenu,
 ): Promise<Record<string, string>> {
   const ids = recipeIds(menu)
@@ -106,13 +113,13 @@ async function recipeNamesFor(
   const rows = await db
     .select({ id: recipe.id, name: recipe.name })
     .from(recipe)
-    .where(and(eq(recipe.userId, userId), inArray(recipe.id, ids)))
+    .where(and(eq(recipe.organizationId, householdId), inArray(recipe.id, ids)))
 
   return Object.fromEntries(rows.map((row) => [row.id, row.name]))
 }
 
 async function assertPlacedRecipes(
-  userId: string,
+  householdId: string,
   menu: CalendarWeekMenu,
 ): Promise<void> {
   const placed = placements(menu)
@@ -123,7 +130,7 @@ async function assertPlacedRecipes(
   const rows = await db
     .select({ id: recipe.id, slots: recipe.slots })
     .from(recipe)
-    .where(and(eq(recipe.userId, userId), inArray(recipe.id, ids)))
+    .where(and(eq(recipe.organizationId, householdId), inArray(recipe.id, ids)))
 
   const slots = new Map(rows.map((row) => [row.id, row.slots]))
 
@@ -166,11 +173,16 @@ function recipeIds(menu: CalendarWeekMenu): string[] {
   return [...ids]
 }
 
-function dayRow(weeklyMenuId: string, userId: string, day: Day, plan: DayPlan) {
+function dayRow(
+  weeklyMenuId: string,
+  householdId: string,
+  day: Day,
+  plan: DayPlan,
+) {
   return {
     id: crypto.randomUUID(),
     weeklyMenuId,
-    userId,
+    organizationId: householdId,
     day,
     context: plan.context,
     scope: plan.scope,

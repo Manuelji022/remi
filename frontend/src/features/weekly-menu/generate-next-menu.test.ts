@@ -1,6 +1,6 @@
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import {
-  generateNextWeeklyMenuForUser,
+  generateNextWeeklyMenuForHousehold,
   generateNextWeeklyMenuInputSchema,
 } from './generate-next-menu'
 import { emptyMenu } from './week'
@@ -13,7 +13,7 @@ const mock = vi.hoisted(() => ({
   plan: vi.fn(),
 }))
 vi.mock('./ai-generation-store', () => ({
-  loadAiMenuContextForUser: mock.load,
+  loadAiMenuContextForHousehold: mock.load,
   AiGenerationStaleWeekError: class extends Error {
     constructor(readonly expectedTargetWeekStart: string) {
       super('stale')
@@ -54,7 +54,9 @@ afterEach(() => {
   vi.useRealTimers()
 })
 it('loads context, passes identity/week/default variant seed, and checks stale twice', async () => {
-  expect(await generateNextWeeklyMenuForUser('user', input())).toMatchObject({
+  expect(
+    await generateNextWeeklyMenuForHousehold('user', input()),
+  ).toMatchObject({
     ok: true,
   })
   expect(mock.load).toHaveBeenCalledExactlyOnceWith(
@@ -71,34 +73,34 @@ it('validates variant bounds and plumbs an explicit variant', async () => {
       generateNextWeeklyMenuInputSchema.safeParse({ ...input(), variant })
         .success,
     ).toBe(false)
-  await generateNextWeeklyMenuForUser('user', { ...input(), variant: 999 })
+  await generateNextWeeklyMenuForHousehold('user', { ...input(), variant: 999 })
   expect(mock.plan).toHaveBeenCalledWith(ctx, 'user:2026-11-09:999')
 })
 it('keeps pre/post stale checks and propagates database errors', async () => {
   mock.stale.mockReturnValueOnce('2026-11-16')
-  expect(await generateNextWeeklyMenuForUser('u', input())).toMatchObject({
+  expect(await generateNextWeeklyMenuForHousehold('u', input())).toMatchObject({
     ok: false,
     reason: 'stale-week',
     expectedTargetWeekStart: '2026-11-16',
   })
   expect(mock.load).not.toHaveBeenCalled()
   mock.stale.mockReturnValueOnce(null).mockReturnValueOnce('2026-11-16')
-  expect(await generateNextWeeklyMenuForUser('u', input())).toMatchObject({
+  expect(await generateNextWeeklyMenuForHousehold('u', input())).toMatchObject({
     reason: 'stale-week',
   })
   mock.load.mockRejectedValueOnce(new Error('database'))
-  await expect(generateNextWeeklyMenuForUser('u', input())).rejects.toThrow(
-    'database',
-  )
+  await expect(
+    generateNextWeeklyMenuForHousehold('u', input()),
+  ).rejects.toThrow('database')
 })
 it('only attaches a matching-week proposal', async () => {
-  await generateNextWeeklyMenuForUser('u', {
+  await generateNextWeeklyMenuForHousehold('u', {
     ...input(),
     previousMenu: emptyMenu('2026-11-02'),
   })
   expect(ctx.previousProposal).toBeUndefined()
   const previous = emptyMenu(ctx.targetWeekStart)
-  await generateNextWeeklyMenuForUser('u', {
+  await generateNextWeeklyMenuForHousehold('u', {
     ...input(),
     previousMenu: previous,
   })
@@ -106,16 +108,16 @@ it('only attaches a matching-week proposal', async () => {
 })
 it('runs the planner in mock mode and gates empty scenarios out of production', async () => {
   vi.stubEnv('AI_WEEKLY_MENU_MOCK', 'true')
-  await generateNextWeeklyMenuForUser('u', input())
+  await generateNextWeeklyMenuForHousehold('u', input())
   expect(mock.plan).toHaveBeenCalledTimes(1)
   mock.plan.mockClear()
-  await generateNextWeeklyMenuForUser('u', {
+  await generateNextWeeklyMenuForHousehold('u', {
     ...input(),
     mockScenario: 'empty',
   })
   expect(mock.plan).not.toHaveBeenCalled()
   vi.stubEnv('NODE_ENV', 'production')
-  await generateNextWeeklyMenuForUser('u', {
+  await generateNextWeeklyMenuForHousehold('u', {
     ...input(),
     mockScenario: 'empty',
   })
@@ -124,7 +126,7 @@ it('runs the planner in mock mode and gates empty scenarios out of production', 
 it('short circuits the development stale mock', async () => {
   vi.stubEnv('AI_WEEKLY_MENU_MOCK', 'true')
   expect(
-    await generateNextWeeklyMenuForUser('u', {
+    await generateNextWeeklyMenuForHousehold('u', {
       ...input(),
       mockScenario: 'stale',
     }),
@@ -132,7 +134,7 @@ it('short circuits the development stale mock', async () => {
   expect(mock.load).not.toHaveBeenCalled()
 })
 it('ignores a mock scenario without the flag and rejects removed mock scenarios', async () => {
-  await generateNextWeeklyMenuForUser('u', {
+  await generateNextWeeklyMenuForHousehold('u', {
     ...input(),
     mockScenario: 'empty',
   })
@@ -153,7 +155,10 @@ it('retains the development error shortcut', async () => {
   vi.stubEnv('AI_WEEKLY_MENU_MOCK', 'true')
   vi.useFakeTimers()
   const result = expect(
-    generateNextWeeklyMenuForUser('u', { ...input(), mockScenario: 'error' }),
+    generateNextWeeklyMenuForHousehold('u', {
+      ...input(),
+      mockScenario: 'error',
+    }),
   ).rejects.toThrow('generation failed')
   await vi.runAllTimersAsync()
   await result

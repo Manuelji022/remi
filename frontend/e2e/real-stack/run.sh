@@ -96,14 +96,19 @@ if [[ "$(basename "$scenario")" == auth-sign-in.scenario.js ]]; then
 fi
 export NODE_OPTIONS="--import=$PWD/e2e/real-stack/network.mjs"
 # The copied migration config sees no .env; all repository migrations run.
-if [[ "$(basename "$scenario")" == household-personal.scenario.js ]]; then
+case "$(basename "$scenario")" in
+  household-personal.scenario.js) cutoff=0012_household_personal ;;
+  household-isolation.scenario.js) cutoff=0013_household_ownership ;;
+  *) cutoff='' ;;
+esac
+if [[ -n "$cutoff" ]]; then
   cp -R drizzle "$tmp/pre-household-drizzle"
-  node --input-type=module - "$tmp/pre-household-drizzle/meta/_journal.json" <<'JOURNAL'
+  node --input-type=module - "$tmp/pre-household-drizzle/meta/_journal.json" "$cutoff" <<'JOURNAL'
 import { readFileSync, writeFileSync } from 'node:fs'
-const path = process.argv[2]
+const [path, cutoff] = process.argv.slice(2)
 const journal = JSON.parse(readFileSync(path, 'utf8'))
-const household = journal.entries.findIndex(entry => entry.tag === '0012_household_personal')
-if (household < 0) throw new Error('Personal household migration missing')
+const household = journal.entries.findIndex(entry => entry.tag === cutoff)
+if (household < 0) throw new Error(`Migration missing: ${cutoff}`)
 journal.entries = journal.entries.slice(0, household)
 writeFileSync(path, JSON.stringify(journal))
 JOURNAL
@@ -112,8 +117,21 @@ import config from './drizzle.config'
 export default { ...config, out: '../pre-household-drizzle' }
 CONFIG
   run_stage pnpm db:migrate --config pre-household.drizzle.config.ts
-  run_stage docker exec "$container" psql -U postgres -d remi_real_stack -v ON_ERROR_STOP=1 \
-    -c "INSERT INTO \"user\" (id, name, email) VALUES ('pre-household-user', 'Existing User', 'pre-household@example.invalid')"
+  psql_fixture=(docker exec -i "$container" psql -U postgres -d remi_real_stack -v ON_ERROR_STOP=1)
+  if [[ "$cutoff" == 0012_* ]]; then
+    "${psql_fixture[@]}" -c "INSERT INTO \"user\" (id, name, email) VALUES ('pre-household-user', 'Existing User', 'pre-household@example.invalid')"
+  else
+    "${psql_fixture[@]}" < e2e/real-stack/household-ownership.fixture.sql
+    if "${psql_fixture[@]}" --single-transaction --file=- \
+      < "drizzle/$cutoff.sql" > "$tmp/missing-membership.log" 2>&1 ||
+      ! grep -Fq 'column "organization_id" of relation "recipe" contains null values' "$tmp/missing-membership.log"; then
+      cat "$tmp/missing-membership.log"
+      echo 'Expected migration to reject a recipe owner without a membership' >&2
+      exit 1
+    fi
+    "${psql_fixture[@]}" -c "DELETE FROM \"user\" WHERE id = 'missing-membership'"
+    echo 'PASS migration rejects a recipe owner without a membership and rolls back'
+  fi
 fi
 run_stage pnpm db:migrate
 run_stage pnpm exec tsx e2e/real-stack/helper.ts seed "$tmp/cookie.json"

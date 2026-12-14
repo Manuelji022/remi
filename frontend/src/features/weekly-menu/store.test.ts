@@ -34,7 +34,7 @@ vi.mock('#/shared/db', async () => {
 })
 
 const { db, schema } = await import('#/shared/db')
-const { loadMenuWeekForUser, saveMenuWeekForUser } =
+const { loadMenuWeekForHousehold, saveMenuWeekForHousehold } =
   await import('#/features/weekly-menu/store')
 
 describe('menu week store', () => {
@@ -42,13 +42,17 @@ describe('menu week store', () => {
   const otherId = crypto.randomUUID()
 
   afterAll(async () => {
-    await db.delete(schema.user).where(eq(schema.user.id, ownerId))
-    await db.delete(schema.user).where(eq(schema.user.id, otherId))
+    await db
+      .delete(schema.organization)
+      .where(eq(schema.organization.id, ownerId))
+    await db
+      .delete(schema.organization)
+      .where(eq(schema.organization.id, otherId))
   })
 
   it('saves the current week and the prior week for the owner only', async () => {
-    await insertUser(ownerId)
-    await insertUser(otherId)
+    await insertHousehold(ownerId)
+    await insertHousehold(otherId)
 
     const current = applySchedule(emptyMenu('2026-09-28'), {
       dayContexts: { Monday: 'office' },
@@ -62,15 +66,15 @@ describe('menu week store', () => {
 
     await db.insert(schema.recipe).values({
       id: pastaId,
-      userId: ownerId,
+      organizationId: ownerId,
       name: 'Lemon pasta',
       slots: ['dinner'],
     })
     current.days.Monday.dinnerRecipeId = pastaId
 
-    const saved = await saveMenuWeekForUser(ownerId, current)
-    await saveMenuWeekForUser(ownerId, current)
-    await saveMenuWeekForUser(ownerId, prior)
+    const saved = await saveMenuWeekForHousehold(ownerId, current)
+    await saveMenuWeekForHousehold(ownerId, current)
+    await saveMenuWeekForHousehold(ownerId, prior)
 
     expect(saved.menu.days.Monday).toEqual({
       context: 'office',
@@ -81,9 +85,9 @@ describe('menu week store', () => {
     expect(saved.hasSavedMenu).toBe(true)
     expect(saved.recipeNames).toEqual({ [pastaId]: 'Lemon pasta' })
 
-    const loadedCurrent = await loadMenuWeekForUser(ownerId, '2026-09-28')
-    const loadedPrior = await loadMenuWeekForUser(ownerId, '2026-09-21')
-    const otherCurrent = await loadMenuWeekForUser(otherId, '2026-09-28')
+    const loadedCurrent = await loadMenuWeekForHousehold(ownerId, '2026-09-28')
+    const loadedPrior = await loadMenuWeekForHousehold(ownerId, '2026-09-21')
+    const otherCurrent = await loadMenuWeekForHousehold(otherId, '2026-09-28')
 
     expect(loadedCurrent.menu.days.Monday.dinnerRecipeId).toBe(pastaId)
     expect(loadedCurrent.hasSavedMenu).toBe(true)
@@ -106,7 +110,7 @@ describe('menu week store', () => {
     const ownerWeeks = await db
       .select({ weekStart: schema.weeklyMenu.weekStart })
       .from(schema.weeklyMenu)
-      .where(eq(schema.weeklyMenu.userId, ownerId))
+      .where(eq(schema.weeklyMenu.organizationId, ownerId))
     expect(ownerWeeks.map((week) => week.weekStart).sort()).toEqual([
       '2026-09-21',
       '2026-09-28',
@@ -117,25 +121,25 @@ describe('menu week store', () => {
       planningScopes: { Monday: 'dinner' },
     })
     stolen.days.Monday.dinnerRecipeId = pastaId
-    await expect(saveMenuWeekForUser(otherId, stolen)).rejects.toBeInstanceOf(
-      MenuInputError,
-    )
+    await expect(
+      saveMenuWeekForHousehold(otherId, stolen),
+    ).rejects.toBeInstanceOf(MenuInputError)
     expect(
-      (await loadMenuWeekForUser(ownerId, '2026-09-28')).menu.days.Monday
+      (await loadMenuWeekForHousehold(ownerId, '2026-09-28')).menu.days.Monday
         .dinnerRecipeId,
     ).toBe(pastaId)
 
     const soupId = crypto.randomUUID()
     await db.insert(schema.recipe).values({
       id: soupId,
-      userId: ownerId,
+      organizationId: ownerId,
       name: 'Tomato soup',
       slots: ['lunch'],
     })
     const mismatched = emptyMenu('2026-10-05')
     mismatched.days.Tuesday.dinnerRecipeId = soupId
     await expect(
-      saveMenuWeekForUser(ownerId, mismatched),
+      saveMenuWeekForHousehold(ownerId, mismatched),
     ).rejects.toBeInstanceOf(MenuInputError)
 
     const repeated = emptyMenu('2026-10-05')
@@ -146,13 +150,13 @@ describe('menu week store', () => {
       dinnerRecipeId: pastaId,
     }
     repeated.days.Tuesday.dinnerRecipeId = pastaId
-    const repeatedSaved = await saveMenuWeekForUser(ownerId, repeated)
+    const repeatedSaved = await saveMenuWeekForHousehold(ownerId, repeated)
     expect(repeatedSaved.menu.days.Monday.dinnerRecipeId).toBe(pastaId)
     expect(repeatedSaved.menu.days.Tuesday.dinnerRecipeId).toBe(pastaId)
 
     await db.delete(schema.recipe).where(eq(schema.recipe.id, pastaId))
     expect(
-      (await loadMenuWeekForUser(ownerId, '2026-09-28')).menu.days.Monday
+      (await loadMenuWeekForHousehold(ownerId, '2026-09-28')).menu.days.Monday
         .dinnerRecipeId,
     ).toBeNull()
   })
@@ -163,11 +167,11 @@ describe('menu week store', () => {
     const weeklyMenuId = crypto.randomUUID()
     const dinnerRecipeId = crypto.randomUUID()
 
-    await insertUser(constraintOwnerId)
-    await insertUser(foreignOwnerId)
+    await insertHousehold(constraintOwnerId)
+    await insertHousehold(foreignOwnerId)
     await db.insert(schema.weeklyMenu).values({
       id: weeklyMenuId,
-      userId: constraintOwnerId,
+      organizationId: constraintOwnerId,
       weekStart: '2030-01-07',
     })
 
@@ -175,7 +179,7 @@ describe('menu week store', () => {
       await expect(
         db.insert(schema.recipe).values({
           id: crypto.randomUUID(),
-          userId: constraintOwnerId,
+          organizationId: constraintOwnerId,
           name: 'Invalid slots',
           slots,
         }),
@@ -184,7 +188,7 @@ describe('menu week store', () => {
 
     await db.insert(schema.recipe).values({
       id: dinnerRecipeId,
-      userId: constraintOwnerId,
+      organizationId: constraintOwnerId,
       name: 'Dinner recipe',
       slots: ['dinner'],
     })
@@ -192,7 +196,7 @@ describe('menu week store', () => {
     const baseDay = {
       id: crypto.randomUUID(),
       weeklyMenuId,
-      userId: constraintOwnerId,
+      organizationId: constraintOwnerId,
       day: 'Monday',
       scope: 'both',
     }
@@ -213,7 +217,7 @@ describe('menu week store', () => {
     await expect(
       db
         .insert(schema.weeklyMenuDay)
-        .values({ ...baseDay, userId: foreignOwnerId, day: 'Tuesday' }),
+        .values({ ...baseDay, organizationId: foreignOwnerId, day: 'Tuesday' }),
     ).rejects.toThrow()
     await expect(
       db
@@ -241,7 +245,8 @@ describe('menu week store', () => {
     both.days.Tuesday.lunchRecipeId = dinnerRecipeId
     both.days.Tuesday.dinnerRecipeId = dinnerRecipeId
     expect(
-      (await saveMenuWeekForUser(constraintOwnerId, both)).menu.days.Tuesday,
+      (await saveMenuWeekForHousehold(constraintOwnerId, both)).menu.days
+        .Tuesday,
     ).toMatchObject({
       lunchRecipeId: dinnerRecipeId,
       dinnerRecipeId: dinnerRecipeId,
@@ -255,23 +260,27 @@ describe('menu week store', () => {
 
     await db.delete(schema.recipe).where(eq(schema.recipe.id, dinnerRecipeId))
     const savedDay = (
-      await loadMenuWeekForUser(constraintOwnerId, '2030-01-07')
+      await loadMenuWeekForHousehold(constraintOwnerId, '2030-01-07')
     ).menu.days.Tuesday
     expect(savedDay).toMatchObject({
       lunchRecipeId: null,
       dinnerRecipeId: null,
     })
 
-    await db.delete(schema.user).where(eq(schema.user.id, constraintOwnerId))
-    await db.delete(schema.user).where(eq(schema.user.id, foreignOwnerId))
+    await db
+      .delete(schema.organization)
+      .where(eq(schema.organization.id, constraintOwnerId))
+    await db
+      .delete(schema.organization)
+      .where(eq(schema.organization.id, foreignOwnerId))
   })
 })
 
-async function insertUser(id: string) {
-  await db.insert(schema.user).values({
+async function insertHousehold(id: string) {
+  await db.insert(schema.organization).values({
     id,
     name: 'Menu tester',
-    email: `${id}@example.com`,
-    emailVerified: true,
+    slug: id,
+    createdAt: new Date(),
   })
 }

@@ -9,7 +9,7 @@ import {
 import { planWeeklyMenu } from './menu-planner'
 import {
   AiGenerationStaleWeekError,
-  loadAiMenuContextForUser,
+  loadAiMenuContextForHousehold,
 } from '#/features/weekly-menu/ai-generation-store'
 import {
   calendarTimeZoneSchema,
@@ -73,8 +73,8 @@ function toGenerationFailure(error: unknown) {
   throw error
 }
 
-export async function generateNextWeeklyMenuForUser(
-  userId: string,
+export async function generateNextWeeklyMenuForHousehold(
+  householdId: string,
   input: GenerateNextWeeklyMenuInput,
 ) {
   const scenario = isAiMockEnabled() ? input.mockScenario : undefined
@@ -84,8 +84,8 @@ export async function generateNextWeeklyMenuForUser(
   try {
     assertCurrentTarget(input.targetWeekStart, input.timeZone)
 
-    const context = await loadAiMenuContextForUser(
-      userId,
+    const context = await loadAiMenuContextForHousehold(
+      householdId,
       input.targetWeekStart,
       input.schedule,
     )
@@ -98,7 +98,7 @@ export async function generateNextWeeklyMenuForUser(
         ? mockEmptyMenu(context)
         : planWeeklyMenu(
             context,
-            `${userId}:${input.targetWeekStart}:${input.variant ?? 0}`,
+            `${householdId}:${input.targetWeekStart}:${input.variant ?? 0}`,
           )
     assertCurrentTarget(input.targetWeekStart, input.timeZone)
     return { ok: true as const, ...generated }
