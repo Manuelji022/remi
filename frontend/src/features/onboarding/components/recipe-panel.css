@@ -119,6 +119,33 @@
     rotate: -1deg;
   }
 
+  /* A saved recipe lands once. Only in the column: the phone sheet mounts its
+     rows again each time it opens. */
+  .recipe-panel-list .recipe-row[data-new] {
+    animation: recipe-row-land var(--duration-slow) var(--ease-bounce) backwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .recipe-panel-list .recipe-row[data-new] {
+      animation: recipe-row-fade var(--duration-fade) var(--ease-out) backwards;
+    }
+  }
+
+  /* Ends on the row's own tilt. */
+  @keyframes recipe-row-land {
+    from {
+      opacity: 0;
+      translate: 0 -8px;
+      rotate: -4deg;
+    }
+  }
+
+  @keyframes recipe-row-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
   .recipe-row-slots {
     display: grid;
     flex: none;
