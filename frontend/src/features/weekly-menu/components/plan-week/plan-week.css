@@ -226,10 +226,13 @@
 
   .plan-week-table .segmented-control > button {
     display: inline-flex;
-    flex: 0 0 44px;
+    /* A fixed width, not a flex-basis: Safari sizes the inline-flex track
+       from the icon alone, so the segments spilled out of the gray track. */
+    flex: none;
     align-items: center;
     justify-content: center;
     gap: var(--spacing-1-5);
+    inline-size: 44px;
     min-inline-size: 0;
     block-size: 34px;
     padding-inline: 0;
@@ -245,6 +248,14 @@
     .segmented-control
     > button:first-child[aria-checked='true'] {
     background: var(--color-mint-300);
+    box-shadow: none;
+    color: var(--color-ink);
+  }
+
+  .plan-week-lunch
+    .segmented-control
+    > button:nth-child(2)[aria-checked='true'] {
+    background: var(--color-butter-400);
     box-shadow: none;
     color: var(--color-ink);
   }
@@ -339,7 +350,7 @@
     }
 
     .plan-week-table .segmented-control > button {
-      flex-basis: 36px;
+      inline-size: 36px;
     }
 
     /* Qualified: the table cell reset (.plan-week-table td) would win over
@@ -445,7 +456,7 @@
     }
 
     .plan-week-table .segmented-control > button {
-      flex-basis: 90px;
+      inline-size: 90px;
     }
 
     .plan-week-table .segmented-control > button .icon {
