@@ -18,17 +18,13 @@ export function calendarWeekOffset(targetWeekStart: string): number {
 // `onPreviewWeek` callback is passed into it.
 export function usePlannerWeekNavigation() {
   const [weekOffset, setWeekOffset] = useState(0)
-  const [unlockedWeek, setUnlockedWeek] = useState<string | null>(null)
   const onPreviewWeek = useCallback((target: string) => {
-    setUnlockedWeek(null)
     setWeekOffset(calendarWeekOffset(target))
   }, [])
 
   return {
     weekOffset,
     setWeekOffset,
-    unlockedWeek,
-    setUnlockedWeek,
     onPreviewWeek,
   }
 }
@@ -40,9 +36,7 @@ interface PreviewDiscardGuardOptions {
   // True while the preview is being saved; discarding is blocked meanwhile.
   isSavingPreview: boolean
   discardPreview: () => void
-  weekOffset: number
   setWeekOffset: (offset: number) => void
-  setUnlockedWeek: (week: string | null) => void
 }
 
 // Guards an unsaved AI preview against week navigation and route changes.
@@ -51,9 +45,7 @@ export function usePreviewDiscardGuard({
   previewWeekStart,
   isSavingPreview,
   discardPreview: discardAiPreview,
-  weekOffset,
   setWeekOffset,
-  setUnlockedWeek,
 }: PreviewDiscardGuardOptions) {
   const [showDiscardConfirmation, setShowDiscardConfirmation] = useState(false)
   const discardWeekOffsetRef = useRef<number | null>(null)
@@ -85,7 +77,6 @@ export function usePreviewDiscardGuard({
       setShowDiscardConfirmation(true)
       return
     }
-    if (clamped !== weekOffset) setUnlockedWeek(null)
     setWeekOffset(clamped)
   }
 

@@ -23,7 +23,6 @@ Dentro:
 - Cambiar una comida de la vista previa sin llamar a la IA.
 - Generar otra propuesta completa desde la vista previa (cuenta como intento).
 - Tour de primera vez.
-- Bloqueo de semanas actual y pasadas con gesto de mantener pulsado.
 
 Fuera (explícitamente):
 
@@ -31,7 +30,6 @@ Fuera (explícitamente):
 - Preferencias, restricciones dietéticas o indicaciones en texto libre.
 - Explicar por qué se eligió cada receta.
 - Generar semanas distintas a la siguiente.
-- Candado por comida individual.
 - Uso por invitados (siguen con el planner local, sin IA).
 - Sugerencias proactivas o automáticas de generación.
 
@@ -138,42 +136,19 @@ Los avisos de escasez de la vista previa (`unavailableSlots`) siguen igual.
 | Respuesta de otra semana, huecos cubiertos asignados o días duplicados | Se rechaza; se trata como fallo.                                                                              |
 | Límite de 5 generaciones por hora                                      | Se comunica **solo al alcanzarlo**, indicando cuándo se podrá volver a generar. Las fallidas también cuentan. |
 | Dos generaciones simultáneas de la misma cuenta                        | Solo se procesa una; la otra se rechaza con mensaje.                                                          |
-| Cambio de semana (domingo → lunes) durante el flujo                    | Ver sección 8.                                                                                                |
+| Cambio de semana (domingo → lunes) durante el flujo                    | Ver sección 7.                                                                                                |
 
 Los reintentos del servidor son cero; el único reintento es el que pulsa la persona.
 
-## 7. Bloqueo de semanas
+## 7. Cambio de semana durante la vista previa
 
-### 7.1 Modelo
-
-- **Semanas futuras (incluida la siguiente):** siempre editables y generables.
-- **Semana actual y semanas pasadas:** **bloqueadas**. Esto aplica a cualquier menú, generado por IA o hecho a mano. La semana siguiente se bloquea sola cuando pasa a ser la actual.
-- El estado depende de la fecha, no de haber aceptado una propuesta.
-
-### 7.2 Botón de bloqueo
-
-- Aparece **centrado sobre el menú** de la semana que se está viendo, solo en semanas actual y pasadas.
-- Estado cerrado por defecto. Para desbloquear hay que **mantener pulsado 1000 ms (1 s)**, con un **anillo de progreso** que se llena; soltar antes cancela.
-- **Accesibilidad:** mantener **Enter o Espacio** produce el mismo anillo y el mismo resultado, con anuncio para lectores de pantalla.
-- Solo aparece si hay un menú visible; no aparece en semanas vacías ni sobre una vista previa o su esqueleto.
-- Mientras una semana está bloqueada, Preferencias → Horario es de solo lectura, muestra una nota y no permite guardar. Cambiar el horario es la acción fuera del flujo de IA que modifica las asignaciones de comidas del menú guardado; las comidas guardadas no tienen otro editor directo.
-- Preferencias → Recetas sigue disponible: gestiona el catálogo de la cuenta, no el horario de la semana vista. Generar con IA sigue disponible desde una semana bloqueada porque apunta a la siguiente, y aceptar una vista previa fijada a una semana que ya es actual sigue permitido.
-- Los invitados también tienen el mismo bloqueo por fecha para los menús locales que pueden ver.
-- Con movimiento reducido se mantiene el gesto de 1000 ms y un indicador de pulsación estático, sin animar el anillo.
-
-### 7.3 Re-bloqueo
-
-El desbloqueo es temporal y solo del cliente: la semana vuelve a bloquearse **al salir de ella o al recargar**. No se persiste en almacenamiento, servidor ni base de datos.
-
-## 8. Cambio de semana durante la vista previa
-
-Si la vista previa se abre un domingo y llega el lunes, **la propuesta sigue ligada a su semana original**. Se puede aceptar y editar con normalidad; al guardarse, esa semana ya es la actual y, por tanto, queda bloqueada (sección 7).
+Si la vista previa se abre un domingo y llega el lunes, **la propuesta sigue ligada a su semana original**. Se puede aceptar y editar con normalidad.
 
 Si la respuesta de la IA llega ya pasado el lunes para una semana objetivo antigua, el servidor la rechaza como obsoleta, no se muestra vista previa y se ofrece reconfirmar el horario para la nueva semana siguiente. En un reintento tras fallo ordinario, si la semana objetivo cambió, se cargan el horario y los valores iniciales de la nueva semana, no los del borrador anterior.
 
 Los límites de semana se calculan con la zona horaria IANA del navegador validada en servidor; el lunes civil no se calcula con intervalos de 24 h.
 
-## 8bis. Primera vez
+## 8. Primera vez
 
 La primera vez que una cuenta usa **Generar con IA** se muestran exactamente **3 pasos**, sin modal, sin bloquear controles ni mover el foco:
 
@@ -198,8 +173,6 @@ Cada tarjeta muestra «Paso n de 3», **Siguiente** (o **Listo**) y **Saltar gu�
 
 Resueltos: "Generar otra" (cuenta como un intento; confirmación solo con cambios manuales), orden alfabético de alternativas, aviso de reemplazo, sin mínimo cuantitativo de recetas, y tour de primera vez.
 
-1. **Resuelto para v1 — desbloqueo temporal solo cliente:** el bloqueo es una protección de la experiencia de usuario, no un permiso de servidor. Las llamadas directas a la API no están bloqueadas; no hay estado persistido ni cambio de esquema.
-2. **Tour resuelto para v1:** tres tarjetas en el flujo, textos EN/ES, finalización por cuenta y navegador, reinicio al cancelar o descartar.
-3. **Pendiente de diseño:** textos finales y diseño visual del anillo y del candado.
+**Tour resuelto para v1:** tres tarjetas en el flujo, textos EN/ES, finalización por cuenta y navegador, reinicio al cancelar o descartar.
 
-Notas para la implementación: según `AGENTS.md`, lo nuevo (bloqueo y comprobación previa) se verifica con E2E y deja artefacto repetible, y no se escriben tests unitarios después del código.
+La comprobación previa se verifica con E2E. Véase `AGENTS.md` para las convenciones de pruebas.

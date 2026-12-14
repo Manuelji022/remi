@@ -12,7 +12,7 @@ Where this spec disagrees with the inventory's "Decisions already made" section,
 
 | Topic | Before (inventory / brief) | Now |
 |---|---|---|
-| Brand / action color | Tomato `#D93A17` for actions, blue only for "locked" | **Blue `#2668FD`** is the brand and the action color. Tomato is a pop color for illustration and celebration moments |
+| Brand / action color | Tomato `#D93A17` for actions | **Blue `#2668FD`** is the brand and the action color. Tomato is a pop color for illustration and celebration moments |
 | Background | Cream `#FBF5E8` | **Sand `#F3EFE0`** (already in Paper) |
 | Text face | DM Sans | **Geist** (already in Paper) |
 | Handwritten accent | Caveat | **None.** Warmth comes from color, shape and motion |
@@ -20,8 +20,8 @@ Where this spec disagrees with the inventory's "Decisions already made" section,
 
 ## 1. Principles
 
-1. **Calm app, playful edges.** The planner, shopping list, forms and settings are ordered: white surfaces, hairline dividers, no tilt, one accent. Tilted stacked cards, color fields, geometric shapes and bounce motion appear only on the landing page, in empty states, at the lock and accept moments, on the shopping ticket, and on the 404 and offline screens.
-2. **One brand color, used for meaning.** Blue marks "you are here", the main action and "this is safe". Tomato, butter, basil and grapefruit never carry an action. They decorate, celebrate and categorize.
+1. **Calm app, playful edges.** The planner, shopping list, forms and settings are ordered: white surfaces, hairline dividers, no tilt, one accent. Tilted stacked cards, color fields, geometric shapes and bounce motion appear only on the landing page, in empty states, at the accept moment, on the shopping ticket, and on the 404 and offline screens.
+2. **One brand color, used for meaning.** Blue marks "you are here" and the main action. Tomato, butter, basil and grapefruit never carry an action. They decorate, celebrate and categorize.
 3. **Type does the heavy lifting.** Use big condensed Bricolage numerals and dates, and quiet Geist labels. Hierarchy comes from scale and weight, not from boxes.
 4. **Flat and rounded.** Cards use borders, not shadows. Only floating layers (popover, sheet, dialog) get a shadow. Corners are generous and buttons are pills.
 5. **Accessible by contract.** Text meets WCAG 2.2 AA, hit targets are 44 px or larger, focus is visible, and `prefers-reduced-motion` turns every bounce into a fade.
@@ -37,7 +37,7 @@ Existing Paper tokens are kept as they are. New ones are marked **new**.
 | Ramp | Steps | Use |
 |---|---|---|
 | `sand` | 50 `#F3EFE0` · 100 `#EFEAD9` · 200 `#E7E1CE` · 300 `#D9D2BC` · 500 `#A39D8B` · **600 `#8A8474`** · 700 `#6B6658` · 800 `#5E5A4E` · 950 `#1C1B17` | Ground, dividers, muted text, ink |
-| `blue` | 50 `#EEF3FF` · 100 `#DCE7FF` · 500 `#2668FD` · 600 `#1B4FD1` · 700 `#153CA3` | Brand, action, current, locked |
+| `blue` | 50 `#EEF3FF` · 100 `#DCE7FF` · 500 `#2668FD` · 600 `#1B4FD1` · 700 `#153CA3` | Brand, action, current |
 | `tomato` **new** | 50 `#FFEDE6` · 500 `#FD4401` · 600 `#D93A17` · 700 `#B32E12` | Illustration pop, error |
 | `butter` **new** | 100 `#FFF1B8` · 400 `#FDCB40` · 800 `#6E5200` | Notes, highlights, warning |
 | `basil` **new** | 50 `#E8F6E5` · 500 `#6CC46A` · 700 `#2F7A33` | Shopping, done, success |
@@ -73,7 +73,7 @@ Components use only these. They map to primitives, which keeps a future dark mod
 | `--color-theme` | sand-50 | PWA `theme_color` / `background_color` |
 
 **Meaning map:**
-- **blue** = brand, primary action, today, current week, locked.
+- **blue** = brand, primary action, today, current week.
 - **basil** = shopping and done.
 - **butter** = a note, office or eat-out context, warning.
 - **tomato** = celebration, illustration, error.
@@ -133,7 +133,7 @@ Components use only these. They map to primitives, which keeps a future dark mod
 The home screen answers "what are we eating tonight?" first. The week is one board, the fridge door, with day notes stuck on it. Hierarchy comes from time, not from equal columns.
 
 - **Header.** A shared white bar with the wordmark and the account control only (see §4.2). `--size-top-bar` 56 on phone, `--size-top-bar-lg` 88 on desktop. Page controls (the week pill, the desktop nav pill, the Shopping list button and the main action) are not in the header. They sit in their own row below it, on the page background (Paper: Design System › Layout). Phone shows the week pill only there.
-- **Tonight first.** On phone, a lifted "Today" card wrapped in the blue current ring (`--color-border-current`, 2px): Thu 14 with the lock magnet, then lunch and dinner slots. Both meals are always shown. Dinner is the hero, a brand-soft slot with the dish name in display type. After dinner it becomes "Tomorrow". On desktop it's the today note, with the same ring.
+- **Tonight first.** On phone, a lifted "Today" card wrapped in the blue current ring (`--color-border-current`, 2px): the day and date, then lunch and dinner slots. Both meals are always shown. Dinner is the hero, a brand-soft slot with the dish name in display type. After dinner it becomes "Tomorrow". On desktop it's the today note, with the same ring.
 - **Rule:** every day card, row and stack always shows both lunch and dinner. Covered slots say the context (Office, Eating out); empty slots offer an action.
 - **The board.** One `--color-sand-100` surface with `--radius-sheet` corners. Day notes are white `--radius-surface` surfaces with `--radius-inner` meal slots.
   - Past days stack behind the Tonight card on phone (two card edges, "Show 3 past days" expands them) and form a stack (`--size-past-stack` 120) on desktop.
@@ -192,9 +192,8 @@ Rotation rules (Paper: Design System › Rotation):
 - Tilt is drawn on an inner layer. The hit area, layout box and focus ring stay upright.
 - Tilt is a static pose, so reduced motion keeps it. Nothing animates into its angle.
 
-Primitives stay plain. Shape personality is spent on three fridge-door objects only:
+Primitives stay plain. Shape personality is spent on two fridge-door objects only:
 - the **shopping ticket** (the list sheet), with a torn zigzag bottom edge;
-- the **lock magnet**, round, white when idle and pop-colored when locked;
 - the **today note**, upright and lifted with the note shadow, while the other notes sit flat and tilted.
 
 In code, surfaces use `corner-shape: squircle` where supported, with plain `border-radius` as the fallback.
@@ -206,7 +205,7 @@ In code, surfaces use `corner-shape: squircle` where supported, with plain `bord
 | `--duration-fast` | 120ms | Hover, press |
 | `--duration-base` | 200ms | Menus, tabs |
 | `--duration-slow` | 320ms | Sheets, dialogs |
-| `--duration-gesture` | 450ms | Magnet *clac*, card swap, ticket tear |
+| `--duration-gesture` | 450ms | Accept burst, card swap, ticket tear |
 | `--duration-loader` | 1400ms | Loading dots, skeleton pulse |
 | `--duration-toast` | 3000ms | Toast without an action stays this long (a display time, not an animation) |
 | `--duration-toast-action` | 5000ms | Toast with an action (Undo) stays this long |
@@ -219,7 +218,6 @@ In code, surfaces use `corner-shape: squircle` where supported, with plain `bord
 Rules (Paper: Design System › Motion): motion must explain a change; animation durations stay between 120 and 450 ms (the loader is the only exception; the toast durations are display times, not animations); nothing loops except the loader; `--ease-bounce` is for the edges only; reduced motion turns every move, bounce, flip and cascade into a fade over `--duration-base`.
 
 These are the named moments (Paper: Design System › Motion · Moments, as 4-frame storyboards). Under reduced motion, each one becomes a fade lasting `--duration-base`.
-- **Lock:** hold for 1 s while a blue ring fills (linear). At 1 s the magnet lifts 6, then snaps down in pop over `--duration-gesture` with `--ease-bounce`, and the phone vibrates where it can. Letting go early drains the ring over `--duration-base`; unlocking uses `--ease-out` with no bounce. Reduced motion: the ring still fills, the magnet fades to pop.
 - **Generate:** each day card drops 16 and fades in over `--duration-slow` with `--ease-out`, `--stagger` 40 apart (Sunday starts at 240, all settled at 560). This replaces the gray skeleton. Reduced motion: the whole week fades in at once.
 - **Accept:** the dashed proposal cards turn solid and dip 5 with `--ease-bounce` over `--duration-slow`, then a tomato and butter burst of geometric shapes plays once over `--duration-gesture`; the toast enters after.
 - **Swap:** only the meal slot flips on its Y axis (0 → 90 → 0) over `--duration-gesture` with `--ease-standard` (in-app, so no bounce). The dish swaps at 90°.
@@ -255,7 +253,7 @@ Paper: Design System › Icons. The sheet holds the full set, sizes and stroke, 
   | Group | Name → Lucide |
   |---|---|
   | Navigation | Previous `chevron-left` · Next `chevron-right` · Expand `chevron-down` · Back `arrow-left` · Forward `arrow-right` · Close `x` · External link `external-link` |
-  | Planner | Week `calendar` · Lock `lock` · Unlock `lock-open` · Let Remi choose / swap `shuffle` · Add `plus` · Office `briefcase` · Eating out `utensils` |
+  | Planner | Week `calendar` · Let Remi choose / swap `shuffle` · Add `plus` · Office `briefcase` · Eating out `utensils` |
   | Shopping | Shopping list `receipt-text` · Done `check` · Partly done `minus` · Remove `trash-2` |
   | Recipes | Recipes `book-open` · Search `search` · Edit `pencil` · Vegetarian `leaf` |
   | Status and feedback | Info `info` · Success `circle-check` · Warning `triangle-alert` · Error `circle-alert` |
@@ -375,7 +373,7 @@ Labels are Geist 600.
 - **Timing:** 5 s with an action, 3 s without (`--duration-toast-action` and `--duration-toast`, §6). Pauses on hover, on focus inside it and while the tab is hidden.
 - **Motion:** enters rising 16 with a fade over `--duration-slow` and `--ease-out`; leaves dropping 8 with a fade over `--duration-base` and `--ease-standard`. Reduced motion: fade only, over `--duration-base`.
 - **Accessibility:** text goes into a `role="status"` region that is always in the DOM. Focus never moves to a toast; its action is reachable by Tab.
-- **Lock and accept:** the §6 moments keep their own motion; their words come from a toast that enters after the gesture lands ("Week locked." and "Week planned.", both with Undo).
+- **Accept:** a toast enters after the §6 motion finishes ("Week planned.", with Undo).
 - **Copy:** past tense, two to five words, a full stop. Reversible actions happen at once and offer Undo instead of asking first.
 
 #### 8.1.5 Menu
@@ -422,10 +420,9 @@ One component, `Sheet`, with `side="bottom" | "end"`. The parts are the same: a 
 | Component | Variants / states | Status |
 |---|---|---|
 | Week switcher | one sand pill `‹ 11 – 17 Nov ›` (arrows 40 in a 44 pill, blue dot = this week); away state adds a soft "This week" chip; the label opens the week list (popover on desktop, sheet on phone) | Paper (Layout › app shells, in the page controls row). Current state only; the away state and the week list are not drawn |
-| Day note (desktop) | past (sand, dimmed), today (lifted, dish-name header, lock magnet), planned, covered (outlined slots: Office, Eating out), empty slot (dashed "Let Remi choose") | Paper (Day card › Day note · desktop). Redone |
+| Day note (desktop) | past (sand, dimmed), today (lifted, dish-name header), planned, covered (outlined slots: Office, Eating out), empty slot (dashed "Let Remi choose") | Paper (Day card › Day note · desktop). Redone |
 | Day row (phone) | Tonight card; past stack collapsed (two card edges peek above Tonight, "Show 3 past days") and expanded (sand rows with lunch and dinner); upcoming rows with lunch and dinner on two lines (an empty slot is a dashed pill) | Paper (Day card › Day note · phone). Redone |
 | Meal slot | idle, hover/focus (white 44 swap button), swapping (ink), covered, empty; preview (AI proposal) still **new** | Paper (Day card › Meal slot & swap). Swap menu uses the shuffle icon, no sparkle |
-| Lock control | idle, holding (ring progress), locked (magnet), unlocking; keyboard alternative | **new** |
 | Floating action | the round blue button in the floating pill: plan, add recipe, add item | **new** |
 | Shopping ticket | in progress (header, progress, item rows with a quantity lane, footer), item row states (default, hover, focus, crossed off, long name), completed (torn stub), empty | Paper (Shopping ticket). A playful edge |
 | Recipe card / form | name, type (lunch / dinner), ingredient rows (name, qty, unit) | **new** |
@@ -468,7 +465,7 @@ Each step is one Paper session. Screenshot and review it before moving on.
    - **Checkbox:** marks go to 2.75.
    - **Everywhere:** swap hand-drawn glyphs for the Lucide paths.
 5. **Overlays and surfaces:** menu, sheet, dialog, drawer, card, divider, page header, toast. **Done** (Design System › Menu, Sheet, Dialog, Drawer, Card, Divider & Page header, Toast). The Day card swap menu and Header account menu now follow Menu (popover shadow, 20 icons).
-6. **Domain:** meal slot states, lock control, generate bar, shopping ticket, recipe form, schedule editor. Meal slot (idle, hover, swapping) and the Shopping ticket are drawn; the rest are to do.
+6. **Domain:** meal slot states, generate bar, shopping ticket, recipe form, schedule editor. Meal slot (idle, hover, swapping) and the Shopping ticket are drawn; the rest are to do.
 7. **Edges:** illustration kit, empty states, landing hero and steps, 404.
 
 ## 10. Still open

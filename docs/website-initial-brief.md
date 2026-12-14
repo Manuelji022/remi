@@ -24,7 +24,6 @@
 - **Generación con IA** del menú de la semana siguiente. Usa **solo las recetas propias** del usuario y nunca las inventa. Antes se confirma el horario de los 7 días.
 - **Contexto de día**: oficina o comer fuera. Esa comida queda sin planificar a propósito.
 - **Vista previa editable**: cambiar una comida, pedir otra propuesta y aceptar explícitamente.
-- **Bloqueo** de semanas (actual y pasadas) manteniendo pulsado, para que nada se sobrescriba.
 - **Lista de la compra** derivada del menú.
 - Modo **invitado** (planner local, sin IA) y cuenta con login, registro, recuperación de contraseña y 2FA.
 
@@ -76,8 +75,6 @@ Las dos webs se analizaron con navegador (capturas y estilos calculados):
 
 ### App actual
 - Es muy básica y mínima: está hecha para que funcione. **Se puede cambiar todo**, incluida la organización de las páginas.
-- **Se conserva:** el gesto de *mantener pulsado* para bloquear y la sensación de "esto está a salvo".
-- **Se cambia:** la animación del bloqueo.
 - No hay analítica disponible.
 
 ## 5. Objetivos y experiencia
@@ -90,7 +87,7 @@ Las dos webs se analizaron con navegador (capturas y estilos calculados):
 - **Principios de experiencia:**
   1. Pocos pasos. Cada pantalla tiene una acción obvia.
   2. El trabajo pesado lo hace Remi y el usuario solo revisa.
-  3. Tranquilidad: lo guardado nunca se pierde y siempre se ve qué está bloqueado.
+  3. Tranquilidad: la vista previa no sustituye el menú guardado hasta que se acepta.
   4. Sin jerga de IA. Textos cercanos y breves.
 
 ## 6. Dirección creativa
@@ -102,11 +99,10 @@ Las dos webs se analizaron con navegador (capturas y estilos calculados):
 **Por qué encaja.**
 - **Universal y doméstico:** sirve igual para quien vive solo que para una familia, sin depender de un personaje.
 - **Hace visible el alivio:** la nevera vacía se llena sola en segundos. La IA se muestra como un resultado tangible, no como magia abstracta.
-- **Da sentido al bloqueo:** "esto está a salvo" se convierte en un gesto físico (el imán que hace *clac*). Así se conserva el gesto de mantener pulsado y se cambia su animación.
 - **Recoge lo que gusta de las referencias:** tarjetas torcidas y apiladas (Maxima), garabatos a mano (Mindmarket), crema con acentos vivos y movimiento con rebote.
 - **Equilibrio:** la nevera es un desorden simpático, pero Remi pone orden. **La parte funcional debe estar ordenada y alineada; el juego va en los bordes, los gestos y los momentos de logro.**
 
-**Palabras clave:** imán · nota pegada · *clac* · crema · garabato · alivio · a mano · ordenado · semana resuelta · ligero.
+**Palabras clave:** imán · nota pegada · crema · garabato · alivio · a mano · ordenado · semana resuelta · ligero.
 
 ### Expresión visual y de experiencia
 
@@ -125,11 +121,11 @@ Las dos webs se analizaron con navegador (capturas y estilos calculados):
 | Acento principal (acción) | Tomate | `#FF5A36` |
 | Acento 2 | Amarillo mantequilla (notas, resaltados) | `#FFC93C` |
 | Acento 3 | Verde albahaca (lista de la compra, "hecho") | `#6CC46A` |
-| Acento 4 | Azul imán (bloqueo, "a salvo") | `#3A7BFD` |
+| Acento 4 | Azul imán | `#3A7BFD` |
 | Acento 5 | Rosa pomelo (fondos de sección) | `#FFC7C2` |
 
 - Los acentos vivos sirven como **superficie y gesto** (imanes, notas, CTA, fondos de sección). El texto largo va siempre en tinta.
-- Se puede asignar un color fijo a cada significado. Por ejemplo, el **azul siempre significa "bloqueado/a salvo"** y el **tomate, "acción principal"**.
+- Se puede asignar un color fijo a cada significado.
 - Hay que validar AA. El texto blanco sobre tomate o verde probablemente necesita una variante más oscura, o usar texto en tinta.
 
 **Tipografía** [Propuesta para explorar]
@@ -147,7 +143,6 @@ Las dos webs se analizaron con navegador (capturas y estilos calculados):
 - Hay que dejar mucho aire. El orden se nota precisamente porque hay espacio.
 
 **Movimiento e interacción** [Propuesta]
-- **Bloqueo (gesto conservado, animación nueva):** al mantener pulsado, un imán baja poco a poco sobre la semana mientras se llena un anillo de progreso. Al completarse, hace *clac* con un pequeño rebote, la nota se endereza y vibra el móvil (en Android, `navigator.vibrate`). Al desbloquear, el imán se despega y sube.
 - **Generar con IA:** se reparten notas en la puerta una a una, en cascada rápida, como cartas. Así el "se llena sola" sustituye al esqueleto gris de carga.
 - **Aceptar la propuesta:** las notas se asientan y aparece un garabato de "¡hecho!". Es el momento *uff, qué alivio*.
 - **Cambiar una comida:** la nota se gira como una carta y aparece otra.
@@ -193,7 +188,7 @@ Se pueden reorganizar libremente; lo que manda es la experiencia del usuario.
 **Existentes (confirmadas):**
 1. **Landing**: frase con gancho, flujo de cómo funciona y CTA.
 2. **Auth**: iniciar sesión, registro, recuperar contraseña, restablecer contraseña y 2FA.
-3. **Planner semanal**: semana actual por defecto, semana siguiente, contexto de día y bloqueo.
+3. **Planner semanal**: semana actual por defecto, semana siguiente y contexto de día.
 4. **Flujo de IA**: comprobación de recetas, diálogo de horario de 7 días, propuesta en vista previa, cambiar comida, otra propuesta, aceptar y tour de primera vez.
 5. **Recetas**: recetas propias, con nombre, ingredientes y tipo (comida o cena).
 6. **Lista de la compra**.
@@ -206,7 +201,7 @@ Se pueden reorganizar libremente; lo que manda es la experiencia del usuario.
    3. Remi te propone la semana. Cambia lo que no te guste.
    4. La lista de la compra sale sola.
 3. Momento de alivio: "Lo que antes te llevaba una tarde, ahora un café".
-4. Tranquilidad: "Nada se guarda sin tu OK" y "Bloquea tu semana".
+4. Tranquilidad: "Nada se guarda sin tu OK".
 5. CTA final + "Instálala en tu móvil".
 
 **Páginas a valorar** [Propuesta; decisión pendiente]
@@ -226,7 +221,6 @@ Se pueden reorganizar libremente; lo que manda es la experiencia del usuario.
   - **[Propuesta]** Lista de la compra y menú de la semana disponibles **sin conexión**, porque en el supermercado la cobertura falla.
   - Invitación a instalar discreta y en el momento adecuado (por ejemplo, después de aceptar el primer menú), sin interrumpir.
 - **Mobile first:** zonas táctiles ≥44 px, acciones principales al alcance del pulgar y respeto de las safe areas (`env(safe-area-inset-*)`).
-- **Gesto de bloqueo:** debe tener una alternativa accesible para teclado y lector de pantalla, y feedback háptico cuando el dispositivo lo permita.
 - **Movimiento:** respetar `prefers-reduced-motion`. Las ilustraciones animadas no pueden bloquear la carga ni empeorar el LCP en móvil.
 - **Tema:** solo modo claro. Los colores se definen como tokens para poder añadir modo oscuro más adelante.
 - **CMS:** no hace falta. **Integraciones nuevas:** ninguna.
@@ -242,7 +236,7 @@ Se pueden reorganizar libremente; lo que manda es la experiencia del usuario.
   3. Logo / wordmark de Remi.
   4. Sistema de ilustración: set de imanes, notas y garabatos.
   5. Diseño de la landing y de las pantallas clave en móvil y desktop.
-  6. Especificación de las micro-interacciones: bloqueo, generar, aceptar y tachar.
+  6. Especificación de las micro-interacciones: generar, aceptar y tachar.
   7. Iconos y splash de la PWA.
 
 ## 10. Preguntas abiertas y decisiones pendientes
@@ -257,7 +251,6 @@ Se pueden reorganizar libremente; lo que manda es la experiencia del usuario.
 | 6 | Titular de la landing: elegir entre las opciones o crear uno nuevo | Propuesta |
 | 7 | ¿Lista de la compra y menú disponibles sin conexión? | Propuesta, pendiente de aprobar |
 | 8 | Páginas nuevas: ajustes, legal, 404 y sin conexión | Pendiente |
-| 9 | ¿Sonido en el *clac* del imán? (recomendado: no, o desactivado por defecto) | Pendiente |
 | 10 | Revisar competidores (Mealime, Plan to Eat, Bring!…) para diferenciarse | Hipótesis por investigar |
 | 11 | Analítica mínima y métrica de "tiempo hasta aceptar el menú" | Pendiente |
 | 12 | Monetización futura: puede afectar a la landing (precios) | No tratado |

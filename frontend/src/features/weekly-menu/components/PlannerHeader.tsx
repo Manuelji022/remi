@@ -1,5 +1,3 @@
-import { useRef } from 'react'
-import { WeekLockButton } from './WeekLockButton'
 import { Button, Dots, Icon } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
 
@@ -14,12 +12,6 @@ interface PlannerHeaderProps {
   isShoppingOpen: boolean
   isGenerating: boolean
   isPreparingSchedule: boolean
-  lock: {
-    isVisible: boolean
-    isLocked: boolean
-    weekStart: string
-    onUnlock: (weekStart: string) => void
-  }
   onNavigate: (offset: number) => void
   onOpenShopping: () => void
   onAddRecipes: () => void
@@ -29,8 +21,7 @@ interface PlannerHeaderProps {
 
 export function PlannerHeader(props: PlannerHeaderProps) {
   const { t } = useI18n()
-  const generateRef = useRef<HTMLButtonElement | null>(null)
-  const { weekOffset, lock } = props
+  const { weekOffset } = props
   const kicker =
     weekOffset === 0
       ? 'planner.weekKickerCurrent'
@@ -40,66 +31,51 @@ export function PlannerHeader(props: PlannerHeaderProps) {
 
   return (
     <div className="planner-controls">
-      <div className="planner-controls-start">
-        <div
-          className="planner-week-nav"
-          aria-label={t('planner.weekNavigationLabel')}
-        >
-          <Button
-            iconOnly
-            size="lg"
-            icon="previous"
-            aria-label={t('planner.previousWeek')}
-            disabled={weekOffset <= -1 || props.isWriting}
-            onClick={() => props.onNavigate(weekOffset - 1)}
-          />
-          <p className="planner-week-pill" aria-live="polite">
-            <span
-              className={
-                weekOffset === 0
-                  ? 'planner-week-kicker planner-current-week-label'
-                  : 'planner-week-kicker'
-              }
-            >
-              {weekOffset === 0 && (
-                <span aria-hidden="true" className="planner-week-dot" />
-              )}
-              {t(kicker)}
-            </span>
-            <span className="planner-week-range">
-              {t('planner.weekRange', {
-                start: props.weekRange.start,
-                end: props.weekRange.end,
-              })}
-            </span>
-          </p>
-          <Button
-            iconOnly
-            size="lg"
-            icon="next"
-            aria-label={t('planner.nextWeek')}
-            disabled={weekOffset >= 1 || props.isWriting}
-            onClick={() => props.onNavigate(weekOffset + 1)}
-          />
-        </div>
-        {lock.isVisible && (
-          <WeekLockButton
-            key={lock.weekStart}
-            isLocked={lock.isLocked}
-            onUnlock={() => {
-              lock.onUnlock(lock.weekStart)
-              generateRef.current?.focus()
-            }}
-          />
-        )}
+      <div
+        className="planner-week-nav"
+        aria-label={t('planner.weekNavigationLabel')}
+      >
+        <Button
+          iconOnly
+          size="lg"
+          icon="previous"
+          aria-label={t('planner.previousWeek')}
+          disabled={weekOffset <= -1 || props.isWriting}
+          onClick={() => props.onNavigate(weekOffset - 1)}
+        />
+        <p className="planner-week-pill" aria-live="polite">
+          <span
+            className={
+              weekOffset === 0
+                ? 'planner-week-kicker planner-current-week-label'
+                : 'planner-week-kicker'
+            }
+          >
+            {weekOffset === 0 && (
+              <span aria-hidden="true" className="planner-week-dot" />
+            )}
+            {t(kicker)}
+          </span>
+          <span className="planner-week-range">
+            {t('planner.weekRange', {
+              start: props.weekRange.start,
+              end: props.weekRange.end,
+            })}
+          </span>
+        </p>
+        <Button
+          iconOnly
+          size="lg"
+          icon="next"
+          aria-label={t('planner.nextWeek')}
+          disabled={weekOffset >= 1 || props.isWriting}
+          onClick={() => props.onNavigate(weekOffset + 1)}
+        />
       </div>
       {/* A review has its own actions; the week switcher stays. */}
       {!props.hasPreview && (
         <Button
-          ref={(button) => {
-            generateRef.current = button
-            props.onGenerateButtonRef(button)
-          }}
+          ref={props.onGenerateButtonRef}
           className="planner-generate"
           variant="brand"
           size="xl"
