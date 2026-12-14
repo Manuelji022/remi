@@ -1,3 +1,18 @@
+-- Repeat the 0012 backfill for users created since without a membership.
+WITH users_without_membership AS (
+	SELECT u.id AS user_id, u.name, gen_random_uuid()::text AS organization_id
+	FROM "user" AS u
+	WHERE NOT EXISTS (SELECT 1 FROM "member" AS m WHERE m.user_id = u.id)
+), personal_organizations AS (
+	INSERT INTO "organization" (id, name, slug, kind, created_at)
+	SELECT organization_id, name, organization_id, 'personal', now()
+	FROM users_without_membership
+	RETURNING id
+)
+INSERT INTO "member" (id, organization_id, user_id, role, created_at)
+SELECT gen_random_uuid()::text, o.id, u.user_id, 'owner', now()
+FROM users_without_membership AS u
+JOIN personal_organizations AS o ON o.id = u.organization_id;--> statement-breakpoint
 ALTER TABLE "recipe" ADD COLUMN "organization_id" text;--> statement-breakpoint
 ALTER TABLE "recipe" ADD COLUMN "created_by_user_id" text;--> statement-breakpoint
 ALTER TABLE "weekly_menu" ADD COLUMN "organization_id" text;--> statement-breakpoint

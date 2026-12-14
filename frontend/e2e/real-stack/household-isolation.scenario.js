@@ -24,7 +24,32 @@ export default async function scenario({
     menu_household: legacyHousehold,
     days: 7,
   })
-  emit('migration rejects an unmapped owner and preserves mapped data on retry', legacy)
+  emit('migration preserves the data of a user with a membership', legacy)
+
+  const households = await householdsForUser('missing-membership')
+  assert.equal(households.length, 1)
+  const [backfilled] = households
+  assert.notEqual(backfilled.id, legacyHousehold)
+  assert.notEqual(backfilled.id, ownerHousehold.id)
+  assert.deepEqual(backfilled, {
+    id: backfilled.id, slug: backfilled.id, name: 'Missing Membership', kind: 'personal', role: 'owner',
+  })
+  const [kept] = await sql`
+    select r.organization_id, r.created_by_user_id,
+      w.organization_id as menu_household, count(*)::int as days
+    from recipe r
+    join weekly_menu_day d on d.lunch_recipe_id = r.id
+    join weekly_menu w on w.id = d.weekly_menu_id
+    where r.id = 'repaired-recipe' and w.id = 'repaired-week'
+      and d.organization_id = w.organization_id
+    group by r.id, w.id`
+  assert.deepEqual(kept, {
+    organization_id: backfilled.id,
+    created_by_user_id: 'missing-membership',
+    menu_household: backfilled.id,
+    days: 7,
+  })
+  emit('migration gives a user without a membership a personal household that keeps their data')
 
   await browser(['open', new URL('/api/auth/get-session', process.env.BETTER_AUTH_URL).href])
   // The JSON page has no Vite bootstrap. Load the app's client environment.
@@ -57,6 +82,25 @@ export default async function scenario({
     assert.equal((await read(menus('saveWeeklyMenu', menu))).hasSavedMenu, true)
     return menu
   }
+  // Generation returns the catalog it read as recipeNames and saves nothing.
+  const assertGeneratesFromOwnCatalog = async () => {
+    const targetWeekStart = await evaluate(`import('/src/features/weekly-menu/ai-schedule.ts')
+      .then(({ nextCalendarWeekStart }) => nextCalendarWeekStart(new Date(), 'UTC'))`)
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    const generated = await read(menus('generateNextWeeklyMenu', {
+      targetWeekStart,
+      timeZone: 'UTC',
+      schedule: Object.fromEntries(days.map((day) => [day, { context: null, scope: 'both' }])),
+    }))
+    assert.equal(generated.ok, true)
+    const ownIds = (await catalog()).map((recipe) => recipe.id)
+    assert.deepEqual(Object.keys(generated.recipeNames).sort(), [...ownIds].sort())
+    const assigned = Object.values(generated.menu.days)
+      .flatMap((day) => [day.lunchRecipeId, day.dinnerRecipeId])
+      .filter(Boolean)
+    assert(assigned.length > 0)
+    assert(assigned.every((id) => ownIds.includes(id)))
+  }
   const selectUser = async (id) => {
     await useSession(id)
     assert.equal(await evaluate("fetch('/api/auth/get-session').then(r => r.json()).then(session => session?.user.id)"), id)
@@ -87,6 +131,7 @@ export default async function scenario({
     { organization_id: legacyHousehold, created_by_user_id: legacyUser },
   ])
   emit('both households save and read their own recipes and calendar week despite a stale active organization')
+  await assertGeneratesFromOwnCatalog()
 
   const foreignCalls = await Promise.all([
     menus('saveWeeklyMenu', placeLunch(secondMenu, ownerRecipe.id)),
@@ -98,6 +143,8 @@ export default async function scenario({
   await selectUser(userId)
   assert.deepEqual(await catalog(), ownerCatalog)
   assert.deepEqual((await loadWeek()).menu, ownerMenu)
+  await assertGeneratesFromOwnCatalog()
+  emit('each household generates a menu from only its own recipes')
   emit('calls using a recipe ID from another household fail and both saved weeks remain intact')
 
   await selectUser(legacyUser)

@@ -122,15 +122,6 @@ CONFIG
     "${psql_fixture[@]}" -c "INSERT INTO \"user\" (id, name, email) VALUES ('pre-household-user', 'Existing User', 'pre-household@example.invalid')"
   else
     "${psql_fixture[@]}" < e2e/real-stack/household-ownership.fixture.sql
-    if "${psql_fixture[@]}" --single-transaction --file=- \
-      < "drizzle/$cutoff.sql" > "$tmp/missing-membership.log" 2>&1 ||
-      ! grep -Fq 'column "organization_id" of relation "recipe" contains null values' "$tmp/missing-membership.log"; then
-      cat "$tmp/missing-membership.log"
-      echo 'Expected migration to reject a recipe owner without a membership' >&2
-      exit 1
-    fi
-    "${psql_fixture[@]}" -c "DELETE FROM \"user\" WHERE id = 'missing-membership'"
-    echo 'PASS migration rejects a recipe owner without a membership and rolls back'
   fi
 fi
 run_stage pnpm db:migrate
