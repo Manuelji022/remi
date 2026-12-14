@@ -4,7 +4,8 @@ export default async function scenario({
   assert, browser, click, evaluate, wait, emit,
   householdsForUser, insertMembership, latestEmailOtp,
 }) {
-  const base = process.env.BETTER_AUTH_URL
+  const authUrl = new URL(process.env.BETTER_AUTH_URL)
+  const base = authUrl.origin
   const ownerName = 'New Household Owner'
   const email = 'household-browser@example.invalid'
   const password = 'local-synthetic-password'
@@ -79,5 +80,7 @@ export default async function scenario({
     fetch('/api/auth/organization/invite-member', { method: 'POST' }),
   ].map(request => request.then(response => response.status)))`)
   assert.deepEqual(statuses, [404, 404])
-  emit('public HTTP requests cannot read or mutate organizations through Better Auth')
+  emit('public HTTP requests cannot read or mutate organizations through Better Auth', {
+    configuredAuthPath: authUrl.pathname, statuses,
+  })
 }

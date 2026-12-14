@@ -65,7 +65,9 @@ try {
     }
   } else {
     const { cookie } = JSON.parse(await readFile(cookiePath, 'utf8'))
-    const base = process.env.BETTER_AUTH_URL!
+    const authUrl = process.env.BETTER_AUTH_URL
+    assert(authUrl, 'BETTER_AUTH_URL is required')
+    const base = new URL(authUrl).origin
     const browserBin = process.env.REAL_STACK_BROWSER_BIN
     assert(browserBin)
     const session = await fetch(`${base}/api/auth/get-session`, {

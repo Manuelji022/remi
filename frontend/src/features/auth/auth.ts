@@ -158,7 +158,7 @@ export const auth = betterAuth({
     {
       id: 'server-only-organization',
       async onRequest(request, ctx) {
-        const basePath = new URL(ctx.baseURL).pathname
+        const basePath = new URL(ctx.baseURL).pathname.replace(/\/+$/, '')
         if (
           new URL(request.url).pathname.startsWith(`${basePath}/organization/`)
         ) {
