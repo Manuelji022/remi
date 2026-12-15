@@ -2,13 +2,55 @@ import '@tanstack/react-start/server-only'
 
 import { randomUUID } from 'node:crypto'
 import { and, asc, eq, sql } from 'drizzle-orm'
+import { HOUSEHOLD_ERROR } from '#/features/household/household'
 import type {
   Household,
+  HouseholdErrorCode,
   HouseholdKind,
   HouseholdMember,
   HouseholdRole,
 } from '#/features/household/household'
 import { db, schema } from '#/shared/db'
+
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
+
+const ERROR_STATUS: Partial<Record<HouseholdErrorCode, number>> = {
+  [HOUSEHOLD_ERROR.invitationNotFound]: 404,
+  [HOUSEHOLD_ERROR.memberNotFound]: 404,
+  [HOUSEHOLD_ERROR.rateLimited]: 429,
+  [HOUSEHOLD_ERROR.emailFailed]: 502,
+}
+
+export class HouseholdError extends Error {
+  readonly status: number
+  constructor(code: HouseholdErrorCode) {
+    super(code)
+    this.status = ERROR_STATUS[code] ?? 409
+  }
+}
+
+/** Locks the household and re-checks that the caller is still in it. */
+export async function lockOwnHousehold(
+  tx: Transaction,
+  householdId: string,
+  userId: string,
+) {
+  // `no key update` still lets other rows reference the organization.
+  const households = await tx
+    .select()
+    .from(schema.organization)
+    .where(eq(schema.organization.id, householdId))
+    .for('no key update')
+  const memberships = await tx
+    .select({ organizationId: schema.member.organizationId })
+    .from(schema.member)
+    .where(eq(schema.member.userId, userId))
+  const household = households.at(0)
+  if (!household || memberships.at(0)?.organizationId !== householdId) {
+    throw new HouseholdError(HOUSEHOLD_ERROR.memberNotFound)
+  }
+  return household
+}
 
 export async function ensurePersonalHousehold(userId: string, name: string) {
   return db.transaction(async (tx) => {

@@ -12,6 +12,10 @@ import {
   localizeResetPasswordUrl,
   resolveEmailLocale,
 } from '#/features/auth/email-locale'
+import {
+  HOUSEHOLD_INVITATION_DAYS,
+  HOUSEHOLD_MEMBER_MAX,
+} from '#/features/household/household'
 import { ensurePersonalHousehold } from '#/features/household/store'
 import { localeSchema } from '#/shared/i18n/messages'
 
@@ -139,8 +143,8 @@ export const auth = betterAuth({
     organization({
       allowUserToCreateOrganization: false,
       disableOrganizationDeletion: true,
-      membershipLimit: 8,
-      invitationExpiresIn: 7 * 24 * 60 * 60,
+      membershipLimit: HOUSEHOLD_MEMBER_MAX,
+      invitationExpiresIn: HOUSEHOLD_INVITATION_DAYS * 24 * 60 * 60,
       cancelPendingInvitationsOnReInvite: true,
       requireEmailVerificationOnInvitation: true,
       schema: {
