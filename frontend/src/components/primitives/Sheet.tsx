@@ -77,6 +77,11 @@ export function Sheet({
 
   function moveDrag(event: PointerEvent<HTMLElement>) {
     if (!drag.current || closing.current) return
+    // A request started mid-drag locks the sheet: let go of it right away.
+    if (dismissDisabled) {
+      endDrag(event)
+      return
+    }
     // Down follows the finger. Up resists (100px moves the sheet 20px) and
     // never dismisses: no detents, no full-screen state. The transform is set
     // on the dialog itself, so nothing inside it restyles.
@@ -93,6 +98,12 @@ export function Sheet({
     dialog.removeAttribute('data-dragging')
     if (closing.current) {
       // Escape or the scrim already started the exit: it owns the sheet now.
+      dialog.style.translate = ''
+      return
+    }
+    // The system took the touch (a scroll, an edge gesture) or a request
+    // locked the sheet: that is not the user letting go, so spring back.
+    if (event.type === 'pointercancel' || dismissDisabled) {
       dialog.style.translate = ''
       return
     }
