@@ -69,6 +69,7 @@ export function Checkbox({
               stroke="currentColor"
               strokeLinecap="round"
               strokeLinejoin="round"
+              pathLength="1"
             />
           </svg>
         ) : (

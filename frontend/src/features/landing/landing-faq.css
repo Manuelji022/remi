@@ -7,6 +7,8 @@
     gap: var(--spacing-6);
     /* With the 8 gutter, 20 from the screen edge. */
     padding: 0 var(--spacing-3) var(--spacing-16);
+    /* Lets an answer's height run to `auto`. */
+    interpolate-size: allow-keywords;
   }
 
   .landing-faq-intro {
@@ -58,17 +60,77 @@
     display: none;
   }
 
-  .landing-faq-question .icon {
+  /* Both icons share one cell: the plus turns a quarter as it fades, so its
+     upright folds into the minus. */
+  .landing-faq-toggle {
+    display: grid;
     flex: none;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .landing-faq-question:active .landing-faq-toggle {
+    transform: scale(var(--press-scale));
+  }
+
+  .landing-faq-toggle .icon {
+    grid-area: 1 / 1;
+    transition:
+      rotate var(--duration-base) var(--ease-out),
+      opacity var(--duration-base) var(--ease-out);
   }
 
   .landing-faq-item:not([open]) .landing-faq-minus,
   .landing-faq-item[open] .landing-faq-plus {
-    display: none;
+    opacity: 0;
+  }
+
+  .landing-faq-item[open] .landing-faq-plus {
+    rotate: 90deg;
   }
 
   .landing-faq-item[open] .landing-faq-question {
     padding-block-end: 10px;
+  }
+
+  /* Where `::details-content` is missing, answers open at once. Closing runs
+     at three quarters of the opening time. */
+  .landing-faq-item::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size calc(var(--duration-base) * 0.75) var(--ease-out),
+      opacity calc(var(--duration-base) * 0.75) var(--ease-out),
+      content-visibility calc(var(--duration-base) * 0.75) allow-discrete;
+  }
+
+  .landing-faq-item[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+    transition-duration: var(--duration-base);
+  }
+
+  /* The question's tighter bottom moves with the height, not ahead of it. */
+  @supports (interpolate-size: allow-keywords) {
+    .landing-faq-question {
+      transition: padding-block-end calc(var(--duration-base) * 0.75)
+        var(--ease-out);
+    }
+
+    .landing-faq-item[open] .landing-faq-question {
+      transition-duration: var(--duration-base);
+    }
+  }
+
+  /* The base durations are zero here, so only the fades are left. */
+  @media (prefers-reduced-motion: reduce) {
+    .landing-faq-toggle .icon {
+      transition: opacity var(--duration-fade) var(--ease-out);
+    }
+
+    .landing-faq-item[open]::details-content {
+      transition: opacity var(--duration-fade) var(--ease-out);
+    }
   }
 
   .landing-faq-answer {

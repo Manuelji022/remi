@@ -187,12 +187,30 @@ const inside = (selector) =>
   `${visible(selector)}.every(node => { const box = node.getBoundingClientRect(), panel = node.closest('.landing-how-visual').getBoundingClientRect(); return box.left >= panel.left && box.right <= panel.right && box.top >= panel.top && box.bottom <= panel.bottom })`
 const faqItems = `[...document.querySelectorAll('.landing-faq-item')]`
 const faqSummary = (n) => `.landing-faq-item:nth-of-type(${n}) summary`
-// Open state, answer visibility and the one icon shown must agree.
-const faqState = (open) =>
+// An icon can be seen only if it is rendered and not faded out.
+const faqIconSeen = `icon => icon.checkVisibility() && getComputedStyle(icon).opacity === '1'`
+const faqSettled = wait(
+  `${$('.landing-faq')}.getAnimations({ subtree: true }).length === 0`,
+)
+// Open state, answer visibility and the one icon shown must agree, at rest.
+const faqState = (open) => [
+  faqSettled,
   check(
-    `${faqItems}.every((item, i) => { const expected = ${JSON.stringify(open)}.includes(i + 1), seen = selector => getComputedStyle(item.querySelector(selector)).display !== 'none'; return item.open === expected && item.querySelector('.landing-faq-answer').checkVisibility() === expected && seen('.landing-faq-minus') === expected && seen('.landing-faq-plus') !== expected })`,
+    `${faqItems}.every((item, i) => { const expected = ${JSON.stringify(open)}.includes(i + 1), seen = ${faqIconSeen}, plus = item.querySelector('.landing-faq-plus'), minus = item.querySelector('.landing-faq-minus'); return item.open === expected && item.querySelector('.landing-faq-answer').checkVisibility() === expected && seen(minus) === expected && seen(plus) !== expected && getComputedStyle(expected ? plus : minus).opacity === '0' })`,
     `FAQ items open: ${open.join(', ') || 'none'}`,
-  )
+  ),
+]
+// Toggles the second question and checks what that starts. `transitions` are
+// the `property duration` pairs of the question and icons; getAnimations leaves
+// out `::details-content`, so `answer` is its computed [properties, durations,
+// height, opacity] in the same task: a start value means it is still on its way.
+const faqToggle = (transitions, answer, message) => [
+  check(
+    `(item => { item.querySelector('summary').click(); const style = getComputedStyle(item, '::details-content'), found = { transitions: item.getAnimations({ subtree: true }).filter(a => !a.effect.pseudoElement).map(a => a.transitionProperty + ' ' + Math.round(a.effect.getTiming().duration)).sort(), answer: [style.transitionProperty, style.transitionDuration, style.blockSize === '0px' ? 'closed' : 'tall', style.opacity] }; if (JSON.stringify(found) !== ${JSON.stringify(JSON.stringify({ transitions: [...transitions].sort(), answer }))}) throw new Error(${JSON.stringify(message)} + ': ' + JSON.stringify(found)); return true })(${faqItems}[1])`,
+    message,
+  ),
+]
+const faqAnswerProperties = 'block-size, opacity, content-visibility'
 
 const sections = [
   {
@@ -700,28 +718,50 @@ const sections = [
           `${faqItems}.every(item => getComputedStyle(item.querySelector('summary')).listStyleType === 'none' && [...item.querySelectorAll('summary .icon')].every(icon => icon.getAttribute('aria-hidden') === 'true'))`,
           'no native marker; icons hidden from assistive tech',
         ),
-        check(
-          `[...document.querySelectorAll('.landing-faq, .landing-faq *')].every(el => getComputedStyle(el).animationName === 'none' && /^(0s(, )?)+$/.test(getComputedStyle(el).transitionDuration))`,
-          'nothing in the FAQ animates',
-        ),
-        faqState([1]),
+        ...faqState([1]),
         ['click', faqSummary(2)],
-        faqState([1, 2]),
+        ...faqState([1, 2]),
         ['click', faqSummary(2)],
-        faqState([1]),
+        ...faqState([1]),
         ['click', faqSummary(1)],
-        faqState([]),
+        ...faqState([]),
         ['focus', faqSummary(1)],
         ['press', 'Enter'],
-        faqState([1]),
+        ...faqState([1]),
         ['press', 'Tab'],
         check(
           `document.activeElement === ${$(faqSummary(2))}`,
           'Tab reaches the next question',
         ),
         ['eval', 'document.activeElement.blur(); true'],
+        ...faqToggle(
+          ['opacity 200', 'opacity 200', 'padding-bottom 200', 'rotate 200'],
+          [faqAnswerProperties, '0.2s', 'closed', '0'],
+          'opening: height, fade and icons over 200ms',
+        ),
+        ...faqState([1, 2]),
+        ...faqToggle(
+          ['opacity 200', 'opacity 200', 'padding-bottom 150', 'rotate 200'],
+          [faqAnswerProperties, '0.15s, 0.15s, 0.15s', 'tall', '1'],
+          'closing: the answer leaves over 150ms',
+        ),
+        ...faqState([1]),
+        ['set', 'media', 'light', 'reduced-motion'],
+        ...faqToggle(
+          ['opacity 200', 'opacity 200'],
+          ['opacity', '0.2s', 'tall', '0'],
+          'reduced motion, opening: full height at once, fades only',
+        ),
+        ...faqState([1, 2]),
+        ...faqToggle(
+          ['opacity 200', 'opacity 200'],
+          [faqAnswerProperties, '0s, 0s, 0s', 'closed', '0'],
+          'reduced motion, closing: the answer goes at once, the icons fade',
+        ),
+        ...faqState([1]),
+        ['set', 'media', 'light'],
         check(
-          `${faqItems}.every(item => { const icon = [...item.querySelectorAll('summary .icon')].find(el => getComputedStyle(el).display !== 'none').getBoundingClientRect(); return Math.round(icon.width) === 20 && icon.right <= innerWidth })`,
+          `${faqItems}.every(item => { const icon = [...item.querySelectorAll('summary .icon')].find(${faqIconSeen}).getBoundingClientRect(); return Math.round(icon.width) === 20 && icon.right <= innerWidth })`,
           'every icon keeps its size on screen',
         ),
         phone
