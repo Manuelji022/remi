@@ -162,6 +162,36 @@ export const messages = {
     'household.saveError': "We couldn't save the name. Please try again.",
     'household.members': 'Members',
     'household.owner': 'Owner',
+    'household.invitation.title': 'Join {name}',
+    'household.invitation.from':
+      '{name} invited you to share the recipes and weekly menu of {household}.',
+    'household.invitation.recipes.one': 'Your recipe will be added to {name}.',
+    'household.invitation.recipes.other':
+      'Your {count} recipes will be added to {name}.',
+    'household.invitation.menus.one':
+      "Your weekly menu will be replaced by the household's.",
+    'household.invitation.menus.other':
+      "Your weekly menus will be replaced by the household's.",
+    'household.invitation.ownDeleted': 'Your household {name} will be deleted.',
+    'household.invitation.irreversible': "This can't be undone.",
+    'household.invitation.accept': 'Accept',
+    'household.invitation.decline': 'Decline',
+    'household.invitation.joined': 'You joined {name}.',
+    'household.invitation.declined': 'Invitation declined.',
+    'household.invitation.leaveFirst':
+      "You're already in {name} with other people. Leave that household first, then open this invitation again.",
+    'household.invitation.ownerFirst':
+      'You own {name} and other people are in it. Remove them first, then open this invitation again.',
+    'household.invitation.toHousehold': 'Go to your household',
+    'household.invitation.full':
+      'That household is full. Ask a member to make room.',
+    'household.invitation.failed': 'Something went wrong. Please try again.',
+    'household.invitation.unavailableTitle': "This invitation isn't available",
+    'household.invitation.unavailableBody':
+      "It doesn't exist, has expired, or was sent to another address. Make sure you're signed in with the address it was sent to, and that the address is verified.",
+    'household.invitation.toPlanner': 'Go to your week',
+    'household.invitation.banner': '{name} invited you to {household}',
+    'household.invitation.view': 'View',
     'household.invite.title': 'Invite',
     'household.invite.copy':
       'They get an email with a link to join. It works for {count} days.',
@@ -806,6 +836,37 @@ export const messages = {
     'household.saveError': 'No se pudo guardar el nombre. Inténtalo de nuevo.',
     'household.members': 'Miembros',
     'household.owner': 'Propietario',
+    'household.invitation.title': 'Únete a {name}',
+    'household.invitation.from':
+      '{name} te ha invitado a compartir las recetas y el menú semanal de {household}.',
+    'household.invitation.recipes.one': 'Tu receta se añadirá a {name}.',
+    'household.invitation.recipes.other':
+      'Tus {count} recetas se añadirán a {name}.',
+    'household.invitation.menus.one':
+      'El menú del hogar sustituirá a tu menú semanal.',
+    'household.invitation.menus.other':
+      'Los menús del hogar sustituirán a tus menús semanales.',
+    'household.invitation.ownDeleted': 'Tu hogar {name} se eliminará.',
+    'household.invitation.irreversible': 'No se puede deshacer.',
+    'household.invitation.accept': 'Aceptar',
+    'household.invitation.decline': 'Rechazar',
+    'household.invitation.joined': 'Te has unido a {name}.',
+    'household.invitation.declined': 'Invitación rechazada.',
+    'household.invitation.leaveFirst':
+      'Ya estás en {name} con otras personas. Sal de ese hogar y vuelve a abrir esta invitación.',
+    'household.invitation.ownerFirst':
+      '{name} es tu hogar y hay otras personas en él. Quítalas y vuelve a abrir esta invitación.',
+    'household.invitation.toHousehold': 'Ir a tu hogar',
+    'household.invitation.full':
+      'Ese hogar está completo. Pide a un miembro que haga sitio.',
+    'household.invitation.failed': 'Algo salió mal. Inténtalo de nuevo.',
+    'household.invitation.unavailableTitle':
+      'Esta invitación no está disponible',
+    'household.invitation.unavailableBody':
+      'No existe, ha caducado o se envió a otra dirección. Comprueba que has iniciado sesión con el correo al que se envió y que ese correo está verificado.',
+    'household.invitation.toPlanner': 'Ir a tu semana',
+    'household.invitation.banner': '{name} te ha invitado a {household}',
+    'household.invitation.view': 'Ver',
     'household.invite.title': 'Invitar',
     'household.invite.copy':
       'Recibirá un correo con un enlace para unirse. Funciona durante {count} días.',

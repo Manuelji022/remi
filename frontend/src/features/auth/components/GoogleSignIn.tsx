@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Banner, Button, Divider } from '#/components/primitives'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
 import { authClient } from '#/features/auth/auth-client'
+import { readPendingInvitationPath } from '#/features/household/pending-invitation'
 
 export function GoogleSignIn({
   page,
@@ -22,7 +23,10 @@ export function GoogleSignIn({
     try {
       const { data } = await authClient.signIn.social({
         provider: 'google',
-        callbackURL: getLocalizedPath('/auth-complete', locale),
+        callbackURL: getLocalizedPath(
+          readPendingInvitationPath() ?? '/auth-complete',
+          locale,
+        ),
         errorCallbackURL: getLocalizedPath(page, locale),
       })
       if (data?.redirect && data.url) return

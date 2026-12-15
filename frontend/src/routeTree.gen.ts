@@ -21,6 +21,7 @@ import { Route as Char123LocaleChar125SignupRouteImport } from './routes/{-$loca
 import { Route as Char123LocaleChar125TwoFactorRouteImport } from './routes/{-$locale}.two-factor'
 import { Route as Char123LocaleChar125WeeklyMenuPlannerRouteImport } from './routes/{-$locale}.weekly-menu-planner'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as Char123LocaleChar125HouseholdInvitationInvitationIdRouteImport } from './routes/{-$locale}.household_.invitation.$invitationId'
 
 const Char123LocaleChar125Route = Char123LocaleChar125RouteImport.update({
   id: '/{-$locale}',
@@ -92,6 +93,12 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char123LocaleChar125HouseholdInvitationInvitationIdRoute =
+  Char123LocaleChar125HouseholdInvitationInvitationIdRouteImport.update({
+    id: '/household_/invitation/$invitationId',
+    path: '/household/invitation/$invitationId',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteWithChildren
@@ -106,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/weekly-menu-planner': typeof Char123LocaleChar125WeeklyMenuPlannerRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/{-$locale}/household/invitation/$invitationId': typeof Char123LocaleChar125HouseholdInvitationInvitationIdRoute
 }
 export interface FileRoutesByTo {
   '/{-$locale}/auth-complete': typeof Char123LocaleChar125AuthCompleteRoute
@@ -119,6 +127,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/weekly-menu-planner': typeof Char123LocaleChar125WeeklyMenuPlannerRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/{-$locale}/household/invitation/$invitationId': typeof Char123LocaleChar125HouseholdInvitationInvitationIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -134,6 +143,7 @@ export interface FileRoutesById {
   '/{-$locale}/weekly-menu-planner': typeof Char123LocaleChar125WeeklyMenuPlannerRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/{-$locale}/household_/invitation/$invitationId': typeof Char123LocaleChar125HouseholdInvitationInvitationIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/weekly-menu-planner'
     | '/{-$locale}/'
     | '/api/auth/$'
+    | '/{-$locale}/household/invitation/$invitationId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/{-$locale}/auth-complete'
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/weekly-menu-planner'
     | '/{-$locale}'
     | '/api/auth/$'
+    | '/{-$locale}/household/invitation/$invitationId'
   id:
     | '__root__'
     | '/{-$locale}'
@@ -177,6 +189,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/weekly-menu-planner'
     | '/{-$locale}/'
     | '/api/auth/$'
+    | '/{-$locale}/household_/invitation/$invitationId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -270,6 +283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/{-$locale}/household_/invitation/$invitationId': {
+      id: '/{-$locale}/household_/invitation/$invitationId'
+      path: '/household/invitation/$invitationId'
+      fullPath: '/{-$locale}/household/invitation/$invitationId'
+      preLoaderRoute: typeof Char123LocaleChar125HouseholdInvitationInvitationIdRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
+    }
   }
 }
 
@@ -284,6 +304,7 @@ interface Char123LocaleChar125RouteChildren {
   Char123LocaleChar125TwoFactorRoute: typeof Char123LocaleChar125TwoFactorRoute
   Char123LocaleChar125WeeklyMenuPlannerRoute: typeof Char123LocaleChar125WeeklyMenuPlannerRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
+  Char123LocaleChar125HouseholdInvitationInvitationIdRoute: typeof Char123LocaleChar125HouseholdInvitationInvitationIdRoute
 }
 
 const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
@@ -300,6 +321,8 @@ const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
   Char123LocaleChar125WeeklyMenuPlannerRoute:
     Char123LocaleChar125WeeklyMenuPlannerRoute,
   Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
+  Char123LocaleChar125HouseholdInvitationInvitationIdRoute:
+    Char123LocaleChar125HouseholdInvitationInvitationIdRoute,
 }
 
 const Char123LocaleChar125RouteWithChildren =

@@ -10,6 +10,7 @@ import {
   useCheckedIngredients,
 } from '../components/ShoppingDrawer'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
+import { InvitationBanner } from '#/features/household/components/InvitationBanner'
 import { useAiMenuGeneration } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
 import { useFirstRunTour } from '#/features/weekly-menu/hooks/useFirstRunTour'
 import { useGenerateOnArrival } from '#/features/weekly-menu/hooks/useGenerateOnArrival'
@@ -168,6 +169,8 @@ export function WeeklyMenuPlanner({ userId }: { userId: string }) {
             generation.scheduleHeaderButtonRef.current = button
           }}
         />
+
+        <InvitationBanner userId={userId} />
 
         <PlannerFeedback
           generationReason={currentGeneration?.reason}
