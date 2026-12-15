@@ -30,6 +30,21 @@ export default async function scenario({
   const rename = (name) => invoke('household', 'renameHousehold', { name })
   const recipeNames = async () =>
     (await read(invoke('recipes', 'listRecipes'))).map((recipe) => recipe.name).sort()
+  // The rejection must be about the name, not any other failure.
+  const invalidName = async (result, code) => {
+    const { error } = await result
+    assert.deepEqual(
+      JSON.parse(error).map((issue) => [issue.code, issue.path]),
+      [[code, ['name']]],
+    )
+  }
+  const invalidNames = [
+    ['', 'invalid_format'],
+    ['   ', 'invalid_format'],
+    ['\u200B\u200D\u2060', 'invalid_format'],
+    [' \u200B ', 'invalid_format'],
+    ['x'.repeat(61), 'too_big'],
+  ]
   const exists = { error: 'household_exists', status: 409 }
   const notCreated = { error: 'household_not_created', status: 409 }
   const selectUser = async (id) => {
@@ -51,10 +66,7 @@ export default async function scenario({
   assert.deepEqual(await get(), personal)
   emit('a new user owns a personal household that cannot be renamed', personal)
 
-  for (const name of ['', '   ', 'x'.repeat(61)]) {
-    const rejected = await create(name)
-    assert(rejected.error, `accepted ${JSON.stringify(name)}`)
-  }
+  for (const [name, code] of invalidNames) await invalidName(create(name), code)
   assert.deepEqual(await get(), personal)
 
   const created = await read(create('  Casa Martínez '))
@@ -68,7 +80,7 @@ export default async function scenario({
   assert.deepEqual(await get(), household)
   emit('a second create returns 409 household_exists and keeps the name')
 
-  for (const name of ['', 'x'.repeat(61)]) assert((await rename(name)).error)
+  for (const [name, code] of invalidNames) await invalidName(rename(name), code)
   assert.deepEqual(await get(), household)
   const longest = 'x'.repeat(60)
   assert.equal((await read(rename(longest))).name, longest)

@@ -1,7 +1,10 @@
 import { createServerFn } from '@tanstack/react-start'
 import { setResponseStatus } from '@tanstack/react-start/server'
 import { authMiddleware } from '#/features/auth/middleware'
-import { parseHouseholdName } from '#/features/household/household'
+import {
+  HOUSEHOLD_ERROR,
+  parseHouseholdName,
+} from '#/features/household/household'
 import type { HouseholdKind } from '#/features/household/household'
 import { nameHousehold, readHousehold } from '#/features/household/store'
 
@@ -35,6 +38,8 @@ async function nameOrConflict(
   if (await nameHousehold(householdId, name, expectedKind)) return
   setResponseStatus(409)
   throw new Error(
-    expectedKind === 'personal' ? 'household_exists' : 'household_not_created',
+    expectedKind === 'personal'
+      ? HOUSEHOLD_ERROR.exists
+      : HOUSEHOLD_ERROR.notCreated,
   )
 }

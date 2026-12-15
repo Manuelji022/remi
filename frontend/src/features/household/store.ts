@@ -69,6 +69,7 @@ export async function readHousehold(
     .orderBy(
       sql`${schema.member.role} <> 'owner'`,
       asc(schema.member.createdAt),
+      asc(schema.member.id),
     )
 
   const members = rows.map((row): HouseholdMember => ({

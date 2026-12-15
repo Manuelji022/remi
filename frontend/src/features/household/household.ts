@@ -20,8 +20,17 @@ export interface Household {
 
 export const HOUSEHOLD_NAME_MAX = 60
 
+/** Messages of the 409 errors, for callers to tell them apart. */
+export const HOUSEHOLD_ERROR = {
+  exists: 'household_exists',
+  notCreated: 'household_not_created',
+} as const
+
+// At least one character that draws something: trim() keeps zero-width ones.
+const VISIBLE_CHARACTER = /[^\s\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u
+
 const householdNameSchema = z.object({
-  name: z.string().trim().min(1).max(HOUSEHOLD_NAME_MAX),
+  name: z.string().trim().max(HOUSEHOLD_NAME_MAX).regex(VISIBLE_CHARACTER),
 })
 
 export function parseHouseholdName(input: unknown): { name: string } {
