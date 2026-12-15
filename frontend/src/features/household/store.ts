@@ -12,12 +12,14 @@ import type {
 } from '#/features/household/household'
 import { db, schema } from '#/shared/db'
 
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
+export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
 const ERROR_STATUS: Partial<Record<HouseholdErrorCode, number>> = {
   [HOUSEHOLD_ERROR.emailNotVerified]: 403,
+  [HOUSEHOLD_ERROR.notOwner]: 403,
   [HOUSEHOLD_ERROR.invitationNotFound]: 404,
   [HOUSEHOLD_ERROR.memberNotFound]: 404,
+  [HOUSEHOLD_ERROR.invitationExpired]: 410,
   [HOUSEHOLD_ERROR.rateLimited]: 429,
   [HOUSEHOLD_ERROR.emailFailed]: 502,
 }
@@ -30,62 +32,159 @@ export class HouseholdError extends Error {
   }
 }
 
+// Lock order for every household transaction: user, then organizations (by id),
+// then invitations. `no key update` still lets other rows reference the user.
+
+/** Serializes membership changes of one user, and returns that user. */
+export async function lockUser(tx: Transaction, userId: string) {
+  const users = await tx
+    .select()
+    .from(schema.user)
+    .where(eq(schema.user.id, userId))
+    .for('no key update')
+  return users.at(0)
+}
+
+export async function lockOrganization(
+  tx: Transaction,
+  organizationId: string,
+  strength: 'update' | 'no key update' = 'no key update',
+) {
+  const organizations = await tx
+    .select()
+    .from(schema.organization)
+    .where(eq(schema.organization.id, organizationId))
+    .for(strength)
+  return organizations.at(0)
+}
+
+export async function findMembership(
+  executor: typeof db | Transaction,
+  userId: string,
+) {
+  const memberships = await executor
+    .select({
+      organizationId: schema.member.organizationId,
+      role: schema.member.role,
+    })
+    .from(schema.member)
+    .where(eq(schema.member.userId, userId))
+  return memberships.at(0)
+}
+
 /** Locks the household and re-checks that the caller is still in it. */
 export async function lockOwnHousehold(
   tx: Transaction,
   householdId: string,
   userId: string,
 ) {
-  // `no key update` still lets other rows reference the organization.
-  const households = await tx
-    .select()
-    .from(schema.organization)
-    .where(eq(schema.organization.id, householdId))
-    .for('no key update')
-  const memberships = await tx
-    .select({ organizationId: schema.member.organizationId })
-    .from(schema.member)
-    .where(eq(schema.member.userId, userId))
-  const household = households.at(0)
-  if (!household || memberships.at(0)?.organizationId !== householdId) {
+  const household = await lockOrganization(tx, householdId)
+  const membership = await findMembership(tx, userId)
+  if (!household || membership?.organizationId !== householdId) {
     throw new HouseholdError(HOUSEHOLD_ERROR.memberNotFound)
   }
-  return household
+  return { ...household, role: membership.role }
+}
+
+async function createPersonalHousehold(
+  tx: Transaction,
+  userId: string,
+  name: string,
+) {
+  const id = randomUUID()
+  const createdAt = new Date()
+  await tx.insert(schema.organization).values({
+    id,
+    name,
+    slug: id,
+    kind: 'personal',
+    createdAt,
+  })
+  await tx.insert(schema.member).values({
+    id: randomUUID(),
+    organizationId: id,
+    userId,
+    role: 'owner',
+    createdAt,
+  })
+  return id
 }
 
 export async function ensurePersonalHousehold(userId: string, name: string) {
   return db.transaction(async (tx) => {
     // Serialize attempts for this user, including when there is no member row yet.
-    await tx
-      .select({ id: schema.user.id })
-      .from(schema.user)
-      .where(eq(schema.user.id, userId))
-      .for('update')
+    await lockUser(tx, userId)
+    const existing = await findMembership(tx, userId)
+    return existing?.organizationId ?? createPersonalHousehold(tx, userId, name)
+  })
+}
 
-    const memberships = await tx
-      .select({ organizationId: schema.member.organizationId })
-      .from(schema.member)
-      .where(eq(schema.member.userId, userId))
-    const existing = memberships.at(0)
-    if (existing) return existing.organizationId
+// The household keeps the data. Pending invitations the departing member sent
+// are cancelled, so they cannot be used to get back in.
+async function moveToPersonalHousehold(
+  tx: Transaction,
+  householdId: string,
+  user: { id: string; name: string },
+) {
+  await tx
+    .delete(schema.member)
+    .where(
+      and(
+        eq(schema.member.userId, user.id),
+        eq(schema.member.organizationId, householdId),
+      ),
+    )
+  await tx
+    .update(schema.invitation)
+    .set({ status: 'canceled' })
+    .where(
+      and(
+        eq(schema.invitation.organizationId, householdId),
+        eq(schema.invitation.inviterId, user.id),
+        eq(schema.invitation.status, 'pending'),
+      ),
+    )
+  return createPersonalHousehold(tx, user.id, user.name)
+}
 
-    const id = randomUUID()
-    const createdAt = new Date()
-    await tx.insert(schema.organization).values({
-      id,
-      name,
-      slug: id,
-      kind: 'personal',
-      createdAt,
-    })
-    await tx.insert(schema.member).values({
-      id: randomUUID(),
-      organizationId: id,
-      userId,
-      role: 'owner',
-      createdAt,
-    })
-    return id
+/** Returns the id of the fresh personal household of the member who left. */
+export async function leaveForPersonalHousehold(
+  householdId: string,
+  userId: string,
+) {
+  return db.transaction(async (tx) => {
+    const user = await lockUser(tx, userId)
+    const household = await lockOwnHousehold(tx, householdId, userId)
+    if (household.role === 'owner') {
+      throw new HouseholdError(HOUSEHOLD_ERROR.ownerCannotLeave)
+    }
+    return moveToPersonalHousehold(tx, householdId, user!)
+  })
+}
+
+function assertOwner(role: string | undefined) {
+  if (role !== 'owner') throw new HouseholdError(HOUSEHOLD_ERROR.notOwner)
+}
+
+export async function removeMember(
+  householdId: string,
+  ownerId: string,
+  userId: string,
+) {
+  await db.transaction(async (tx) => {
+    // Only an owner gets to lock someone else's row.
+    assertOwner((await findMembership(tx, ownerId))?.role)
+    const user = await lockUser(tx, userId)
+    const household = await lockOwnHousehold(tx, householdId, ownerId)
+    assertOwner(household.role)
+    if (userId === ownerId) {
+      throw new HouseholdError(HOUSEHOLD_ERROR.cannotRemoveSelf)
+    }
+    const membership = await findMembership(tx, userId)
+    if (!user || membership?.organizationId !== householdId) {
+      throw new HouseholdError(HOUSEHOLD_ERROR.memberNotFound)
+    }
+    await moveToPersonalHousehold(tx, householdId, user)
   })
 }
 

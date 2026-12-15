@@ -26,6 +26,16 @@ export interface HouseholdInvitation {
   invitedBy: string
 }
 
+/** A pending invitation addressed to the signed-in user. */
+export interface ReceivedInvitation {
+  id: string
+  householdName: string
+  invitedBy: string
+  expiresAt: string
+  recipesToMove: number
+  menusToDiscard: number
+}
+
 export const HOUSEHOLD_NAME_MAX = 60
 export const HOUSEHOLD_MEMBER_MAX = 8
 export const HOUSEHOLD_INVITATION_DAYS = 7
@@ -38,10 +48,16 @@ export const HOUSEHOLD_ERROR = {
   notCreated: 'household_not_created',
   alreadyMember: 'already_member',
   emailNotVerified: 'email_not_verified',
+  alreadyInHousehold: 'already_in_household',
   full: 'household_full',
   rateLimited: 'invitation_rate_limited',
   emailFailed: 'invitation_email_failed',
   invitationNotFound: 'invitation_not_found',
+  invitationExpired: 'invitation_expired',
+  invitationClosed: 'invitation_closed',
+  ownerCannotLeave: 'owner_cannot_leave',
+  notOwner: 'not_owner',
+  cannotRemoveSelf: 'cannot_remove_self',
   memberNotFound: 'member_not_found',
 } as const
 
@@ -64,6 +80,7 @@ const inviteSchema = z.object({
 })
 const idSchema = z.string().min(1).max(128)
 const invitationIdSchema = z.object({ id: idSchema })
+const memberIdSchema = z.object({ userId: idSchema })
 
 export function parseInvite(input: unknown): { email: string } {
   return inviteSchema.parse(input)
@@ -71,4 +88,8 @@ export function parseInvite(input: unknown): { email: string } {
 
 export function parseInvitationId(input: unknown): { id: string } {
   return invitationIdSchema.parse(input)
+}
+
+export function parseMemberId(input: unknown): { userId: string } {
+  return memberIdSchema.parse(input)
 }
