@@ -184,7 +184,7 @@ export const messages = {
     'household.invite.rateLimited':
       'Your household has reached its limit of 10 invitations in 24 hours. Try again later.',
     'household.invite.emailNotVerified':
-      'Verify your email address before inviting people.',
+      'To invite people, sign in with email and password, or with a Gmail or Google Workspace account.',
     'household.invite.emailFailed':
       "We couldn't send the email. Please try again.",
     'household.invite.failed':
@@ -829,7 +829,7 @@ export const messages = {
     'household.invite.rateLimited':
       'Tu hogar ha llegado al límite de 10 invitaciones en 24 horas. Inténtalo más tarde.',
     'household.invite.emailNotVerified':
-      'Verifica tu correo antes de invitar a otras personas.',
+      'Para invitar, inicia sesión con correo y contraseña o con una cuenta de Gmail o Google Workspace.',
     'household.invite.emailFailed':
       'No pudimos enviar el correo. Inténtalo de nuevo.',
     'household.invite.failed':

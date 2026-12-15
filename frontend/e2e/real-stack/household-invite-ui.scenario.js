@@ -67,7 +67,7 @@ export default async function scenario(helpers) {
     await sql`update "user" set email_verified = false where id = ${userId}`
     await fill('someone@example.invalid')
     await click('Send invitation')
-    await see('Verify your email address before inviting people.')
+    await see('To invite people, sign in with email and password, or with a Gmail or Google Workspace account.')
     await sql`update "user" set email_verified = true where id = ${userId}`
     mailbox.status = 500
     await click('Send invitation')
