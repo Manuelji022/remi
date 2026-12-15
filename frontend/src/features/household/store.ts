@@ -58,8 +58,11 @@ export async function lockOrganization(
   return organizations.at(0)
 }
 
-export async function findMembership(tx: Transaction, userId: string) {
-  const memberships = await tx
+export async function findMembership(
+  executor: typeof db | Transaction,
+  userId: string,
+) {
+  const memberships = await executor
     .select({
       organizationId: schema.member.organizationId,
       role: schema.member.role,
@@ -159,17 +162,21 @@ export async function leaveForPersonalHousehold(
   })
 }
 
+function assertOwner(role: string | undefined) {
+  if (role !== 'owner') throw new HouseholdError(HOUSEHOLD_ERROR.notOwner)
+}
+
 export async function removeMember(
   householdId: string,
   ownerId: string,
   userId: string,
 ) {
   await db.transaction(async (tx) => {
+    // Only an owner gets to lock someone else's row.
+    assertOwner((await findMembership(tx, ownerId))?.role)
     const user = await lockUser(tx, userId)
     const household = await lockOwnHousehold(tx, householdId, ownerId)
-    if (household.role !== 'owner') {
-      throw new HouseholdError(HOUSEHOLD_ERROR.notOwner)
-    }
+    assertOwner(household.role)
     if (userId === ownerId) {
       throw new HouseholdError(HOUSEHOLD_ERROR.cannotRemoveSelf)
     }

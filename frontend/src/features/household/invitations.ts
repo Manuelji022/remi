@@ -211,7 +211,8 @@ function selectReceived(
       and(
         eq(user.id, userId),
         eq(user.emailVerified, true),
-        sql`lower(${user.email}) = lower(${invitation.email})`,
+        // Stored normalized, so the column stays usable by its index.
+        eq(invitation.email, sql`lower(${user.email})`),
       ),
     )
     .innerJoin(organization, eq(organization.id, invitation.organizationId))
@@ -240,34 +241,34 @@ function assertOpen(found: { status: string; expiresAt: Date }) {
   }
 }
 
-/** What accepting would move and delete: nothing from a shared household. */
-async function countPersonalData(userId: string) {
-  const rows = await db
-    .select({
-      recipesToMove: db.$count(
-        recipe,
-        eq(recipe.organizationId, organization.id),
-      ),
-      menusToDiscard: db.$count(
-        weeklyMenu,
-        eq(weeklyMenu.organizationId, organization.id),
-      ),
-    })
-    .from(member)
-    .innerJoin(
-      organization,
-      and(
-        eq(organization.id, member.organizationId),
-        eq(organization.kind, 'personal'),
-      ),
-    )
-    .where(eq(member.userId, userId))
-  return rows.at(0) ?? { recipesToMove: 0, menusToDiscard: 0 }
+// Only someone alone in their household can bring its data to another one.
+async function isAlone(executor: typeof db | Transaction, householdId: string) {
+  const members = await executor.$count(
+    member,
+    eq(member.organizationId, householdId),
+  )
+  return members === 1
+}
+
+/** What accepting would move and delete: nothing while others share it. */
+async function countDataToMove(userId: string) {
+  // Every user has a membership: the auth middleware ensures it.
+  const own = (await findMembership(db, userId))!.organizationId
+  if (!(await isAlone(db, own))) {
+    return { recipesToMove: 0, menusToDiscard: 0 }
+  }
+  return {
+    recipesToMove: await db.$count(recipe, eq(recipe.organizationId, own)),
+    menusToDiscard: await db.$count(
+      weeklyMenu,
+      eq(weeklyMenu.organizationId, own),
+    ),
+  }
 }
 
 function toReceived(
   found: Awaited<ReturnType<typeof findReceived>>,
-  counts: Awaited<ReturnType<typeof countPersonalData>>,
+  counts: Awaited<ReturnType<typeof countDataToMove>>,
 ): ReceivedInvitation {
   return {
     id: found.id,
@@ -286,7 +287,7 @@ export async function listInvitationsFor(
     userId,
     and(eq(invitation.status, 'pending'), gt(invitation.expiresAt, new Date())),
   )
-  const counts = await countPersonalData(userId)
+  const counts = await countDataToMove(userId)
   return rows.map((row) => toReceived(row, counts))
 }
 
@@ -296,7 +297,7 @@ export async function readInvitationFor(
 ): Promise<ReceivedInvitation> {
   const found = await findReceived(userId, id)
   assertOpen(found)
-  return toReceived(found, await countPersonalData(userId))
+  return toReceived(found, await countDataToMove(userId))
 }
 
 export async function declineInvitation(userId: string, id: string) {
@@ -313,7 +314,8 @@ export async function declineInvitation(userId: string, id: string) {
 
 /**
  * Moves the invitee into the household in one transaction: their recipes go
- * with them, their weekly menus and personal household are deleted.
+ * with them; their weekly menus and the household they were alone in are
+ * deleted, along with its invitations.
  * Returns the household id.
  */
 export async function acceptInvitation(userId: string, id: string) {
@@ -339,7 +341,8 @@ export async function acceptInvitation(userId: string, id: string) {
       .where(eq(invitation.id, id))
       .for('update')
     assertOpen(await findReceived(userId, id, tx))
-    if (kinds.get(own) !== 'personal') {
+    // Never the target itself: accepting deletes the caller's household.
+    if (own === householdId || !(await isAlone(tx, own))) {
       throw new HouseholdError(HOUSEHOLD_ERROR.alreadyInHousehold)
     }
     if (kinds.get(householdId) !== 'household') {

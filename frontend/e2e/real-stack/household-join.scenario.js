@@ -33,6 +33,10 @@ export default async function scenario(helpers) {
     }
     const statusOf = async (id) =>
       (await sql`select status from invitation where id = ${id}`)[0].status
+    const createRecipeAs = async (id, name) => {
+      await selectUser(id)
+      return createRecipe(name)
+    }
     // Sends as A and returns the invitation, leaving A selected.
     const inviteAsA = async (email) => {
       await selectUser(userId)
@@ -113,12 +117,15 @@ export default async function scenario(helpers) {
     const before = await dataOfB()
     await selectUser(b)
     await ok('createHousehold', { name: 'Casa B' })
+    await sql`insert into "user" (id, name, email) values ('roommate', 'Roommate', 'roommate@example.invalid')`
+    await sql`insert into member (id, user_id, organization_id, role, created_at) values ('roommate-member', 'roommate', ${personalB.id}, 'member', now())`
     await refused(call('acceptHouseholdInvitation', { id: pending.id }), 'already_in_household', 409)
     const [shared] = await ok('listReceivedInvitations')
     assert.deepEqual([shared.recipesToMove, shared.menusToDiscard], [0, 0])
+    await sql`delete from "user" where id = 'roommate'`
     await sql`update organization set kind = 'personal', name = 'Invitee B' where id = ${personalB.id}`
     assert.deepEqual(await dataOfB(), before)
-    emit('someone already in a household gets 409 already_in_household')
+    emit('someone sharing a household gets 409 already_in_household')
 
     const [householdA] = await householdsForUser(userId)
     const atLimit = await inviteAsA(address(b))
@@ -210,5 +217,30 @@ export default async function scenario(helpers) {
     await assertDeparted(sentAgain.id)
     emit('a removed member gets the same as one who left')
 
+    // Alone in a named household
+    const soloRecipe = await createRecipeAs(b, 'B solo')
+    await saveWeek(soloRecipe)
+    await ok('createHousehold', { name: 'Casa Solo' })
+    const [solo] = await householdsForUser(b)
+    const fromSolo = await ok('inviteToHousehold', { email: address(d) })
+    const toSolo = await inviteAsA(address(b))
+    await selectUser(b)
+    await refused(call('leaveHousehold'), 'owner_cannot_leave', 409)
+    const offer = await ok('getReceivedInvitation', { id: toSolo.id })
+    assert.deepEqual([offer.recipesToMove, offer.menusToDiscard], [1, 1])
+    const moved = await ok('acceptHouseholdInvitation', { id: toSolo.id })
+    assert.equal(moved.id, householdA.id)
+    assert.deepEqual(await recipes(), ['B solo', ...together].sort())
+    assert.deepEqual((await loadWeek()).menu, menuOfA.menu)
+    for (const rows of [
+      await sql`select id from organization where id = ${solo.id}`,
+      await sql`select id from weekly_menu where organization_id = ${solo.id}`,
+      await sql`select id from invitation where id = ${fromSolo.id}`,
+    ]) {
+      assert.equal(rows.length, 0)
+    }
+    await selectUser(d)
+    await refused(call('acceptHouseholdInvitation', { id: fromSolo.id }), 'invitation_not_found', 404)
+    emit('someone alone in a named household brings their recipes; it is deleted with its menus and invitations')
   }
 }
