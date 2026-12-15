@@ -139,10 +139,6 @@ export const auth = betterAuth({
     organization({
       allowUserToCreateOrganization: false,
       disableOrganizationDeletion: true,
-      membershipLimit: 8,
-      invitationExpiresIn: 7 * 24 * 60 * 60,
-      cancelPendingInvitationsOnReInvite: true,
-      requireEmailVerificationOnInvitation: true,
       schema: {
         organization: {
           additionalFields: {
