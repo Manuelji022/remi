@@ -1,0 +1,6 @@
+{"target":"label.recipe-slot.recipe-slot-lunch","property":"background-color","duration":120,"easing":"cubic-bezier(0.16, 1, 0.3, 1)","delay":0}
+{"target":"label.recipe-slot.recipe-slot-lunch","property":"border-bottom-color","duration":120,"easing":"cubic-bezier(0.16, 1, 0.3, 1)","delay":0}
+{"target":"label.recipe-slot.recipe-slot-lunch","property":"border-left-color","duration":120,"easing":"cubic-bezier(0.16, 1, 0.3, 1)","delay":0}
+{"target":"label.recipe-slot.recipe-slot-lunch","property":"border-right-color","duration":120,"easing":"cubic-bezier(0.16, 1, 0.3, 1)","delay":0}
+{"target":"label.recipe-slot.recipe-slot-lunch","property":"border-top-color","duration":120,"easing":"cubic-bezier(0.16, 1, 0.3, 1)","delay":0}
+{"target":"label.recipe-slot.recipe-slot-lunch","property":"box-shadow","duration":120,"easing":"cubic-bezier(0.16, 1, 0.3, 1)","delay":0}

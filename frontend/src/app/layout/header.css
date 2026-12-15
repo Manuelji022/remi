@@ -127,6 +127,11 @@
     touch-action: manipulation;
   }
 
+  /* The face shrinks, not the button: Menu measures the button to anchor. */
+  .header-avatar:active .header-avatar-face {
+    transform: scale(var(--press-scale));
+  }
+
   .header-avatar-face {
     display: grid;
     place-items: center;
@@ -138,6 +143,7 @@
     font-size: var(--text-body);
     font-weight: var(--font-weight-bold);
     line-height: var(--leading-caption);
+    transition: transform var(--duration-fast) var(--ease-out);
   }
 
   .header-avatar[aria-expanded='true'] .header-avatar-face {
