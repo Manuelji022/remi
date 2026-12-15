@@ -1,0 +1,113 @@
+/* Household page. Semantic tokens only. */
+@layer components {
+  .household-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    max-inline-size: 40rem;
+  }
+
+  /* The cards' gap does the spacing under the header. */
+  .household-page .page-header {
+    padding-block-end: var(--spacing-1);
+  }
+
+  /* The basil mark that says "household", as on the planner pill. */
+  .household-page .page-header-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1-5);
+    padding: var(--spacing-0-5) var(--spacing-3);
+    border-radius: var(--radius-pill);
+    background: var(--color-household-bg);
+    color: var(--color-household-text);
+    font-weight: var(--font-weight-semibold);
+
+    &::before {
+      content: '';
+      inline-size: var(--size-dot);
+      block-size: var(--size-dot);
+      border-radius: var(--radius-pill);
+      background: var(--color-household-accent);
+    }
+  }
+
+  /* A 60 character name without spaces still wraps. */
+  .household-page .page-header-title {
+    overflow-wrap: anywhere;
+  }
+
+  /* Level with the pending frame's title: the action adds no height to the
+     row, it is centred on the title's line instead. */
+  @media (max-width: 63.999rem) {
+    .household-page .page-header-has-actions .page-header-title {
+      padding-block: 0;
+    }
+
+    .household-page .page-header-actions {
+      align-self: center;
+      margin-block: calc((var(--leading-title) - var(--size-control)) / 2);
+    }
+  }
+
+  .household-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+
+  .household-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+  }
+
+  .household-section-title {
+    font-size: var(--text-headline);
+    line-height: var(--leading-headline);
+  }
+
+  .household-members {
+    margin: var(--spacing-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .household-member {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    padding-block: var(--spacing-3);
+
+    & + & {
+      border-block-start: 1px solid var(--color-border-subtle);
+    }
+  }
+
+  .household-member-identity {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .household-member-name {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .household-member-email {
+    color: var(--color-text-secondary);
+    font-size: var(--text-callout);
+    line-height: var(--leading-callout);
+  }
+
+  .household-hidden-text {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

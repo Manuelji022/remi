@@ -13,6 +13,7 @@ import { Route as Char123LocaleChar125RouteImport } from './routes/{-$locale}'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}.index'
 import { Route as Char123LocaleChar125AuthCompleteRouteImport } from './routes/{-$locale}.auth-complete'
 import { Route as Char123LocaleChar125ForgotPasswordRouteImport } from './routes/{-$locale}.forgot-password'
+import { Route as Char123LocaleChar125HouseholdRouteImport } from './routes/{-$locale}.household'
 import { Route as Char123LocaleChar125LoginRouteImport } from './routes/{-$locale}.login'
 import { Route as Char123LocaleChar125OnboardingRouteImport } from './routes/{-$locale}.onboarding'
 import { Route as Char123LocaleChar125ResetPasswordRouteImport } from './routes/{-$locale}.reset-password'
@@ -42,6 +43,12 @@ const Char123LocaleChar125ForgotPasswordRoute =
   Char123LocaleChar125ForgotPasswordRouteImport.update({
     id: '/forgot-password',
     path: '/forgot-password',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
+const Char123LocaleChar125HouseholdRoute =
+  Char123LocaleChar125HouseholdRouteImport.update({
+    id: '/household',
+    path: '/household',
     getParentRoute: () => Char123LocaleChar125Route,
   } as any)
 const Char123LocaleChar125LoginRoute =
@@ -90,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteWithChildren
   '/{-$locale}/auth-complete': typeof Char123LocaleChar125AuthCompleteRoute
   '/{-$locale}/forgot-password': typeof Char123LocaleChar125ForgotPasswordRoute
+  '/{-$locale}/household': typeof Char123LocaleChar125HouseholdRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/onboarding': typeof Char123LocaleChar125OnboardingRoute
   '/{-$locale}/reset-password': typeof Char123LocaleChar125ResetPasswordRoute
@@ -102,6 +110,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/{-$locale}/auth-complete': typeof Char123LocaleChar125AuthCompleteRoute
   '/{-$locale}/forgot-password': typeof Char123LocaleChar125ForgotPasswordRoute
+  '/{-$locale}/household': typeof Char123LocaleChar125HouseholdRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/onboarding': typeof Char123LocaleChar125OnboardingRoute
   '/{-$locale}/reset-password': typeof Char123LocaleChar125ResetPasswordRoute
@@ -116,6 +125,7 @@ export interface FileRoutesById {
   '/{-$locale}': typeof Char123LocaleChar125RouteWithChildren
   '/{-$locale}/auth-complete': typeof Char123LocaleChar125AuthCompleteRoute
   '/{-$locale}/forgot-password': typeof Char123LocaleChar125ForgotPasswordRoute
+  '/{-$locale}/household': typeof Char123LocaleChar125HouseholdRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/onboarding': typeof Char123LocaleChar125OnboardingRoute
   '/{-$locale}/reset-password': typeof Char123LocaleChar125ResetPasswordRoute
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/{-$locale}'
     | '/{-$locale}/auth-complete'
     | '/{-$locale}/forgot-password'
+    | '/{-$locale}/household'
     | '/{-$locale}/login'
     | '/{-$locale}/onboarding'
     | '/{-$locale}/reset-password'
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
   to:
     | '/{-$locale}/auth-complete'
     | '/{-$locale}/forgot-password'
+    | '/{-$locale}/household'
     | '/{-$locale}/login'
     | '/{-$locale}/onboarding'
     | '/{-$locale}/reset-password'
@@ -156,6 +168,7 @@ export interface FileRouteTypes {
     | '/{-$locale}'
     | '/{-$locale}/auth-complete'
     | '/{-$locale}/forgot-password'
+    | '/{-$locale}/household'
     | '/{-$locale}/login'
     | '/{-$locale}/onboarding'
     | '/{-$locale}/reset-password'
@@ -199,6 +212,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/{-$locale}/forgot-password'
       preLoaderRoute: typeof Char123LocaleChar125ForgotPasswordRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
+    }
+    '/{-$locale}/household': {
+      id: '/{-$locale}/household'
+      path: '/household'
+      fullPath: '/{-$locale}/household'
+      preLoaderRoute: typeof Char123LocaleChar125HouseholdRouteImport
       parentRoute: typeof Char123LocaleChar125Route
     }
     '/{-$locale}/login': {
@@ -256,6 +276,7 @@ declare module '@tanstack/react-router' {
 interface Char123LocaleChar125RouteChildren {
   Char123LocaleChar125AuthCompleteRoute: typeof Char123LocaleChar125AuthCompleteRoute
   Char123LocaleChar125ForgotPasswordRoute: typeof Char123LocaleChar125ForgotPasswordRoute
+  Char123LocaleChar125HouseholdRoute: typeof Char123LocaleChar125HouseholdRoute
   Char123LocaleChar125LoginRoute: typeof Char123LocaleChar125LoginRoute
   Char123LocaleChar125OnboardingRoute: typeof Char123LocaleChar125OnboardingRoute
   Char123LocaleChar125ResetPasswordRoute: typeof Char123LocaleChar125ResetPasswordRoute
@@ -269,6 +290,7 @@ const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
   Char123LocaleChar125AuthCompleteRoute: Char123LocaleChar125AuthCompleteRoute,
   Char123LocaleChar125ForgotPasswordRoute:
     Char123LocaleChar125ForgotPasswordRoute,
+  Char123LocaleChar125HouseholdRoute: Char123LocaleChar125HouseholdRoute,
   Char123LocaleChar125LoginRoute: Char123LocaleChar125LoginRoute,
   Char123LocaleChar125OnboardingRoute: Char123LocaleChar125OnboardingRoute,
   Char123LocaleChar125ResetPasswordRoute:

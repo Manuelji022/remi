@@ -76,6 +76,11 @@
     --color-status-info-bg: var(--color-gray-100);
     --color-status-info-text: var(--color-ink);
 
+    /* --- Color: household --- */
+    --color-household-bg: var(--color-basil-50);
+    --color-household-text: var(--color-basil-700);
+    --color-household-accent: var(--color-basil-500);
+
     /* --- Typography --- */
     --font-display:
       'Bricolage Grotesque', 'Bricolage Grotesque Fallback', -apple-system,
