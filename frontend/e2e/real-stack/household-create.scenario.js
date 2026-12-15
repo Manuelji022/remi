@@ -1,5 +1,8 @@
+import { mkdir } from 'node:fs/promises'
+
 export default async function scenario({
-  assert, browser, evaluate, sql, userId, useSession, householdsForUser, emit,
+  assert, browser, evaluate, wait, click, sql, userId, useSession, householdsForUser,
+  withSessionTableHidden, emit, artifact,
 }) {
   const otherUser = 'household-other'
   const [initial] = await householdsForUser(userId)
@@ -123,4 +126,144 @@ export default async function scenario({
   await selectUser(userId)
   assert.deepEqual(await get(), { ...joined, role: 'owner' })
   emit('any member can rename; the owner is listed first', joined.members)
+
+  await ui()
+
+  async function ui() {
+    // Back to a personal household, so the UI walks the whole path.
+    await sql`delete from member where id = 'household-other-member'`
+    await sql`update organization set kind = 'personal', name = 'Synthetic E2E' where id = ${household.id}`
+
+    const base = new URL(process.env.BETTER_AUTH_URL).origin
+    const shots = new URL('household-create/', `file://${artifact}`).pathname
+    await mkdir(shots, { recursive: true })
+    const sizes = { desktop: ['1440', '900'], phone: ['375', '812'] }
+    const viewport = (size) => browser(['set', 'viewport', ...size])
+    const visit = (path) => browser(['open', base + path])
+    const heading = (name) =>
+      wait(`document.querySelector('main h1')?.textContent === ${JSON.stringify(name)}`)
+    const fill = (label, value) => browser(['find', 'label', label, 'fill', value])
+    const focused = () =>
+      evaluate("document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.name")
+    const plannerReady = async () => {
+      await wait("!!document.querySelector('.planner-week-nav') && !document.querySelector('.ghost-week-loading')")
+      await browser(['wait', '1500'])
+    }
+    const layout = () =>
+      evaluate(`(() => {
+        const rect = (selector) => document.querySelector(selector)?.getBoundingClientRect().toJSON()
+        const name = document.querySelector('.planner-household-name')
+        return {
+          pill: rect('.planner-household'), nav: rect('.planner-week-nav'), header: rect('header'),
+          truncated: !!name && name.scrollWidth > name.clientWidth,
+          overflows: document.documentElement.scrollWidth > innerWidth,
+        }
+      })()`)
+    const shoot = async (name, path, ready) => {
+      for (const locale of ['en', 'es'])
+        for (const [device, size] of Object.entries(sizes)) {
+          await viewport(size)
+          await visit(locale === 'es' ? `/es${path}` : path)
+          await ready(locale)
+          await evaluate('document.fonts.ready.then(() => true)')
+          await browser(['screenshot', `${shots}${name}-${locale}-${device}.png`])
+        }
+    }
+    const planner = '/weekly-menu-planner'
+    const widths = [['320', '700'], sizes.phone, sizes.desktop]
+
+    await selectUser(userId)
+    const bare = []
+    for (const size of widths) {
+      await viewport(size)
+      await visit(planner)
+      await plannerReady()
+      const measured = await layout()
+      assert.equal(measured.pill, undefined)
+      bare.push(measured)
+    }
+    emit('a personal household shows no planner pill')
+
+    await click('Account, Synthetic E2E')
+    await browser(['find', 'role', 'menuitem', 'click', '--name', 'Household', '--exact'])
+    await heading('Create your household')
+    assert.equal(await evaluate('location.pathname'), '/household')
+    await shoot('personal', '/household', (locale) =>
+      heading(locale === 'es' ? 'Crea tu hogar' : 'Create your household'))
+
+    await viewport(sizes.desktop)
+    await visit('/household')
+    await heading('Create your household')
+    await fill('Household name', '   ')
+    await click('Create household')
+    await wait("document.querySelector('[name=householdName]').getAttribute('aria-invalid') === 'true'")
+    assert.equal(await evaluate("document.querySelector('.field-error').textContent"), 'Enter a name for your household.')
+    assert.equal((await householdsForUser(userId))[0].kind, 'personal')
+    await fill('Household name', 'Casa Martínez')
+    await click('Create household')
+    await heading('Casa Martínez')
+    emit('the account menu leads to the page, which refuses a blank name and creates the household')
+
+    await click('Rename household')
+    assert.equal(await focused(), 'householdName')
+    await click('Cancel')
+    assert.equal(await focused(), 'Rename household')
+    await click('Rename household')
+    await fill('Household name', 'Casa Nueva')
+    await withSessionTableHidden(async () => {
+      await click('Save name')
+      await wait("!!document.querySelector('[role=alert]')")
+    })
+    assert.equal(await evaluate("document.querySelector('[name=householdName]').value"), 'Casa Nueva')
+    assert.equal((await householdsForUser(userId))[0].name, 'Casa Martínez')
+    await click('Save name')
+    await heading('Casa Nueva')
+    assert.equal(await focused(), 'Rename household')
+    emit('rename keeps focus, reports a failed save without losing the input, then saves')
+
+    await browser(['reload'])
+    await heading('Casa Nueva')
+    await shoot('household', '/household', () => heading('Casa Nueva'))
+    emit('a reload keeps the household')
+
+    for (const [index, size] of widths.entries()) {
+      await viewport(size)
+      await visit(planner)
+      await plannerReady()
+      await wait("document.querySelector('.planner-household-name')?.textContent === 'Casa Nueva'")
+      const measured = await layout()
+      assert.deepEqual(measured.nav, bare[index].nav)
+      assert(measured.pill.bottom <= measured.nav.top)
+      assert(measured.pill.top >= measured.header.bottom - 1)
+      assert(!measured.overflows)
+    }
+    await shoot('planner', planner, async () => {
+      await plannerReady()
+      await wait("!!document.querySelector('.planner-household')")
+    })
+    emit('the pill shows the new name without moving the week navigation', bare.map(({ nav }) => nav))
+
+    await viewport(sizes.desktop)
+    await visit(planner)
+    await wait("!!document.querySelector('.planner-household')")
+    await browser(['click', '.planner-household'])
+    await heading('Casa Nueva')
+    assert.equal(await evaluate('location.pathname'), '/household')
+    emit('the pill links to the household page')
+
+    const longName = 'x'.repeat(60)
+    await sql`update organization set name = ${longName} where id = ${household.id}`
+    await viewport(widths[0])
+    await visit(planner)
+    await plannerReady()
+    await wait("!!document.querySelector('.planner-household')")
+    const long = await layout()
+    assert(long.truncated && !long.overflows)
+    assert.deepEqual(long.nav, bare[0].nav)
+    await visit('/household')
+    await heading(longName)
+    assert(!(await layout()).overflows)
+    emit('a 60 character name truncates in the pill and wraps on the page at 320px')
+  }
 }
+

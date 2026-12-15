@@ -2,8 +2,48 @@
   /* The board's columns follow the shell's width, so zoom and window size
      count the same. */
   .planner-shell {
+    position: relative;
     display: grid;
     container: planner-board / inline-size;
+  }
+
+  /* The household's name, hung in the page's top gap: it takes no room, so
+     nothing moves when it loads or when there is no household. */
+  .planner-household {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1-5);
+    max-inline-size: min(100%, 20rem);
+    margin-block-end: var(--spacing-0-5);
+    padding: var(--spacing-0-5) var(--spacing-3);
+    border-radius: var(--radius-pill);
+    background: var(--color-household-bg);
+    color: var(--color-household-text);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--leading-caption);
+    text-decoration: none;
+
+    /* A 44 tap area, grown upwards so it never covers the week arrows. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--spacing-5)) 0 0;
+    }
+
+    & .icon {
+      flex: none;
+      color: var(--color-household-text);
+    }
+  }
+
+  .planner-household-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* Three zones: week navigation, the primary action, and tools.

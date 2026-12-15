@@ -1,8 +1,12 @@
 import { EmailLanguageMenuGroup } from './EmailLanguageMenuGroup'
 import { LanguageLink } from './LanguageLink'
-import { useLoaderData, useRouterState } from '@tanstack/react-router'
+import {
+  useLoaderData,
+  useNavigate,
+  useRouterState,
+} from '@tanstack/react-router'
 import { Button, Menu, MenuDivider, MenuItem } from '#/components/primitives'
-import { useI18n } from '#/shared/i18n'
+import { getLocalizedPath, useI18n } from '#/shared/i18n'
 import type { Locale } from '#/shared/i18n'
 import { authClient } from '#/features/auth/auth-client'
 import { useSignOut } from '#/features/auth/use-sign-out'
@@ -64,7 +68,8 @@ export function HeaderAuth({
 }
 
 function AccountMenu({ user }: { user: SessionUser }) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
+  const navigate = useNavigate()
   const signOut = useSignOut()
 
   return (
@@ -85,6 +90,15 @@ function AccountMenu({ user }: { user: SessionUser }) {
       )}
       wide
     >
+      <MenuItem
+        icon="home"
+        onSelect={() =>
+          void navigate({ to: getLocalizedPath('/household', locale) })
+        }
+      >
+        {t('nav.household')}
+      </MenuItem>
+      <MenuDivider />
       <EmailLanguageMenuGroup preferredLocale={user.preferredLocale} />
       <MenuDivider />
       <MenuItem icon="log-out" onSelect={() => void signOut()}>
