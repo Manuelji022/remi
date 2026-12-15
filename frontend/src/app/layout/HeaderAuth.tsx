@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { EmailLanguageMenuGroup } from './EmailLanguageMenuGroup'
 import { LanguageLink } from './LanguageLink'
 import {
@@ -10,6 +11,7 @@ import { getLocalizedPath, useI18n } from '#/shared/i18n'
 import type { Locale } from '#/shared/i18n'
 import { authClient } from '#/features/auth/auth-client'
 import { useSignOut } from '#/features/auth/use-sign-out'
+import { getHousehold } from '#/features/household/functions'
 import { isPlannerPath } from '#/features/weekly-menu/planner-path'
 
 type SessionUser = NonNullable<
@@ -67,10 +69,33 @@ export function HeaderAuth({
   )
 }
 
+/** The household's name for the account menu: read on load and again each
+ *  time the menu opens, so a rename, join or leave elsewhere shows up. A
+ *  failed read keeps the last name. */
+function useHouseholdName() {
+  const [name, setName] = useState<string | null>()
+  const latest = useRef(0)
+
+  const refresh = useCallback(() => {
+    const read = ++latest.current
+    void getHousehold()
+      .then((household) => {
+        if (read !== latest.current) return
+        setName(household.kind === 'household' ? household.name : null)
+      })
+      .catch(() => {})
+  }, [])
+
+  useEffect(refresh, [refresh])
+
+  return { name, refresh }
+}
+
 function AccountMenu({ user }: { user: SessionUser }) {
   const { locale, t } = useI18n()
   const navigate = useNavigate()
   const signOut = useSignOut()
+  const household = useHouseholdName()
 
   return (
     <Menu
@@ -82,6 +107,7 @@ function AccountMenu({ user }: { user: SessionUser }) {
           aria-label={t('nav.accountNamed', { name: user.name })}
           className="header-avatar"
           type="button"
+          onClick={household.refresh}
         >
           <span aria-hidden="true" className="header-avatar-face">
             {Array.from(user.name.trim())[0]?.toUpperCase()}
@@ -91,6 +117,9 @@ function AccountMenu({ user }: { user: SessionUser }) {
       wide
     >
       <MenuItem
+        detail={
+          household.name === null ? t('nav.householdCreate') : household.name
+        }
         icon="home"
         onSelect={() =>
           void navigate({ to: getLocalizedPath('/household', locale) })

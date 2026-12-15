@@ -14,20 +14,20 @@
 UI failure cases (written before the UI steps):
 
 - The account menu has no Household entry, or it goes somewhere other than `/household`.
-- A personal household shows a members view or a planner pill, or has no way to create one.
+- A personal household shows a members view, or has no way to create one.
 - A blank name submits, or shows no message beside the field.
 - Creating or renaming leaves the old heading, or a failed save shows no error and loses what was typed.
 - Opening or closing the rename form loses keyboard focus.
-- The planner pill is missing for a created household, shows an old name, or does not link to `/household`.
-- The pill moves the week navigation, covers it, or overflows a 320px screen with a 60 character name.
+- The planner shows anything about the household. Household set-up happens once, so the planner stays as it is.
+- The account menu's Household entry does not name a created household, shows a name renamed elsewhere until reload, or does not lead to `/household`.
+- A 60 character name overflows the menu or a 320px screen.
 - A reload forgets the household.
 - Spanish pages show English copy.
 - A name of only zero-width characters submits and reports a failed save instead of asking for a name.
 - After creating, focus falls to the page body and nothing is announced.
 - A household created elsewhere while the form is open replaces the form with no message.
 - An older load that resolves after a save brings the old name back.
-- The pill's target is under 24px tall, is covered by the header, or does not line up with the board's content.
-- A screen reader hears only the name on the pill, with no hint of where it leads.
+- A screen reader hears the entry without the household's name.
 - The household title sits lower than the pending frame's title on a phone.
 
 ## Run

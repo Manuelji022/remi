@@ -10,7 +10,6 @@ import {
   useCheckedIngredients,
 } from '../components/ShoppingDrawer'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
-import { useHousehold } from '#/features/household/hooks/useHousehold'
 import { useAiMenuGeneration } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
 import { useFirstRunTour } from '#/features/weekly-menu/hooks/useFirstRunTour'
 import { useGenerateOnArrival } from '#/features/weekly-menu/hooks/useGenerateOnArrival'
@@ -36,7 +35,6 @@ export function WeeklyMenuPlanner({ userId }: { userId: string }) {
     usePlannerWeekNavigation()
   const { isHydrated, legacyCustomRecipes, clearLegacyCustomRecipes } =
     useLegacyPlannerStorage()
-  const { household } = useHousehold({ userId })
   const navigate = useNavigate()
   const { locale } = useI18n()
   const onboardingPath = getLocalizedPath('/onboarding', locale)
@@ -162,9 +160,6 @@ export function WeeklyMenuPlanner({ userId }: { userId: string }) {
           isShoppingOpen={isShoppingOpen}
           isGenerating={isGenerating}
           isPreparingSchedule={aiGeneration.isPreparing}
-          householdName={
-            household?.kind === 'household' ? household.name : undefined
-          }
           onNavigate={handleWeekNavigation}
           onOpenShopping={() => setIsShoppingOpen(true)}
           onAddRecipes={openOnboardingRecipes}

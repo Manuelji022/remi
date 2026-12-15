@@ -140,6 +140,7 @@ export const messages = {
     'nav.emailLanguageSaved': 'Email language saved.',
     'nav.emailLanguageError': "Couldn't save email language.",
     'nav.household': 'Household',
+    'nav.householdCreate': 'Share recipes and menus',
     'nav.accountNamed': 'Account, {name}',
     'about.kicker': 'About',
     'about.title': 'A small starter with room to grow.',
@@ -158,7 +159,6 @@ export const messages = {
     'household.created': '{name} was created.',
     'household.alreadyCreated':
       "Your household had already been created, so this name wasn't saved.",
-    'household.pillLabel': 'Household: {name}',
     'household.saveError': "We couldn't save the name. Please try again.",
     'household.members': 'Members',
     'household.owner': 'Owner',
@@ -757,6 +757,7 @@ export const messages = {
     'nav.emailLanguageSaved': 'Idioma de correos guardado.',
     'nav.emailLanguageError': 'No se pudo guardar el idioma.',
     'nav.household': 'Hogar',
+    'nav.householdCreate': 'Comparte recetas y menús',
     'nav.accountNamed': 'Cuenta, {name}',
     'about.kicker': 'Acerca de',
     'about.title': 'Un pequeño punto de partida con espacio para crecer.',
@@ -775,7 +776,6 @@ export const messages = {
     'household.created': 'Se ha creado {name}.',
     'household.alreadyCreated':
       'Tu hogar ya se había creado, así que este nombre no se ha guardado.',
-    'household.pillLabel': 'Hogar: {name}',
     'household.saveError': 'No se pudo guardar el nombre. Inténtalo de nuevo.',
     'household.members': 'Miembros',
     'household.owner': 'Propietario',

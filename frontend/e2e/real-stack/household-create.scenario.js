@@ -149,16 +149,25 @@ export default async function scenario({
       await wait("!!document.querySelector('.planner-week-nav') && !document.querySelector('.ghost-week-loading')")
       await browser(['wait', '1500'])
     }
-    const layout = () =>
-      evaluate(`(() => {
-        const rect = (selector) => document.querySelector(selector)?.getBoundingClientRect().toJSON()
-        const name = document.querySelector('.planner-household-name')
+    const overflows = () => evaluate('document.documentElement.scrollWidth > innerWidth')
+    const openAccountMenu = async (locale = 'en') => {
+      await click(`${locale === 'es' ? 'Cuenta' : 'Account'}, Synthetic E2E`)
+      await wait("!!document.querySelector('.menu:popover-open')")
+      await browser(['wait', '400'])
+    }
+    // The detail line is read on each open, so wait for the expected text.
+    const menuDetail = async (text) => {
+      await wait(`document.querySelector('.menu:popover-open .menu-item-detail')?.textContent === ${JSON.stringify(text)}`)
+      return evaluate(`(() => {
+        const detail = document.querySelector('.menu:popover-open .menu-item-detail')
+        const menu = detail.closest('.menu')
         return {
-          pill: rect('.planner-household'), nav: rect('.planner-week-nav'), header: rect('header'),
-          truncated: !!name && name.scrollWidth > name.clientWidth,
+          truncated: detail.scrollWidth > detail.clientWidth,
           overflows: document.documentElement.scrollWidth > innerWidth,
+          scrolls: menu.scrollHeight > menu.clientHeight,
         }
       })()`)
+    }
     const shoot = async (name, path, ready) => {
       for (const locale of ['en', 'es'])
         for (const [device, size] of Object.entries(sizes)) {
@@ -173,19 +182,19 @@ export default async function scenario({
     const widths = [['320', '700'], sizes.phone, sizes.desktop]
 
     await selectUser(userId)
-    const bare = []
     for (const size of widths) {
       await viewport(size)
       await visit(planner)
       await plannerReady()
-      const measured = await layout()
-      assert.equal(measured.pill, undefined)
-      bare.push(measured)
+      assert.equal(await evaluate("!!document.querySelector('.planner-household')"), false)
+      assert(!(await overflows()))
     }
-    emit('a personal household shows no planner pill')
+    await viewport(sizes.desktop)
+    await openAccountMenu()
+    await menuDetail('Share recipes and menus')
+    emit('the planner shows nothing about the household; a personal household is offered in the account menu')
 
-    await click('Account, Synthetic E2E')
-    await browser(['find', 'role', 'menuitem', 'click', '--name', 'Household', '--exact'])
+    await browser(['find', 'role', 'menuitem', 'click', '--name', 'Household Share recipes and menus', '--exact'])
     await heading('Create your household')
     assert.equal(await evaluate('location.pathname'), '/household')
     await shoot('personal', '/household', (locale) =>
@@ -254,50 +263,54 @@ export default async function scenario({
     await shoot('household', '/household', () => heading('Casa Nueva'))
     emit('a reload keeps the household')
 
-    for (const [index, size] of widths.entries()) {
+    for (const size of widths) {
       await viewport(size)
       await visit(planner)
       await plannerReady()
-      await wait("document.querySelector('.planner-household-name')?.textContent === 'Casa Nueva'")
-      const measured = await layout()
-      assert.deepEqual(measured.nav, bare[index].nav)
-      assert(measured.pill.bottom <= measured.nav.top)
-      assert(measured.pill.top >= measured.header.bottom)
-      assert(measured.pill.height >= 24)
-      assert.equal(measured.pill.left, measured.nav.left)
-      assert.equal(
-        await evaluate("document.querySelector('.planner-household').getAttribute('aria-label')"),
-        'Household: Casa Nueva',
-      )
-      assert(!measured.overflows)
+      assert.equal(await evaluate("!!document.querySelector('.planner-household')"), false)
+      await openAccountMenu()
+      const shown = await menuDetail('Casa Nueva')
+      assert(!shown.overflows)
+      // Every entry, sign out included, shows without scrolling the menu.
+      if (size !== widths[0]) assert(!shown.scrolls)
     }
-    await shoot('planner', planner, async () => {
+    await shoot('planner', planner, async (locale) => {
       await plannerReady()
-      await wait("!!document.querySelector('.planner-household')")
+      await openAccountMenu(locale)
+      await menuDetail('Casa Nueva')
     })
-    emit('the named 24px pill lines up with the board and does not move the week navigation', bare.map(({ nav }) => nav))
+    emit('the planner stays bare; the account menu names the household at every width')
 
+    // Renamed in another tab while this page stays open: the next open reads it.
     await viewport(sizes.desktop)
     await visit(planner)
-    await wait("!!document.querySelector('.planner-household')")
-    await browser(['click', '.planner-household'])
+    await plannerReady()
+    await sql`update organization set name = 'Casa Otra' where id = ${household.id}`
+    await openAccountMenu()
+    await menuDetail('Casa Otra')
+    await sql`update organization set name = 'Casa Nueva' where id = ${household.id}`
+    emit('opening the menu picks up a rename made elsewhere')
+
+    await browser(['press', 'Escape'])
+    await openAccountMenu()
+    await menuDetail('Casa Nueva')
+    await browser(['find', 'role', 'menuitem', 'click', '--name', 'Household Casa Nueva', '--exact'])
     await heading('Casa Nueva')
     assert.equal(await evaluate('location.pathname'), '/household')
-    emit('the pill links to the household page')
+    emit('the menu entry leads to the household page')
 
     const longName = 'x'.repeat(60)
     await sql`update organization set name = ${longName} where id = ${household.id}`
     await viewport(widths[0])
     await visit(planner)
     await plannerReady()
-    await wait("!!document.querySelector('.planner-household')")
-    const long = await layout()
+    await openAccountMenu()
+    const long = await menuDetail(longName)
     assert(long.truncated && !long.overflows)
-    assert.deepEqual(long.nav, bare[0].nav)
     await visit('/household')
     await heading(longName)
-    assert(!(await layout()).overflows)
-    emit('a 60 character name truncates in the pill and wraps on the page at 320px')
+    assert(!(await overflows()))
+    emit('a 60 character name truncates in the menu and wraps on the page at 320px')
   }
 }
 

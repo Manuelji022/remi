@@ -15,6 +15,9 @@ import type {
 const GAP = 8
 const EDGE = 16
 const MAX_HEIGHT = 320
+/** The account menu is a short, fixed list: it never scrolls on a screen
+ *  tall enough to show it. */
+const ACCOUNT_MAX_HEIGHT = 480
 
 /** Spread these on the trigger (a `Button`). The menu wires the rest. */
 export interface MenuTriggerProps {
@@ -54,6 +57,9 @@ interface MenuItemProps {
   role?: 'menuitem' | 'menuitemradio' | 'menuitemcheckbox'
   /** Still reached by the arrows, never activates. */
   disabled?: boolean
+  /** A second, quieter line under the label ("Casa Martínez"). One line,
+   *  cut with an ellipsis. */
+  detail?: string
 }
 
 function items(menu: HTMLElement | null) {
@@ -80,6 +86,7 @@ export function Menu({
   const start = useRef<'first' | 'last'>('first')
   const typed = useRef({ text: '', timer: 0 })
   const [open, setOpen] = useState(false)
+  const isAccount = identity !== undefined
 
   // Place before paint and focus a row, then follow the trigger while the
   // page stays live (no scroll lock).
@@ -95,7 +102,8 @@ export function Menu({
       const above = rect.top - GAP - EDGE
       // Flip above only when it does not fit below and there is more room.
       const flip = height > below && above > below
-      const max = Math.max(0, Math.min(MAX_HEIGHT, flip ? above : below))
+      const cap = isAccount ? ACCOUNT_MAX_HEIGHT : MAX_HEIGHT
+      const max = Math.max(0, Math.min(cap, flip ? above : below))
       // Ends aligned, kept 16 from the viewport edges.
       const left = Math.min(
         Math.max(rect.right - menu.offsetWidth, EDGE),
@@ -117,7 +125,7 @@ export function Menu({
       window.removeEventListener('resize', place)
       window.removeEventListener('scroll', place, true)
     }
-  }, [open])
+  }, [open, isAccount])
 
   useEffect(() => () => window.clearTimeout(typed.current.timer), [])
 
@@ -221,6 +229,7 @@ export function MenuItem({
   checked,
   role,
   disabled = false,
+  detail,
 }: MenuItemProps) {
   const resolvedRole =
     role ?? (checked === undefined ? 'menuitem' : 'menuitemradio')
@@ -250,7 +259,14 @@ export function MenuItem({
       }}
     >
       {icon && <Icon name={icon} />}
-      <span className="menu-item-label">{children}</span>
+      {detail ? (
+        <span className="menu-item-label">
+          {children}
+          <span className="menu-item-detail">{detail}</span>
+        </span>
+      ) : (
+        <span className="menu-item-label">{children}</span>
+      )}
       {hasChoice && (
         <span className="menu-item-check">
           {checked && <Icon name="done" />}

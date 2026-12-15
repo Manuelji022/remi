@@ -1,5 +1,5 @@
 import { Button, Dots, Icon } from '#/components/primitives'
-import { LocalizedLink, useI18n } from '#/shared/i18n'
+import { useI18n } from '#/shared/i18n'
 
 interface PlannerHeaderProps {
   weekRange: { start: string; end: string }
@@ -12,30 +12,11 @@ interface PlannerHeaderProps {
   isShoppingOpen: boolean
   isGenerating: boolean
   isPreparingSchedule: boolean
-  /** Set only for a household the user created. */
-  householdName?: string
   onNavigate: (offset: number) => void
   onOpenShopping: () => void
   onAddRecipes: () => void
   onGenerateMenu: () => void
   onGenerateButtonRef: (button: HTMLButtonElement | null) => void
-}
-
-function HouseholdPill({ name }: { name?: string }) {
-  const { t } = useI18n()
-
-  if (!name) return null
-
-  return (
-    <LocalizedLink
-      aria-label={t('household.pillLabel', { name })}
-      className="planner-household"
-      to="/household"
-    >
-      <Icon name="home" size="sm" />
-      <span className="planner-household-name">{name}</span>
-    </LocalizedLink>
-  )
 }
 
 export function PlannerHeader(props: PlannerHeaderProps) {
@@ -50,7 +31,6 @@ export function PlannerHeader(props: PlannerHeaderProps) {
 
   return (
     <div className="planner-controls">
-      <HouseholdPill name={props.householdName} />
       <div
         className="planner-week-nav"
         aria-label={t('planner.weekNavigationLabel')}
