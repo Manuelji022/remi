@@ -22,10 +22,16 @@ interface PlannerHeaderProps {
 }
 
 function HouseholdPill({ name }: { name?: string }) {
+  const { t } = useI18n()
+
   if (!name) return null
 
   return (
-    <LocalizedLink className="planner-household" to="/household">
+    <LocalizedLink
+      aria-label={t('household.pillLabel', { name })}
+      className="planner-household"
+      to="/household"
+    >
       <Icon name="home" size="sm" />
       <span className="planner-household-name">{name}</span>
     </LocalizedLink>

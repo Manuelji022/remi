@@ -155,6 +155,10 @@ export const messages = {
     'household.create': 'Create household',
     'household.rename': 'Rename household',
     'household.save': 'Save name',
+    'household.created': '{name} was created.',
+    'household.alreadyCreated':
+      "Your household had already been created, so this name wasn't saved.",
+    'household.pillLabel': 'Household: {name}',
     'household.saveError': "We couldn't save the name. Please try again.",
     'household.members': 'Members',
     'household.owner': 'Owner',
@@ -768,6 +772,10 @@ export const messages = {
     'household.create': 'Crear hogar',
     'household.rename': 'Cambiar el nombre del hogar',
     'household.save': 'Guardar nombre',
+    'household.created': 'Se ha creado {name}.',
+    'household.alreadyCreated':
+      'Tu hogar ya se había creado, así que este nombre no se ha guardado.',
+    'household.pillLabel': 'Hogar: {name}',
     'household.saveError': 'No se pudo guardar el nombre. Inténtalo de nuevo.',
     'household.members': 'Miembros',
     'household.owner': 'Propietario',

@@ -194,15 +194,43 @@ export default async function scenario({
     await viewport(sizes.desktop)
     await visit('/household')
     await heading('Create your household')
-    await fill('Household name', '   ')
+    // Zero-width only: trim() would keep it, the shared parser does not.
+    await fill('Household name', '\u200B\u200D')
     await click('Create household')
     await wait("document.querySelector('[name=householdName]').getAttribute('aria-invalid') === 'true'")
     assert.equal(await evaluate("document.querySelector('.field-error').textContent"), 'Enter a name for your household.')
     assert.equal((await householdsForUser(userId))[0].kind, 'personal')
+    // Another tab creates it first, while this form is still open.
+    await read(create('Casa Primera'))
+    await fill('Household name', 'Casa Segunda')
+    await click('Create household')
+    await heading('Casa Primera')
+    assert.equal(
+      await evaluate("document.querySelector('[role=alert]').textContent"),
+      "Your household had already been created, so this name wasn't saved.",
+    )
+    await wait("document.activeElement?.getAttribute('aria-label') === 'Rename household'")
+    emit('a create that lost to another tab keeps its message on the household view')
+
+    await sql`update organization set kind = 'personal', name = 'Synthetic E2E' where id = ${household.id}`
+    await viewport(sizes.phone)
+    await visit('/household')
+    await heading('Create your household')
+    const titleTop = () =>
+      evaluate("document.querySelector('.page-header-title').getBoundingClientRect().top")
+    const titleWithoutAction = await titleTop()
     await fill('Household name', 'Casa Martínez')
     await click('Create household')
     await heading('Casa Martínez')
-    emit('the account menu leads to the page, which refuses a blank name and creates the household')
+    await wait("document.activeElement?.getAttribute('aria-label') === 'Rename household'")
+    assert.equal(
+      await evaluate("document.querySelector('main [role=status]').textContent"),
+      'Casa Martínez was created.',
+    )
+    // The pending frame has no action either, so this is its title's place.
+    assert.equal(await titleTop(), titleWithoutAction)
+    await viewport(sizes.desktop)
+    emit('the account menu leads to the page, which refuses an invisible name, creates the household, moves focus and announces it')
 
     await click('Rename household')
     assert.equal(await focused(), 'householdName')
@@ -234,14 +262,20 @@ export default async function scenario({
       const measured = await layout()
       assert.deepEqual(measured.nav, bare[index].nav)
       assert(measured.pill.bottom <= measured.nav.top)
-      assert(measured.pill.top >= measured.header.bottom - 1)
+      assert(measured.pill.top >= measured.header.bottom)
+      assert(measured.pill.height >= 24)
+      assert.equal(measured.pill.left, measured.nav.left)
+      assert.equal(
+        await evaluate("document.querySelector('.planner-household').getAttribute('aria-label')"),
+        'Household: Casa Nueva',
+      )
       assert(!measured.overflows)
     }
     await shoot('planner', planner, async () => {
       await plannerReady()
       await wait("!!document.querySelector('.planner-household')")
     })
-    emit('the pill shows the new name without moving the week navigation', bare.map(({ nav }) => nav))
+    emit('the named 24px pill lines up with the board and does not move the week navigation', bare.map(({ nav }) => nav))
 
     await viewport(sizes.desktop)
     await visit(planner)

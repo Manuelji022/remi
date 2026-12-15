@@ -8,7 +8,8 @@
   }
 
   /* The household's name, hung in the page's top gap: it takes no room, so
-     nothing moves when it loads or when there is no household. */
+     nothing moves when it loads or when there is no household. It is as tall
+     as the smallest gap, so the header never covers it. */
   .planner-household {
     position: absolute;
     inset-block-end: 100%;
@@ -16,9 +17,9 @@
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-1-5);
+    min-block-size: var(--spacing-6);
     max-inline-size: min(100%, 20rem);
-    margin-block-end: var(--spacing-0-5);
-    padding: var(--spacing-0-5) var(--spacing-3);
+    padding-inline: var(--spacing-3);
     border-radius: var(--radius-pill);
     background: var(--color-household-bg);
     color: var(--color-household-text);
@@ -27,16 +28,22 @@
     line-height: var(--leading-caption);
     text-decoration: none;
 
-    /* A 44 tap area, grown upwards so it never covers the week arrows. */
-    &::after {
-      content: '';
-      position: absolute;
-      inset: calc(-1 * var(--spacing-5)) 0 0;
-    }
-
     & .icon {
       flex: none;
       color: var(--color-household-text);
+    }
+  }
+
+  /* In line with the board's content, inside the surface's padding. */
+  @media (min-width: 40rem) {
+    .planner-household {
+      inset-inline-start: var(--spacing-6);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .planner-household {
+      inset-inline-start: var(--spacing-10);
     }
   }
 

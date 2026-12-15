@@ -1,4 +1,11 @@
-import { Button, Card, EmptyState, PageHeader } from '#/components/primitives'
+import { useState } from 'react'
+import {
+  Banner,
+  Button,
+  Card,
+  EmptyState,
+  PageHeader,
+} from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
 import { HouseholdDetails } from '../components/HouseholdDetails'
 import { HouseholdNameForm } from '../components/HouseholdNameForm'
@@ -8,9 +15,23 @@ import '../components/household.css'
 
 export function HouseholdPage({ userId }: { userId: string }) {
   const { t } = useI18n()
-  const { household, loadFailed, reload, create, rename } = useHousehold({
-    userId,
-  })
+  const {
+    household,
+    loadFailed,
+    saveError,
+    clearSaveError,
+    reload,
+    create,
+    rename,
+  } = useHousehold({ userId })
+  const [createAttempt, setCreateAttempt] = useState<
+    'none' | 'sent' | 'created'
+  >('none')
+
+  async function handleCreate(name: string) {
+    setCreateAttempt('sent')
+    if (await create(name)) setCreateAttempt('created')
+  }
 
   if (!household) {
     if (!loadFailed) return <HouseholdPending />
@@ -35,8 +56,29 @@ export function HouseholdPage({ userId }: { userId: string }) {
 
   return (
     <main className="household-page" id="main">
+      {/* Above both views: a conflict swaps the form for the household. */}
+      {saveError && (
+        <Banner announce tone="error">
+          {t(
+            saveError === 'exists'
+              ? 'household.alreadyCreated'
+              : 'household.saveError',
+          )}
+        </Banner>
+      )}
+      {/* Mounted before it has text, so the text is announced. */}
+      <p className="household-hidden-text" role="status">
+        {createAttempt === 'created'
+          ? t('household.created', { name: household.name })
+          : ''}
+      </p>
       {household.kind === 'household' ? (
-        <HouseholdDetails household={household} onRename={rename} />
+        <HouseholdDetails
+          household={household}
+          takeFocus={createAttempt !== 'none'}
+          onRename={rename}
+          onCancelRename={clearSaveError}
+        />
       ) : (
         <>
           <PageHeader
@@ -45,7 +87,7 @@ export function HouseholdPage({ userId }: { userId: string }) {
             description={t('household.createCopy')}
           />
           <Card>
-            <HouseholdNameForm onSubmit={create} />
+            <HouseholdNameForm onSubmit={handleCreate} />
           </Card>
         </>
       )}

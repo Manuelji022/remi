@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Badge, Button, Card, PageHeader } from '#/components/primitives'
 import type { Household } from '#/features/household/household'
 import { useI18n } from '#/shared/i18n'
@@ -6,14 +6,23 @@ import { HouseholdNameForm } from './HouseholdNameForm'
 
 export function HouseholdDetails({
   household,
+  takeFocus,
   onRename,
+  onCancelRename,
 }: {
   household: Household
-  onRename: (name: string) => Promise<void>
+  /** The create form had the focus and is gone. */
+  takeFocus: boolean
+  onRename: (name: string) => Promise<boolean>
+  onCancelRename: () => void
 }) {
   const { t } = useI18n()
   const editRef = useRef<HTMLButtonElement>(null)
   const [isEditing, setIsEditing] = useState(false)
+
+  useEffect(() => {
+    if (takeFocus) editRef.current?.focus()
+  }, [takeFocus])
 
   function close() {
     setIsEditing(false)
@@ -28,7 +37,6 @@ export function HouseholdDetails({
         actions={
           <Button
             ref={editRef}
-            aria-expanded={isEditing}
             aria-label={t('household.rename')}
             icon="edit"
             iconOnly
@@ -40,10 +48,12 @@ export function HouseholdDetails({
         <Card>
           <HouseholdNameForm
             initialName={household.name}
-            onCancel={close}
-            onSubmit={async (name) => {
-              await onRename(name)
+            onCancel={() => {
+              onCancelRename()
               close()
+            }}
+            onSubmit={async (name) => {
+              if (await onRename(name)) close()
             }}
           />
         </Card>
