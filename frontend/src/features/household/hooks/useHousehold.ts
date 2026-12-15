@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import {
   createHousehold,
   getHousehold,
+  leaveHousehold,
+  removeHouseholdMember,
   renameHousehold,
 } from '#/features/household/functions'
 import { HOUSEHOLD_ERROR } from '#/features/household/household'
@@ -50,6 +52,21 @@ export function useHousehold({ userId }: { userId: string }) {
     }
   }
 
+  /** Leaving or removing. Resolves null once done, or the error's code; the
+   *  reload then shows what is true now. */
+  async function changeMembers(request: () => Promise<Household>) {
+    clearSaveError()
+    try {
+      const changed = await request()
+      latestLoad.current += 1
+      setHousehold(changed)
+      return null
+    } catch (error) {
+      reload()
+      return error instanceof Error ? error.message : ''
+    }
+  }
+
   return {
     household,
     loadFailed,
@@ -58,5 +75,10 @@ export function useHousehold({ userId }: { userId: string }) {
     reload,
     create: (name: string) => save(() => createHousehold({ data: { name } })),
     rename: (name: string) => save(() => renameHousehold({ data: { name } })),
+    leave: () => changeMembers(() => leaveHousehold()),
+    removeMember: (memberId: string) =>
+      changeMembers(() =>
+        removeHouseholdMember({ data: { userId: memberId } }),
+      ),
   }
 }

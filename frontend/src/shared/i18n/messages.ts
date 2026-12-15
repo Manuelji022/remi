@@ -162,6 +162,24 @@ export const messages = {
     'household.saveError': "We couldn't save the name. Please try again.",
     'household.members': 'Members',
     'household.owner': 'Owner',
+    'household.remove': 'Remove',
+    'household.removeLabel': 'Remove {name}',
+    'household.removeTitle': 'Remove {name}?',
+    'household.removeBody':
+      "They keep their account but lose access to this household's recipes and menus.",
+    'household.removeConfirm': 'Remove member',
+    'household.removed': '{name} was removed.',
+    'household.removeFailed':
+      "We couldn't remove that member. Please try again.",
+    'household.leave': 'Leave household',
+    'household.leaveTitle': 'Leave {name}?',
+    'household.leaveBody':
+      "You keep your account but lose access to this household's recipes and menus.",
+    'household.left': 'You left {name}.',
+    'household.ownerCannotLeave':
+      "The owner can't leave while other people are in the household.",
+    'household.leaveFailed':
+      "We couldn't leave the household. Please try again.",
     'household.invitation.title': 'Join {name}',
     'household.invitation.from':
       '{name} invited you to share the recipes and weekly menu of {household}.',
@@ -836,6 +854,23 @@ export const messages = {
     'household.saveError': 'No se pudo guardar el nombre. Inténtalo de nuevo.',
     'household.members': 'Miembros',
     'household.owner': 'Propietario',
+    'household.remove': 'Quitar',
+    'household.removeLabel': 'Quitar a {name}',
+    'household.removeTitle': '¿Quitar a {name}?',
+    'household.removeBody':
+      'Conservará su cuenta, pero dejará de ver las recetas y los menús de este hogar.',
+    'household.removeConfirm': 'Quitar miembro',
+    'household.removed': 'Has quitado a {name}.',
+    'household.removeFailed':
+      'No pudimos quitar a ese miembro. Inténtalo de nuevo.',
+    'household.leave': 'Salir del hogar',
+    'household.leaveTitle': '¿Salir de {name}?',
+    'household.leaveBody':
+      'Conservarás tu cuenta, pero dejarás de ver las recetas y los menús de este hogar.',
+    'household.left': 'Has salido de {name}.',
+    'household.ownerCannotLeave':
+      'El propietario no puede salir mientras haya otras personas en el hogar.',
+    'household.leaveFailed': 'No pudimos salir del hogar. Inténtalo de nuevo.',
     'household.invitation.title': 'Únete a {name}',
     'household.invitation.from':
       '{name} te ha invitado a compartir las recetas y el menú semanal de {household}.',

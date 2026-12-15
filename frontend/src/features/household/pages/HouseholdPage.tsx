@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Banner,
   Button,
   Card,
   EmptyState,
   PageHeader,
+  useToast,
 } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
 import { HouseholdDetails } from '../components/HouseholdDetails'
@@ -23,7 +24,12 @@ export function HouseholdPage({ userId }: { userId: string }) {
     reload,
     create,
     rename,
+    leave,
+    removeMember,
   } = useHousehold({ userId })
+  const toast = useToast()
+  const mainRef = useRef<HTMLElement>(null)
+  const [hasLeft, setHasLeft] = useState(false)
   const [createAttempt, setCreateAttempt] = useState<
     'none' | 'sent' | 'created'
   >('none')
@@ -31,6 +37,20 @@ export function HouseholdPage({ userId }: { userId: string }) {
   async function handleCreate(name: string) {
     setCreateAttempt('sent')
     if (await create(name)) setCreateAttempt('created')
+  }
+
+  // The leave button had the focus and is gone, with the whole household view.
+  useEffect(() => {
+    if (hasLeft) mainRef.current?.focus()
+  }, [hasLeft])
+
+  async function handleLeave(name: string) {
+    const failure = await leave()
+    if (failure === null) {
+      setHasLeft(true)
+      toast({ message: t('household.left', { name }), tone: 'success' })
+    }
+    return failure
   }
 
   if (!household) {
@@ -55,7 +75,7 @@ export function HouseholdPage({ userId }: { userId: string }) {
   }
 
   return (
-    <main className="household-page" id="main">
+    <main className="household-page" id="main" ref={mainRef} tabIndex={-1}>
       {/* Above both views: a conflict swaps the form for the household. */}
       {saveError && (
         <Banner announce tone="error">
@@ -75,9 +95,12 @@ export function HouseholdPage({ userId }: { userId: string }) {
       {household.kind === 'household' ? (
         <HouseholdDetails
           household={household}
+          userId={userId}
           takeFocus={createAttempt !== 'none'}
           onRename={rename}
           onCancelRename={clearSaveError}
+          onLeave={() => handleLeave(household.name)}
+          onRemove={removeMember}
         />
       ) : (
         <>
