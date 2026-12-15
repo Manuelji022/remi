@@ -67,6 +67,23 @@
     line-height: var(--leading-headline);
   }
 
+  .household-section-copy {
+    margin-block: var(--spacing-1) var(--spacing-4);
+    color: var(--color-text-secondary);
+    font-size: var(--text-callout);
+    line-height: var(--leading-callout);
+  }
+
+  .household-subsection-title {
+    font-size: var(--text-callout);
+    line-height: var(--leading-callout);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .household-pending-invitations {
+    margin-block-start: var(--spacing-5);
+  }
+
   .household-members {
     margin: var(--spacing-2) 0 0;
     padding: 0;
@@ -83,6 +100,10 @@
     & + & {
       border-block-start: 1px solid var(--color-border-subtle);
     }
+  }
+
+  .household-member .button {
+    flex: none;
   }
 
   .household-member-identity {

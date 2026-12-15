@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Badge, Button, Card, PageHeader } from '#/components/primitives'
 import type { Household } from '#/features/household/household'
 import { useI18n } from '#/shared/i18n'
+import { HouseholdInvites } from './HouseholdInvites'
 import { HouseholdNameForm } from './HouseholdNameForm'
 
 export function HouseholdDetails({
@@ -76,6 +77,7 @@ export function HouseholdDetails({
           ))}
         </ul>
       </Card>
+      <HouseholdInvites />
     </>
   )
 }
