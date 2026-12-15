@@ -24,7 +24,11 @@ export type AuthenticatedUser = NonNullable<
   Awaited<ReturnType<typeof getAuthenticatedUser>>
 >
 
-export async function requireAuthenticatedUser(locale: string | undefined) {
+export async function requireAuthenticatedUser(
+  locale: string | undefined,
+  /** Passed on to the login page when there is no session. */
+  loginSearch?: { invitation: string },
+) {
   const user = await getAuthenticatedUser()
   if (!user) {
     throw redirect({
@@ -32,6 +36,7 @@ export async function requireAuthenticatedUser(locale: string | undefined) {
         '/login',
         locale && isLocale(locale) ? locale : 'en',
       ),
+      search: loginSearch,
       replace: true,
     })
   }

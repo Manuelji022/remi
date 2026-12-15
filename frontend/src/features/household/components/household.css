@@ -50,6 +50,21 @@
     }
   }
 
+  .household-invitation {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-3);
+  }
+
+  /* The planner's invitation notice wears the household's basil. */
+  .banner.household-banner {
+    --banner-bg: var(--color-household-bg);
+    --banner-fg: var(--color-household-text);
+
+    overflow-wrap: anywhere;
+  }
+
   .household-form {
     display: flex;
     flex-direction: column;

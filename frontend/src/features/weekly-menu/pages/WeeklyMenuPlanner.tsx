@@ -10,6 +10,8 @@ import {
   useCheckedIngredients,
 } from '../components/ShoppingDrawer'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
+import { InvitationBanner } from '#/features/household/components/InvitationBanner'
+import { useHouseholdWatch } from '#/features/household/hooks/useHouseholdWatch'
 import { useAiMenuGeneration } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
 import { useFirstRunTour } from '#/features/weekly-menu/hooks/useFirstRunTour'
 import { useGenerateOnArrival } from '#/features/weekly-menu/hooks/useGenerateOnArrival'
@@ -29,6 +31,22 @@ import { usePlannerWeek } from '#/features/weekly-menu/hooks/usePlannerWeek'
 import { viewWeekStart } from '#/features/weekly-menu/week'
 
 export function WeeklyMenuPlanner({ userId }: { userId: string }) {
+  const { revision, isSameHousehold } = useHouseholdWatch()
+
+  // Another household: start over, so that no recipe, week or preview of the
+  // old one remains.
+  return (
+    <Planner key={revision} userId={userId} isSameHousehold={isSameHousehold} />
+  )
+}
+
+function Planner({
+  userId,
+  isSameHousehold,
+}: {
+  userId: string
+  isSameHousehold: () => Promise<boolean>
+}) {
   const [isShoppingOpen, setIsShoppingOpen] = useState(false)
   const { checkedIngredients, toggleIngredient } = useCheckedIngredients()
   const { weekOffset, setWeekOffset, onPreviewWeek } =
@@ -51,6 +69,7 @@ export function WeeklyMenuPlanner({ userId }: { userId: string }) {
     userId,
     weekStart: viewedWeek,
     enabled: isHydrated,
+    canStillSave: isSameHousehold,
   })
   const {
     readyData,
@@ -168,6 +187,8 @@ export function WeeklyMenuPlanner({ userId }: { userId: string }) {
             generation.scheduleHeaderButtonRef.current = button
           }}
         />
+
+        <InvitationBanner userId={userId} />
 
         <PlannerFeedback
           generationReason={currentGeneration?.reason}
