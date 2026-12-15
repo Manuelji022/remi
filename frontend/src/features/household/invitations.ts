@@ -1,7 +1,7 @@
 import '@tanstack/react-start/server-only'
 
 import { randomUUID } from 'node:crypto'
-import { and, asc, eq, gt, sql } from 'drizzle-orm'
+import { and, asc, countDistinct, eq, gt, lt, ne } from 'drizzle-orm'
 import { sendHouseholdInvitationEmail } from '#/features/auth/email'
 import { resolveEmailLocale } from '#/features/auth/email-locale'
 import {
@@ -69,11 +69,17 @@ export async function invite(
         id: user.id,
         name: user.name,
         email: user.email,
+        emailVerified: user.emailVerified,
         preferredLocale: user.preferredLocale,
       })
       .from(member)
       .innerJoin(user, eq(user.id, member.userId))
       .where(eq(member.organizationId, householdId))
+    // The inviter is a member: lockOwnHousehold checked it.
+    const sender = members.find((row) => row.id === inviterId)!
+    if (!sender.emailVerified) {
+      throw new HouseholdError(HOUSEHOLD_ERROR.emailNotVerified)
+    }
     if (members.some((row) => row.email.toLowerCase() === email)) {
       throw new HouseholdError(HOUSEHOLD_ERROR.alreadyMember)
     }
@@ -89,14 +95,13 @@ export async function invite(
       throw new HouseholdError(HOUSEHOLD_ERROR.rateLimited)
     }
 
-    await tx
-      .update(invitation)
-      .set({ status: 'canceled' })
-      .where(
-        and(pendingIn(householdId), sql`lower(${invitation.email}) = ${email}`),
-      )
-    const pending = await tx.$count(invitation, pendingIn(householdId))
-    if (members.length + pending >= HOUSEHOLD_MEMBER_MAX) {
+    // An earlier invitation to this address stays valid until the new email is
+    // out, and does not take a second place.
+    const [pending] = await tx
+      .select({ total: countDistinct(invitation.email) })
+      .from(invitation)
+      .where(and(pendingIn(householdId), ne(invitation.email, email)))
+    if (members.length + pending.total >= HOUSEHOLD_MEMBER_MAX) {
       throw new HouseholdError(HOUSEHOLD_ERROR.full)
     }
 
@@ -109,11 +114,7 @@ export async function invite(
       createdAt,
       expiresAt,
     })
-    // The inviter is a member: lockOwnHousehold checked it.
-    return {
-      inviter: members.find((row) => row.id === inviterId)!,
-      householdName: household.name,
-    }
+    return { inviter: sender, householdName: household.name }
   })
 
   // Sent after commit, so the link never points at a rolled back invitation.
@@ -133,9 +134,22 @@ export async function invite(
     await db
       .update(invitation)
       .set({ status: 'canceled' })
-      .where(eq(invitation.id, id))
+      // Not if it was answered while the email was failing.
+      .where(and(eq(invitation.id, id), eq(invitation.status, 'pending')))
     throw new HouseholdError(HOUSEHOLD_ERROR.emailFailed)
   }
+
+  // Only older ones, so concurrent re-invites cannot cancel each other.
+  await db
+    .update(invitation)
+    .set({ status: 'canceled' })
+    .where(
+      and(
+        pendingIn(householdId),
+        eq(invitation.email, email),
+        lt(invitation.createdAt, createdAt),
+      ),
+    )
 
   return {
     id,

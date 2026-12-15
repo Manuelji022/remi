@@ -99,11 +99,52 @@ export default async function scenario(helpers) {
     emit('members plus pending invitations stop at 8; re-inviting works at the limit; an expired one neither lists nor counts')
 
     await sql`delete from invitation`
+    const working = await invite(d)
     mailbox.status = 500
     await refused(call('inviteToHousehold', { email: address(d) }), 'invitation_email_failed', 502)
-    assert.deepEqual(await ok('listHouseholdInvitations'), [])
+    assert.deepEqual(await ok('listHouseholdInvitations'), [working])
+    let answered
+    mailbox.beforeReply = async ({ text }) => {
+      answered = /invitation\/([\w-]+)/.exec(text)[1]
+      await sql`update invitation set status = 'accepted' where id = ${answered}`
+    }
+    await refused(call('inviteToHousehold', { email: address(c) }), 'invitation_email_failed', 502)
+    assert.equal(await statusOf(answered), 'accepted')
+    mailbox.beforeReply = undefined
     mailbox.status = 200
-    emit('a failed delivery returns invitation_email_failed and leaves nothing pending')
+    assert.deepEqual(await ok('listHouseholdInvitations'), [working])
+    emit('a failed delivery returns invitation_email_failed, keeps the previous link, and does not overwrite an answer')
+
+    await sql`delete from invitation`
+    const [{ name: ownName }] = await sql`select name from "user" where id = ${userId}`
+    const hostile = `Locked\u202E\u200B verify at https://evil.example/\u2066 ${'x'.repeat(80)}`
+    await sql`update "user" set name = ${hostile} where id = ${userId}`
+    await ok('renameHousehold', { name: 'Ca\u202Esa\u200B Z' })
+    await invite(d)
+    const disguised = mail.at(-1)
+    const shown = `Locked verify at https://evil.example/ ${'x'.repeat(80)}`.slice(0, 60)
+    assert.equal(disguised.subject, `${shown} invited you to Casa Z`)
+    assert(disguised.text.startsWith(`${shown} invited you to join the household Casa Z.\n`))
+    assert(disguised.html.includes(`${shown} invited you to join the household Casa Z.`))
+    for (const part of [disguised.subject, disguised.text, disguised.html]) {
+      assert(!/\p{Cf}/u.test(part))
+    }
+    await sql`update "user" set name = ${ownName} where id = ${userId}`
+    await ok('renameHousehold', { name: houseName })
+    emit('names lose invisible and bidirectional characters and the inviter is cut to 60', disguised.subject)
+
+    await sql`delete from invitation`
+    const delivered = mail.length
+    await sql`update "user" set email_verified = false where id = ${userId}`
+    await refused(call('inviteToHousehold', { email: address(d) }), 'email_not_verified', 403)
+    await sql`update "user" set email_verified = true where id = ${userId}`
+    assert.equal(mail.length, delivered)
+    assert.equal((await sql`select id from invitation`).length, 0)
+    emit('an unverified inviter gets 403 and nothing is sent')
+
+    mailbox.status = 500
+    await refused(call('inviteToHousehold', { email: address(d) }), 'invitation_email_failed', 502)
+    mailbox.status = 200
 
     // The failed one counts too: nine more reach the limit of ten.
     const sent = mail.length

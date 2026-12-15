@@ -15,6 +15,7 @@ import { db, schema } from '#/shared/db'
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
 const ERROR_STATUS: Partial<Record<HouseholdErrorCode, number>> = {
+  [HOUSEHOLD_ERROR.emailNotVerified]: 403,
   [HOUSEHOLD_ERROR.invitationNotFound]: 404,
   [HOUSEHOLD_ERROR.memberNotFound]: 404,
   [HOUSEHOLD_ERROR.rateLimited]: 429,

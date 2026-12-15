@@ -37,6 +37,7 @@ export const HOUSEHOLD_ERROR = {
   exists: 'household_exists',
   notCreated: 'household_not_created',
   alreadyMember: 'already_member',
+  emailNotVerified: 'email_not_verified',
   full: 'household_full',
   rateLimited: 'invitation_rate_limited',
   emailFailed: 'invitation_email_failed',

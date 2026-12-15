@@ -1,6 +1,7 @@
 import '@tanstack/react-start/server-only'
 
 import { Resend } from 'resend'
+import { HOUSEHOLD_INVITATION_DAYS } from '#/features/household/household'
 import type { Locale } from '#/shared/i18n/messages'
 
 type EmailCopy = {
@@ -39,7 +40,7 @@ const emailCopy: Record<Locale, EmailCopy> = {
     invitationHeading: (inviter, household) =>
       `${inviter} invited you to join the household ${household}.`,
     invitationButton: 'View invitation',
-    invitationExpiry: 'This invitation expires in 7 days.',
+    invitationExpiry: `This invitation expires in ${HOUSEHOLD_INVITATION_DAYS} days.`,
   },
   es: {
     otpSubject: (appName) => `${appName} - Código de verificación`,
@@ -59,7 +60,7 @@ const emailCopy: Record<Locale, EmailCopy> = {
     invitationHeading: (inviter, household) =>
       `${inviter} te ha invitado a unirte al hogar ${household}.`,
     invitationButton: 'Ver invitación',
-    invitationExpiry: 'Esta invitación caduca en 7 días.',
+    invitationExpiry: `Esta invitación caduca en ${HOUSEHOLD_INVITATION_DAYS} días.`,
   },
 }
 
@@ -202,6 +203,17 @@ export async function sendResetPasswordEmail({
   })
 }
 
+const INVITER_NAME_MAX = 60
+
+// Names are user input that goes to any address: one line, without the
+// invisible and direction-changing characters that can disguise text.
+function plainName(value: string) {
+  return value
+    .replace(/\s+/g, ' ')
+    .replace(/[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, '')
+    .trim()
+}
+
 /** Unlike the senders above, reports a delivery error to the caller. */
 export async function sendHouseholdInvitationEmail({
   appName,
@@ -223,9 +235,11 @@ export async function sendHouseholdInvitationEmail({
   }
 
   const copy = emailCopy[locale]
-  // Both names are user input: one line in the headers, escaped in the HTML.
-  const inviter = inviterName.replace(/\s+/g, ' ')
-  const household = householdName.replace(/\s+/g, ' ')
+  // By code point, so the cut does not split a character.
+  const inviter = Array.from(plainName(inviterName))
+    .slice(0, INVITER_NAME_MAX)
+    .join('')
+  const household = plainName(householdName)
   const heading = copy.invitationHeading(inviter, household)
 
   const { error } = await resend.emails.send({

@@ -3,11 +3,13 @@ import { createServer } from 'node:http'
 
 /** Stands in for the Resend API; run.sh points the SDK at this port. */
 export async function startMailbox() {
-  const mailbox = { mail: [], status: 200 }
+  // `beforeReply` runs while the app is still waiting for the delivery.
+  const mailbox = { mail: [], status: 200, beforeReply: undefined }
   const server = createServer((request, response) => {
     let body = ''
     request.on('data', (chunk) => (body += chunk))
-    request.on('end', () => {
+    request.on('end', async () => {
+      await mailbox.beforeReply?.(JSON.parse(body))
       if (mailbox.status === 200) mailbox.mail.push(JSON.parse(body))
       response.writeHead(mailbox.status, { 'content-type': 'application/json' })
       response.end(
