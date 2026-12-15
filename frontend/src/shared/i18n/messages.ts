@@ -188,7 +188,7 @@ export const messages = {
     'household.invitation.failed': 'Something went wrong. Please try again.',
     'household.invitation.unavailableTitle': "This invitation isn't available",
     'household.invitation.unavailableBody':
-      "It doesn't exist, has expired, or was sent to another address. Make sure you're signed in with the address it was sent to, and that the address is verified.",
+      "It doesn't exist, has expired, or was sent to another address. Sign in with the address it was sent to, using email and password or a Gmail or Google Workspace account.",
     'household.invitation.toPlanner': 'Go to your week',
     'household.invitation.banner': '{name} invited you to {household}',
     'household.invitation.view': 'View',
@@ -863,7 +863,7 @@ export const messages = {
     'household.invitation.unavailableTitle':
       'Esta invitación no está disponible',
     'household.invitation.unavailableBody':
-      'No existe, ha caducado o se envió a otra dirección. Comprueba que has iniciado sesión con el correo al que se envió y que ese correo está verificado.',
+      'No existe, ha caducado o se envió a otra dirección. Inicia sesión con el correo al que se envió, con correo y contraseña o con una cuenta de Gmail o Google Workspace.',
     'household.invitation.toPlanner': 'Ir a tu semana',
     'household.invitation.banner': '{name} te ha invitado a {household}',
     'household.invitation.view': 'Ver',

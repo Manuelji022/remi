@@ -94,7 +94,7 @@ if [[ "$(basename "$scenario")" == @(auth-sign-in|household-join-ui).scenario.js
   # Exercise OAuth initiation and cancellation without contacting Google.
   export GOOGLE_CLIENT_ID=synthetic-client.apps.googleusercontent.com GOOGLE_CLIENT_SECRET=synthetic-client-secret
 fi
-if [[ "$(basename "$scenario")" == household-@(invite|join)?(-ui).scenario.js ]]; then
+if [[ "$(basename "$scenario")" == household-@(invite|join)*.scenario.js ]]; then
   # The Resend SDK posts to a capture server that the scenario runs on this port.
   mail_port="$(node --input-type=module -e 'import net from "node:net"; const s=net.createServer(); s.listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')"
   export RESEND_BASE_URL="http://127.0.0.1:$mail_port" RESEND_API_KEY=re_synthetic OTP_EMAIL_FROM=remi@example.invalid

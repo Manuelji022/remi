@@ -33,8 +33,13 @@ const UNAVAILABLE = new Set<string>([
 ])
 
 export function InvitationPage({ invitationId }: { invitationId: string }) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
+  const navigate = useNavigate()
   const { result, reload } = useReceivedInvitation(invitationId)
+
+  // Where signing in would lead: a new account still gets its onboarding.
+  const carryOn = async () =>
+    navigate({ to: getLocalizedPath(await pathAfterSignIn(), locale) })
 
   // The visitor got here: signing in no longer has to bring them.
   useEffect(() => clearPendingInvitation(), [])
@@ -56,7 +61,7 @@ export function InvitationPage({ invitationId }: { invitationId: string }) {
         )}
         action={
           unavailable ? (
-            <Button to="/weekly-menu-planner" variant="brand" size="lg">
+            <Button variant="brand" size="lg" onClick={() => void carryOn()}>
               {t('household.invitation.toPlanner')}
             </Button>
           ) : (
@@ -118,11 +123,15 @@ function InvitationDetails({
       await navigate({ to: getLocalizedPath(next, locale), replace: true })
     } catch (failure) {
       setPending(null)
-      const full =
-        failure instanceof Error && failure.message === HOUSEHOLD_ERROR.full
-      setError(
-        full ? 'household.invitation.full' : 'household.invitation.failed',
-      )
+      const code = failure instanceof Error ? failure.message : ''
+      // The reloaded card explains this one itself.
+      if (code !== HOUSEHOLD_ERROR.alreadyInHousehold) {
+        setError(
+          code === HOUSEHOLD_ERROR.full
+            ? 'household.invitation.full'
+            : 'household.invitation.failed',
+        )
+      }
       onRefused()
     }
   }
