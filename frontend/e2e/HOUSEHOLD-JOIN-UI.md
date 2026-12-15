@@ -13,7 +13,7 @@ Getting there:
 Answering:
 
 - The page does not warn about the recipes and menus, or counts them wrong; a named household that will be deleted is not mentioned.
-- Accepting lands anywhere but the planner, or the planner still shows the old household's menu, lacks the household pill, or the old recipes are gone.
+- Accepting lands anywhere but the planner, or the planner still shows the old household's menu, the account menu does not name the new household, or the old recipes are gone.
 - Someone who shares a household is offered Accept, or gets no way to their household.
 - Declining leaves the invitation pending or its notice in the planner.
 - Another account sees the invitation instead of the not-available page, or a new account leaving it skips onboarding.

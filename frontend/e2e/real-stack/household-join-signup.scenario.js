@@ -60,7 +60,10 @@ export default async function scenario(helpers) {
 
     await click('Accept')
     await on('/weekly-menu-planner')
-    await wait("document.querySelector('.planner-household-name')?.textContent === 'Casa A'")
+    // The planner shows nothing about the household; the account menu names it.
+    await wait("!!document.querySelector('.header-avatar')")
+    await browser(['click', '.header-avatar'])
+    await wait("document.querySelector('.menu:popover-open .menu-item-detail')?.textContent === 'Casa A'")
     const [{ id }] = await sql`select id from "user" where email = ${email}`
     assert.equal((await householdsForUser(id))[0].name, 'Casa A')
     emit('accepting puts the new account in the household and lands on the planner')

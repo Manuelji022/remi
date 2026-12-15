@@ -34,6 +34,14 @@ export default async function scenario(helpers) {
       await browser(['wait', '1500'])
     }
     const sunday = () => evaluate(`document.querySelector('.day-card[data-day="6"]').textContent`)
+    const sundayHas = (text) =>
+      wait(`!!document.querySelector('.day-card[data-day="6"]')?.textContent.includes(${JSON.stringify(text)})`)
+    // The planner shows nothing about the household; the account menu names it.
+    const menuNames = async (name) => {
+      await browser(['click', '.header-avatar'])
+      await wait(`document.querySelector('.menu:popover-open .menu-item-detail')?.textContent === ${JSON.stringify(name)}`)
+      await browser(['press', 'Escape'])
+    }
     const shoot = async (name, path, ready) => {
       for (const locale of ['en', 'es'])
         for (const [device, size] of Object.entries(sizes)) {
@@ -171,7 +179,8 @@ export default async function scenario(helpers) {
     // Client-side navigation: nothing is reloaded by hand.
     await on('/weekly-menu-planner')
     await plannerReady()
-    await wait("document.querySelector('.planner-household-name')?.textContent === 'Casa A'")
+    await sundayHas('Paella of A')
+    await menuNames('Casa A')
     const planned = await sunday()
     assert(planned.includes('Paella of A') && !planned.includes('Tortilla of B'), planned)
     assert.equal(await banner(), null)
@@ -179,12 +188,12 @@ export default async function scenario(helpers) {
     assert(recipes.includes('Tortilla of B') && recipes.includes('Paella of A'), recipes.join())
     assert.equal(await statusOf(first.id), 'accepted')
     await browser(['screenshot', `${shots}accepted-en-desktop.png`])
-    emit("accepting lands on the planner with the household's menu and pill; B's recipe moved", recipes)
+    emit("accepting lands on the planner with the household's menu, named in the account menu; B's recipe moved", recipes)
     })
 
     // Headless tabs send no focus event of their own.
     await evaluate("window.dispatchEvent(new Event('focus'))")
-    await wait("document.querySelector('.planner-household-name')?.textContent === 'Casa A'")
+    await sundayHas('Paella of A')
     await plannerReady()
     assert.equal(await evaluate("!!document.querySelector('.planner-ai-preview')"), false)
     assert((await sunday()).includes('Paella of A'))
@@ -255,7 +264,8 @@ export default async function scenario(helpers) {
     await generatePreview()
     await ok('acceptHouseholdInvitation', { id: third.id })
     await click('Save menu')
-    await wait("document.querySelector('.planner-household-name')?.textContent === 'Casa A'")
+    await wait("!document.querySelector('.planner-ai-preview')")
+    await sundayHas('Paella of A')
     await browser(['wait', '1500'])
     assert.equal(await evaluate("!!document.querySelector('.planner-ai-preview')"), false)
     assert.deepEqual(await nextWeekOf(casaA.id), theirs)
