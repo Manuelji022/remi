@@ -9,6 +9,7 @@ import { isLandingPath } from '#/features/landing/landing-path'
 const landingSections = [
   { href: '#how-it-works', label: 'landing.navHowItWorks' },
   { href: '#what-you-get', label: 'landing.navWhatYouGet' },
+  { href: '#install', label: 'landing.navInstall' },
   { href: '#faq', label: 'landing.navFaq' },
 ] as const
 

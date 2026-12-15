@@ -5,7 +5,6 @@ import './landing-faq.css'
 // Each answer states what the app does today; check it when that changes.
 const ITEMS = [
   { question: 'landing.faqCostQuestion', answer: 'landing.faqCostAnswer' },
-  { question: 'landing.faqAwayQuestion', answer: 'landing.faqAwayAnswer' },
   {
     question: 'landing.faqRecipesQuestion',
     answer: 'landing.faqRecipesAnswer',
