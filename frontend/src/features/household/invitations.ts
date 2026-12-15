@@ -1,7 +1,9 @@
 import '@tanstack/react-start/server-only'
 
 import { randomUUID } from 'node:crypto'
-import { and, asc, countDistinct, eq, gt, lt, ne } from 'drizzle-orm'
+import { and, asc, countDistinct, eq, gt, lt, ne, sql } from 'drizzle-orm'
+import type { SQL } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/pg-core'
 import { sendHouseholdInvitationEmail } from '#/features/auth/email'
 import { resolveEmailLocale } from '#/features/auth/email-locale'
 import {
@@ -10,12 +12,23 @@ import {
   HOUSEHOLD_INVITATION_DAYS,
   HOUSEHOLD_MEMBER_MAX,
 } from '#/features/household/household'
-import type { HouseholdInvitation } from '#/features/household/household'
-import { HouseholdError, lockOwnHousehold } from '#/features/household/store'
+import type {
+  HouseholdInvitation,
+  ReceivedInvitation,
+} from '#/features/household/household'
+import {
+  HouseholdError,
+  findMembership,
+  lockOrganization,
+  lockOwnHousehold,
+  lockUser,
+} from '#/features/household/store'
+import type { Transaction } from '#/features/household/store'
 import { db, schema } from '#/shared/db'
 import { getLocalizedPath } from '#/shared/i18n/locale'
 
-const { invitation, member, user } = schema
+const { invitation, member, organization, recipe, user, weeklyMenu } = schema
+const invitedBy = alias(user, 'invited_by')
 const DAY_MS = 24 * 60 * 60 * 1000
 
 function pendingIn(householdId: string) {
@@ -174,4 +187,191 @@ export async function cancelInvitation(householdId: string, id: string) {
   if (canceled.length === 0) {
     throw new HouseholdError(HOUSEHOLD_ERROR.invitationNotFound)
   }
+}
+
+// Only invitations sent to the user's own, verified address. Anything else
+// answers exactly like a missing invitation.
+function selectReceived(
+  executor: typeof db | Transaction,
+  userId: string,
+  filter: SQL | undefined,
+) {
+  return executor
+    .select({
+      id: invitation.id,
+      householdId: invitation.organizationId,
+      householdName: organization.name,
+      invitedBy: invitedBy.name,
+      status: invitation.status,
+      expiresAt: invitation.expiresAt,
+    })
+    .from(invitation)
+    .innerJoin(
+      user,
+      and(
+        eq(user.id, userId),
+        eq(user.emailVerified, true),
+        sql`lower(${user.email}) = lower(${invitation.email})`,
+      ),
+    )
+    .innerJoin(organization, eq(organization.id, invitation.organizationId))
+    .innerJoin(invitedBy, eq(invitedBy.id, invitation.inviterId))
+    .where(filter)
+    .orderBy(asc(invitation.createdAt), asc(invitation.id))
+}
+
+async function findReceived(
+  userId: string,
+  id: string,
+  executor: typeof db | Transaction = db,
+) {
+  const rows = await selectReceived(executor, userId, eq(invitation.id, id))
+  const found = rows.at(0)
+  if (!found) throw new HouseholdError(HOUSEHOLD_ERROR.invitationNotFound)
+  return found
+}
+
+function assertOpen(found: { status: string; expiresAt: Date }) {
+  if (found.status !== 'pending') {
+    throw new HouseholdError(HOUSEHOLD_ERROR.invitationClosed)
+  }
+  if (found.expiresAt <= new Date()) {
+    throw new HouseholdError(HOUSEHOLD_ERROR.invitationExpired)
+  }
+}
+
+/** What accepting would move and delete: nothing from a shared household. */
+async function countPersonalData(userId: string) {
+  const rows = await db
+    .select({
+      recipesToMove: db.$count(
+        recipe,
+        eq(recipe.organizationId, organization.id),
+      ),
+      menusToDiscard: db.$count(
+        weeklyMenu,
+        eq(weeklyMenu.organizationId, organization.id),
+      ),
+    })
+    .from(member)
+    .innerJoin(
+      organization,
+      and(
+        eq(organization.id, member.organizationId),
+        eq(organization.kind, 'personal'),
+      ),
+    )
+    .where(eq(member.userId, userId))
+  return rows.at(0) ?? { recipesToMove: 0, menusToDiscard: 0 }
+}
+
+function toReceived(
+  found: Awaited<ReturnType<typeof findReceived>>,
+  counts: Awaited<ReturnType<typeof countPersonalData>>,
+): ReceivedInvitation {
+  return {
+    id: found.id,
+    householdName: found.householdName,
+    invitedBy: found.invitedBy,
+    expiresAt: found.expiresAt.toISOString(),
+    ...counts,
+  }
+}
+
+export async function listInvitationsFor(
+  userId: string,
+): Promise<ReceivedInvitation[]> {
+  const rows = await selectReceived(
+    db,
+    userId,
+    and(eq(invitation.status, 'pending'), gt(invitation.expiresAt, new Date())),
+  )
+  const counts = await countPersonalData(userId)
+  return rows.map((row) => toReceived(row, counts))
+}
+
+export async function readInvitationFor(
+  userId: string,
+  id: string,
+): Promise<ReceivedInvitation> {
+  const found = await findReceived(userId, id)
+  assertOpen(found)
+  return toReceived(found, await countPersonalData(userId))
+}
+
+export async function declineInvitation(userId: string, id: string) {
+  assertOpen(await findReceived(userId, id))
+  const declined = await db
+    .update(invitation)
+    .set({ status: 'rejected' })
+    .where(and(eq(invitation.id, id), eq(invitation.status, 'pending')))
+    .returning({ id: invitation.id })
+  if (declined.length === 0) {
+    throw new HouseholdError(HOUSEHOLD_ERROR.invitationClosed)
+  }
+}
+
+/**
+ * Moves the invitee into the household in one transaction: their recipes go
+ * with them, their weekly menus and personal household are deleted.
+ * Returns the household id.
+ */
+export async function acceptInvitation(userId: string, id: string) {
+  // Answers 404 before any lock, and says which household to lock.
+  const { householdId } = await findReceived(userId, id)
+
+  await db.transaction(async (tx) => {
+    await lockUser(tx, userId)
+    // Every user has a membership: the auth middleware ensures it.
+    const own = (await findMembership(tx, userId))!.organizationId
+    // `update` on the caller's organization also blocks new rows that reference
+    // it, so no recipe can be added between the move and the delete.
+    const kinds = new Map<string, string | undefined>()
+    for (const organizationId of [own, householdId].sort()) {
+      const strength = organizationId === own ? 'update' : 'no key update'
+      const locked = await lockOrganization(tx, organizationId, strength)
+      kinds.set(organizationId, locked?.kind)
+    }
+    // Lock the invitation, then check again: it may have changed meanwhile.
+    await tx
+      .select({ id: invitation.id })
+      .from(invitation)
+      .where(eq(invitation.id, id))
+      .for('update')
+    assertOpen(await findReceived(userId, id, tx))
+    if (kinds.get(own) !== 'personal') {
+      throw new HouseholdError(HOUSEHOLD_ERROR.alreadyInHousehold)
+    }
+    if (kinds.get(householdId) !== 'household') {
+      throw new HouseholdError(HOUSEHOLD_ERROR.invitationClosed)
+    }
+    const members = await tx.$count(
+      member,
+      eq(member.organizationId, householdId),
+    )
+    if (members >= HOUSEHOLD_MEMBER_MAX) {
+      throw new HouseholdError(HOUSEHOLD_ERROR.full)
+    }
+
+    // Menus first: their days reference recipes of the same organization.
+    await tx.delete(weeklyMenu).where(eq(weeklyMenu.organizationId, own))
+    await tx
+      .update(recipe)
+      .set({ organizationId: householdId })
+      .where(eq(recipe.organizationId, own))
+    await tx.delete(organization).where(eq(organization.id, own))
+    await tx.insert(member).values({
+      id: randomUUID(),
+      organizationId: householdId,
+      userId,
+      role: 'member',
+      createdAt: new Date(),
+    })
+    await tx
+      .update(invitation)
+      .set({ status: 'accepted' })
+      .where(eq(invitation.id, id))
+  })
+
+  return householdId
 }
