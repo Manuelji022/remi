@@ -166,9 +166,12 @@ export const recipe = pgTable(
   'recipe',
   {
     id: text('id').primaryKey(),
-    userId: text('user_id')
+    organizationId: text('organization_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    createdByUserId: text('created_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
     name: text('name').notNull(),
     slots: text('slots').array().notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -178,8 +181,11 @@ export const recipe = pgTable(
       .notNull(),
   },
   (table) => [
-    index('recipe_userId_idx').on(table.userId),
-    uniqueIndex('recipe_id_userId_uidx').on(table.id, table.userId),
+    index('recipe_organizationId_idx').on(table.organizationId),
+    uniqueIndex('recipe_id_organizationId_uidx').on(
+      table.id,
+      table.organizationId,
+    ),
     check(
       'recipe_slots_check',
       sql`${table.slots} in (ARRAY['lunch'], ARRAY['dinner'], ARRAY['lunch', 'dinner'], ARRAY['dinner', 'lunch'])`,
@@ -206,9 +212,9 @@ export const weeklyMenu = pgTable(
   'weekly_menu',
   {
     id: text('id').primaryKey(),
-    userId: text('user_id')
+    organizationId: text('organization_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => organization.id, { onDelete: 'cascade' }),
     weekStart: date('week_start', { mode: 'string' }).notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at')
@@ -217,11 +223,14 @@ export const weeklyMenu = pgTable(
       .notNull(),
   },
   (table) => [
-    uniqueIndex('weeklyMenu_userId_weekStart_uidx').on(
-      table.userId,
+    uniqueIndex('weeklyMenu_organizationId_weekStart_uidx').on(
+      table.organizationId,
       table.weekStart,
     ),
-    uniqueIndex('weeklyMenu_id_userId_uidx').on(table.id, table.userId),
+    uniqueIndex('weeklyMenu_id_organizationId_uidx').on(
+      table.id,
+      table.organizationId,
+    ),
   ],
 )
 
@@ -230,7 +239,7 @@ export const weeklyMenuDay = pgTable(
   {
     id: text('id').primaryKey(),
     weeklyMenuId: text('weekly_menu_id').notNull(),
-    userId: text('user_id').notNull(),
+    organizationId: text('organization_id').notNull(),
     day: text('day').notNull(),
     context: text('context'),
     scope: text('scope').notNull(),
@@ -247,19 +256,19 @@ export const weeklyMenuDay = pgTable(
       table.day,
     ),
     foreignKey({
-      name: 'weeklyMenuDay_menuId_userId_fk',
-      columns: [table.weeklyMenuId, table.userId],
-      foreignColumns: [weeklyMenu.id, weeklyMenu.userId],
+      name: 'weeklyMenuDay_menuId_organizationId_fk',
+      columns: [table.weeklyMenuId, table.organizationId],
+      foreignColumns: [weeklyMenu.id, weeklyMenu.organizationId],
     }).onDelete('cascade'),
     foreignKey({
-      name: 'weeklyMenuDay_lunchRecipeId_userId_fk',
-      columns: [table.lunchRecipeId, table.userId],
-      foreignColumns: [recipe.id, recipe.userId],
+      name: 'weeklyMenuDay_lunchRecipeId_organizationId_fk',
+      columns: [table.lunchRecipeId, table.organizationId],
+      foreignColumns: [recipe.id, recipe.organizationId],
     }),
     foreignKey({
-      name: 'weeklyMenuDay_dinnerRecipeId_userId_fk',
-      columns: [table.dinnerRecipeId, table.userId],
-      foreignColumns: [recipe.id, recipe.userId],
+      name: 'weeklyMenuDay_dinnerRecipeId_organizationId_fk',
+      columns: [table.dinnerRecipeId, table.organizationId],
+      foreignColumns: [recipe.id, recipe.organizationId],
     }),
     check(
       'weeklyMenuDay_day_check',
@@ -282,8 +291,7 @@ export const userRelations = relations(user, ({ many, one }) => ({
   twoFactors: many(twoFactor),
   member: one(member),
   invitations: many(invitation),
-  recipes: many(recipe),
-  weeklyMenus: many(weeklyMenu),
+  createdRecipes: many(recipe),
 }))
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -310,6 +318,8 @@ export const twoFactorRelations = relations(twoFactor, ({ one }) => ({
 export const organizationRelations = relations(organization, ({ many }) => ({
   members: many(member),
   invitations: many(invitation),
+  recipes: many(recipe),
+  weeklyMenus: many(weeklyMenu),
 }))
 
 export const memberRelations = relations(member, ({ one }) => ({
@@ -335,8 +345,12 @@ export const invitationRelations = relations(invitation, ({ one }) => ({
 }))
 
 export const recipeRelations = relations(recipe, ({ one, many }) => ({
-  user: one(user, {
-    fields: [recipe.userId],
+  organization: one(organization, {
+    fields: [recipe.organizationId],
+    references: [organization.id],
+  }),
+  createdBy: one(user, {
+    fields: [recipe.createdByUserId],
     references: [user.id],
   }),
   ingredients: many(recipeIngredient),
@@ -353,16 +367,16 @@ export const recipeIngredientRelations = relations(
 )
 
 export const weeklyMenuRelations = relations(weeklyMenu, ({ one, many }) => ({
-  user: one(user, {
-    fields: [weeklyMenu.userId],
-    references: [user.id],
+  organization: one(organization, {
+    fields: [weeklyMenu.organizationId],
+    references: [organization.id],
   }),
   days: many(weeklyMenuDay),
 }))
 
 export const weeklyMenuDayRelations = relations(weeklyMenuDay, ({ one }) => ({
   weeklyMenu: one(weeklyMenu, {
-    fields: [weeklyMenuDay.weeklyMenuId],
-    references: [weeklyMenu.id],
+    fields: [weeklyMenuDay.weeklyMenuId, weeklyMenuDay.organizationId],
+    references: [weeklyMenu.id, weeklyMenu.organizationId],
   }),
 }))

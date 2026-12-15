@@ -92,6 +92,13 @@
       "when": 1797285824414,
       "tag": "0012_household_personal",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797288870991,
+      "tag": "0013_household_ownership",
+      "breakpoints": true
     }
   ]
 }

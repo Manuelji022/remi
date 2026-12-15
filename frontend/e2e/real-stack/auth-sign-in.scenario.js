@@ -96,7 +96,11 @@ export default async function scenario({ assert, browser, click, evaluate, wait,
     emit('a remembered browser signs in again without a code after logout')
 
     const [{ id }] = await sql`select id from "user" where email = ${email}`
-    await sql`insert into recipe (id, user_id, name, slots) values ('auth-test-recipe', ${id}, 'Synthetic recipe', ARRAY['lunch']::text[])`
+    const inserted = await sql`
+      insert into recipe (id, organization_id, created_by_user_id, name, slots)
+      select 'auth-test-recipe', organization_id, user_id, 'Synthetic recipe', ARRAY['lunch']::text[]
+      from member where user_id = ${id}`
+    assert.equal(inserted.count, 1)
     await open('/es/auth-complete')
     await on('/es/weekly-menu-planner')
     emit('post-OAuth route sends an authenticated account with recipes to the localized planner')

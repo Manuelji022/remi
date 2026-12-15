@@ -1,6 +1,9 @@
+import { eq } from 'drizzle-orm'
 import { createMiddleware } from '@tanstack/react-start'
 import { getRequest, setResponseStatus } from '@tanstack/react-start/server'
 import { auth } from '#/features/auth/auth'
+import { ensurePersonalHousehold } from '#/features/household/store'
+import { db, schema } from '#/shared/db'
 
 export const authMiddleware = createMiddleware({ type: 'function' }).server(
   async ({ next }) => {
@@ -13,6 +16,15 @@ export const authMiddleware = createMiddleware({ type: 'function' }).server(
       throw new Error('Unauthorized')
     }
 
-    return next({ context: { userId: session.user.id } })
+    const userId = session.user.id
+    const memberships = await db
+      .select({ householdId: schema.member.organizationId })
+      .from(schema.member)
+      .where(eq(schema.member.userId, userId))
+    const householdId =
+      memberships.at(0)?.householdId ??
+      (await ensurePersonalHousehold(userId, session.user.name))
+
+    return next({ context: { userId, householdId } })
   },
 )

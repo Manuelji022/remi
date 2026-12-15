@@ -13,56 +13,52 @@ assert.equal(process.env.AI_WEEKLY_MENU_MOCK, 'true')
 const sql = postgres(url, { max: 1 })
 const [, , mode, cookiePath, artifact] = process.argv
 const userId = 'real-stack-user'
+const { auth } = await import('#/features/auth/auth')
+const { db } = await import('#/shared/db')
+const ctx = await auth.$context
+async function signedCookie(id: string) {
+  // Same terminal state as two-factor/verify-two-factor.valid().
+  const session = await ctx.internalAdapter.createSession(id, false)
+  assert(session)
+  const signature = createHmac('sha256', ctx.secret)
+    .update(session.token)
+    .digest('base64')
+  return `${ctx.authCookies.sessionToken.name}=${encodeURIComponent(`${session.token}.${signature}`)}`
+}
+
 try {
   if (mode === 'seed') {
-    const { auth } = await import('#/features/auth/auth')
-    const { db } = await import('#/shared/db')
-    try {
-      const ctx = await auth.$context
-      const user = await ctx.internalAdapter.createUser(
-        {
-          id: userId,
-          name: 'Synthetic E2E',
-          email: 'real-stack@example.invalid',
-          emailVerified: true,
-          twoFactorEnabled: true,
-        },
-        { method: 'admin' },
-      )
-      assert.equal(user.id, userId)
-      // Same terminal state as two-factor/verify-two-factor.valid(): createSession
-      // followed by setSessionCookie. No pending challenge or trust-device cookie.
-      const session = await ctx.internalAdapter.createSession(user.id, false)
-      assert(session)
-      const signature = createHmac('sha256', ctx.secret)
-        .update(session.token)
-        .digest('base64')
-      const cookie = `${ctx.authCookies.sessionToken.name}=${encodeURIComponent(`${session.token}.${signature}`)}`
-      await writeFile(cookiePath, JSON.stringify({ cookie, userId }), {
+    // Keep the synthetic household stable across runs so generation is repeatable.
+    const householdId = 'real-stack-household'
+    await sql`insert into "user" (id,name,email,email_verified,two_factor_enabled) values (${userId},'Synthetic E2E','real-stack@example.invalid',true,true)`
+    await sql`insert into organization (id,name,slug,created_at) values (${householdId},'Synthetic E2E',${householdId},now())`
+    await sql`insert into member (id,user_id,organization_id,role,created_at) values ('real-stack-member',${userId},${householdId},'owner',now())`
+    await writeFile(
+      cookiePath,
+      JSON.stringify({ cookie: await signedCookie(userId), userId }),
+      {
         mode: 0o600,
-      })
-      // 0005 targets manueljialt@gmail.com and skips a fresh database. Seed ours.
-      for (const slot of ['lunch', 'dinner']) {
-        await sql`insert into recipe (id,user_id,name,slots) values (${`e2e-${slot}`},${userId},${`Synthetic ${slot}`},ARRAY[${slot}]::text[])`
-      }
-      const { entries } = JSON.parse(
-        await readFile(
-          new URL('../../drizzle/meta/_journal.json', import.meta.url),
-          'utf8',
-        ),
-      ) as { entries: unknown[] }
-      assert.equal(
-        (await sql`select * from drizzle.__drizzle_migrations`).length,
-        entries.length,
-      )
-      await sql`select * from weekly_menu limit 0`
-      await sql`select * from weekly_menu_day limit 0`
-      console.log(
-        'PASS all migrations, synthetic recipes, post-2FA session seeded',
-      )
-    } finally {
-      await db.$client.end()
+      },
+    )
+    // 0005 targets manueljialt@gmail.com and skips a fresh database. Seed ours.
+    for (const slot of ['lunch', 'dinner']) {
+      await sql`insert into recipe (id,organization_id,created_by_user_id,name,slots) values (${`e2e-${slot}`},${householdId},${userId},${`Synthetic ${slot}`},ARRAY[${slot}]::text[])`
     }
+    const { entries } = JSON.parse(
+      await readFile(
+        new URL('../../drizzle/meta/_journal.json', import.meta.url),
+        'utf8',
+      ),
+    ) as { entries: unknown[] }
+    assert.equal(
+      (await sql`select * from drizzle.__drizzle_migrations`).length,
+      entries.length,
+    )
+    await sql`select * from weekly_menu limit 0`
+    await sql`select * from weekly_menu_day limit 0`
+    console.log(
+      'PASS all migrations, synthetic recipes, post-2FA session seeded',
+    )
   } else {
     const { cookie } = JSON.parse(await readFile(cookiePath, 'utf8'))
     const authUrl = process.env.BETTER_AUTH_URL
@@ -130,6 +126,19 @@ try {
     const wait = (condition: string) => browser(['wait', '--fn', condition])
     const click = (name: string) =>
       browser(['find', 'role', 'button', 'click', '--name', name, '--exact'])
+    const useSession = async (id: string) => {
+      const sessionCookie = id === userId ? cookie : await signedCookie(id)
+      const separator = sessionCookie.indexOf('=')
+      await browser([
+        'cookies',
+        'set',
+        sessionCookie.slice(0, separator),
+        sessionCookie.slice(separator + 1),
+        '--url',
+        base,
+        '--httpOnly',
+      ])
+    }
     const browserState = { loaded: false }
     const open = async (
       mock: string | undefined,
@@ -147,15 +156,7 @@ try {
           )
         }
         emit('browser rejects public hostname and public IP probes')
-        await browser([
-          'cookies',
-          'set',
-          cookie.split('=')[0],
-          cookie.slice(cookie.indexOf('=') + 1),
-          '--url',
-          base,
-          '--httpOnly',
-        ])
+        await useSession(userId)
         await browser(['set', 'viewport', '1440', '1200'])
         await browser(['open', pageUrl])
         browserState.loaded = true
@@ -215,9 +216,12 @@ try {
         await sql`delete from "user" where id=${otherUserId}`
       }
     }
+    const householdId = (
+      await sql`select organization_id from member where user_id=${userId}`
+    )[0].organization_id
     const saved = async () =>
       Array.from(
-        await sql`select m.week_start::text, d.day,d.context,d.scope,d.lunch_recipe_id,d.dinner_recipe_id from weekly_menu m join weekly_menu_day d on d.weekly_menu_id=m.id where m.user_id=${userId} order by d.day`,
+        await sql`select m.week_start::text, d.day,d.context,d.scope,d.lunch_recipe_id,d.dinner_recipe_id from weekly_menu m join weekly_menu_day d on d.weekly_menu_id=m.id where m.organization_id=${householdId} order by d.day`,
       )
     const householdsForUser = async (id: string) =>
       Array.from(
@@ -232,17 +236,17 @@ try {
     }
     // Seed ample, owned, slot-specific alternatives.
     const seedDeterministicFixture = async () => {
-      await sql`delete from weekly_menu where user_id=${userId}`
-      await sql`delete from recipe where user_id=${userId}`
+      await sql`delete from weekly_menu where organization_id=${householdId}`
+      await sql`delete from recipe where organization_id=${householdId}`
       for (const slot of ['lunch', 'dinner'])
         for (let i = 0; i < 9; i++) {
           const id = `det-${slot}-${i}`
-          await sql`insert into recipe (id,user_id,name,slots) values (${id},${userId},${`Deterministic ${slot} ${i}`},ARRAY[${slot}]::text[])`
+          await sql`insert into recipe (id,organization_id,created_by_user_id,name,slots) values (${id},${householdId},${userId},${`Deterministic ${slot} ${i}`},ARRAY[${slot}]::text[])`
         }
       const current = new Date()
       current.setUTCDate(current.getUTCDate() - ((current.getUTCDay() + 6) % 7))
       const weekStart = current.toISOString().slice(0, 10)
-      await sql`insert into weekly_menu (id,user_id,week_start) values ('det-history',${userId},${weekStart})`
+      await sql`insert into weekly_menu (id,organization_id,week_start) values ('det-history',${householdId},${weekStart})`
       // A saved week is only readable with all seven days, as the app writes it.
       for (const day of [
         'Monday',
@@ -254,12 +258,12 @@ try {
         'Sunday',
       ]) {
         const monday = day === 'Monday'
-        await sql`insert into weekly_menu_day (id,weekly_menu_id,user_id,day,context,scope,lunch_recipe_id,dinner_recipe_id) values (${`det-history-${day}`},'det-history',${userId},${day},null,'both',${monday ? 'det-lunch-0' : null},${monday ? 'det-dinner-0' : null})`
+        await sql`insert into weekly_menu_day (id,weekly_menu_id,organization_id,day,context,scope,lunch_recipe_id,dinner_recipe_id) values (${`det-history-${day}`},'det-history',${householdId},${day},null,'both',${monday ? 'det-lunch-0' : null},${monday ? 'det-dinner-0' : null})`
       }
       return {
         historyRecipeIds: ['det-lunch-0', 'det-dinner-0'],
         catalog: Array.from(
-          await sql`select id,slots from recipe where user_id=${userId} order by id`,
+          await sql`select id,slots from recipe where organization_id=${householdId} order by id`,
         ),
       }
     }
@@ -267,11 +271,11 @@ try {
     const seedRecipes = async (
       names: Record<'lunch' | 'dinner', readonly string[]>,
     ) => {
-      await sql`delete from weekly_menu where user_id=${userId}`
-      await sql`delete from recipe where user_id=${userId}`
+      await sql`delete from weekly_menu where organization_id=${householdId}`
+      await sql`delete from recipe where organization_id=${householdId}`
       for (const slot of ['lunch', 'dinner'] as const)
         for (const [i, name] of names[slot].entries())
-          await sql`insert into recipe (id,user_id,name,slots) values (${`named-${slot}-${i}`},${userId},${name},ARRAY[${slot}]::text[])`
+          await sql`insert into recipe (id,organization_id,created_by_user_id,name,slots) values (${`named-${slot}-${i}`},${householdId},${userId},${name},ARRAY[${slot}]::text[])`
     }
     try {
       emit(
@@ -306,6 +310,9 @@ try {
         wait,
         click,
         open,
+        sql,
+        userId,
+        useSession,
         saved,
         householdsForUser,
         insertMembership,
@@ -351,5 +358,5 @@ try {
     }
   }
 } finally {
-  await sql.end()
+  await Promise.all([sql.end(), db.$client.end()])
 }
