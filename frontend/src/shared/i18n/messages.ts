@@ -162,6 +162,33 @@ export const messages = {
     'household.saveError': "We couldn't save the name. Please try again.",
     'household.members': 'Members',
     'household.owner': 'Owner',
+    'household.invite.title': 'Invite',
+    'household.invite.copy':
+      'They get an email with a link to join. It works for {count} days.',
+    'household.invite.email': 'Email address',
+    'household.invite.send': 'Send invitation',
+    'household.invite.invalidEmail': 'Enter a valid email address.',
+    'household.invite.sent': 'Invitation sent.',
+    'household.invite.pending': 'Pending invitations',
+    'household.invite.expires.one': 'Expires in {count} day',
+    'household.invite.expires.other': 'Expires in {count} days',
+    'household.invite.invitedBy': 'Invited by {name}',
+    'household.invite.cancelLabel': 'Cancel invitation to {email}',
+    'household.invite.cancelled': 'Invitation cancelled.',
+    'household.invite.cancelError': "Couldn't cancel the invitation.",
+    'household.invite.loadError': "We couldn't load the pending invitations.",
+    'household.invite.alreadyMember':
+      'That person is already a member of this household.',
+    'household.invite.full':
+      'Your household is full. It holds up to 8 people, counting pending invitations.',
+    'household.invite.rateLimited':
+      'Your household has reached its limit of 10 invitations in 24 hours. Try again later.',
+    'household.invite.emailNotVerified':
+      'To invite people, sign in with email and password, or with a Gmail or Google Workspace account.',
+    'household.invite.emailFailed':
+      "We couldn't send the email. Please try again.",
+    'household.invite.failed':
+      "We couldn't send the invitation. Please try again.",
     'common.loading': 'Loading',
     'common.skip': 'Skip to content',
     'common.cancel': 'Cancel',
@@ -779,6 +806,34 @@ export const messages = {
     'household.saveError': 'No se pudo guardar el nombre. Inténtalo de nuevo.',
     'household.members': 'Miembros',
     'household.owner': 'Propietario',
+    'household.invite.title': 'Invitar',
+    'household.invite.copy':
+      'Recibirá un correo con un enlace para unirse. Funciona durante {count} días.',
+    'household.invite.email': 'Correo electrónico',
+    'household.invite.send': 'Enviar invitación',
+    'household.invite.invalidEmail': 'Escribe un correo válido.',
+    'household.invite.sent': 'Invitación enviada.',
+    'household.invite.pending': 'Invitaciones pendientes',
+    'household.invite.expires.one': 'Caduca en {count} día',
+    'household.invite.expires.other': 'Caduca en {count} días',
+    'household.invite.invitedBy': 'Invitó {name}',
+    'household.invite.cancelLabel': 'Cancelar la invitación a {email}',
+    'household.invite.cancelled': 'Invitación cancelada.',
+    'household.invite.cancelError': 'No se pudo cancelar la invitación.',
+    'household.invite.loadError':
+      'No pudimos cargar las invitaciones pendientes.',
+    'household.invite.alreadyMember':
+      'Esa persona ya es miembro de este hogar.',
+    'household.invite.full':
+      'Tu hogar está completo. Caben 8 personas, contando las invitaciones pendientes.',
+    'household.invite.rateLimited':
+      'Tu hogar ha llegado al límite de 10 invitaciones en 24 horas. Inténtalo más tarde.',
+    'household.invite.emailNotVerified':
+      'Para invitar, inicia sesión con correo y contraseña o con una cuenta de Gmail o Google Workspace.',
+    'household.invite.emailFailed':
+      'No pudimos enviar el correo. Inténtalo de nuevo.',
+    'household.invite.failed':
+      'No pudimos enviar la invitación. Inténtalo de nuevo.',
     'common.loading': 'Cargando',
     'common.skip': 'Saltar al contenido',
     'common.cancel': 'Cancelar',
