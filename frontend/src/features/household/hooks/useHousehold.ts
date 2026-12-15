@@ -52,19 +52,30 @@ export function useHousehold({ userId }: { userId: string }) {
     }
   }
 
-  /** Leaving or removing. Resolves null once done, or the error's code; the
-   *  reload then shows what is true now. */
-  async function changeMembers(request: () => Promise<Household>) {
+  /** Leaving or removing. Resolves null once done, or the error's code.
+   *  `isDone` tells from a fresh read that it had already happened elsewhere. */
+  async function changeMembers(
+    request: () => Promise<Household>,
+    isDone: (code: string, current: Household) => boolean,
+  ) {
     clearSaveError()
+    let next: Household
+    let failure: string | null = null
     try {
-      const changed = await request()
-      latestLoad.current += 1
-      setHousehold(changed)
-      return null
+      next = await request()
     } catch (error) {
-      reload()
-      return error instanceof Error ? error.message : ''
+      failure = error instanceof Error ? error.message : ''
+      try {
+        next = await getHousehold()
+      } catch {
+        reload()
+        return failure
+      }
+      if (isDone(failure, next)) failure = null
     }
+    latestLoad.current += 1
+    setHousehold(next)
+    return failure
   }
 
   return {
@@ -75,10 +86,16 @@ export function useHousehold({ userId }: { userId: string }) {
     reload,
     create: (name: string) => save(() => createHousehold({ data: { name } })),
     rename: (name: string) => save(() => renameHousehold({ data: { name } })),
-    leave: () => changeMembers(() => leaveHousehold()),
+    leave: () =>
+      changeMembers(
+        () => leaveHousehold(),
+        // Removed meanwhile: already in a personal household.
+        (_code, current) => current.kind === 'personal',
+      ),
     removeMember: (memberId: string) =>
-      changeMembers(() =>
-        removeHouseholdMember({ data: { userId: memberId } }),
+      changeMembers(
+        () => removeHouseholdMember({ data: { userId: memberId } }),
+        (code) => code === HOUSEHOLD_ERROR.memberNotFound,
       ),
   }
 }

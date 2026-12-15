@@ -166,7 +166,7 @@ export const messages = {
     'household.removeLabel': 'Remove {name}',
     'household.removeTitle': 'Remove {name}?',
     'household.removeBody':
-      "They keep their account but lose access to this household's recipes and menus.",
+      "They keep their account but lose access to this household's recipes and menus, including the ones they added.",
     'household.removeConfirm': 'Remove member',
     'household.removed': '{name} was removed.',
     'household.removeFailed':
@@ -174,7 +174,7 @@ export const messages = {
     'household.leave': 'Leave household',
     'household.leaveTitle': 'Leave {name}?',
     'household.leaveBody':
-      "You keep your account but lose access to this household's recipes and menus.",
+      "You keep your account but lose access to this household's recipes and menus, including the ones you added.",
     'household.left': 'You left {name}.',
     'household.ownerCannotLeave':
       "The owner can't leave while other people are in the household.",
@@ -858,7 +858,7 @@ export const messages = {
     'household.removeLabel': 'Quitar a {name}',
     'household.removeTitle': '¿Quitar a {name}?',
     'household.removeBody':
-      'Conservará su cuenta, pero dejará de ver las recetas y los menús de este hogar.',
+      'Conservará su cuenta, pero dejará de ver las recetas y los menús de este hogar, incluidas las que haya añadido.',
     'household.removeConfirm': 'Quitar miembro',
     'household.removed': 'Has quitado a {name}.',
     'household.removeFailed':
@@ -866,7 +866,7 @@ export const messages = {
     'household.leave': 'Salir del hogar',
     'household.leaveTitle': '¿Salir de {name}?',
     'household.leaveBody':
-      'Conservarás tu cuenta, pero dejarás de ver las recetas y los menús de este hogar.',
+      'Conservarás tu cuenta, pero dejarás de ver las recetas y los menús de este hogar, incluidas las que hayas añadido.',
     'household.left': 'Has salido de {name}.',
     'household.ownerCannotLeave':
       'El propietario no puede salir mientras haya otras personas en el hogar.',

@@ -20,8 +20,10 @@ const INVITE_ERRORS: Partial<Record<string, MessageKey>> = {
 const errorCode = (error: unknown) =>
   error instanceof Error ? error.message : ''
 
-/** The household's pending invitations, and the actions on them. */
-export function useHouseholdInvitations() {
+/** The household's pending invitations, and the actions on them. A departing
+ *  member's invitations are cancelled, so they are read again when
+ *  `memberCount` changes. */
+export function useHouseholdInvitations(memberCount: number) {
   const { locale } = useI18n()
   const [invitations, setInvitations] = useState<HouseholdInvitation[]>([])
   const [loadFailed, setLoadFailed] = useState(false)
@@ -41,7 +43,7 @@ export function useHouseholdInvitations() {
       .catch(() => {
         if (load === latestLoad.current) setLoadFailed(true)
       })
-  }, [attempt])
+  }, [attempt, memberCount])
 
   const reload = () => setAttempt((current) => current + 1)
 

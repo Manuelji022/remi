@@ -72,8 +72,7 @@ export function HouseholdDetails({
         onLeave={onLeave}
         onRemove={onRemove}
       />
-      {/* A departing member's invitations are cancelled: read them again. */}
-      <HouseholdInvites key={household.members.length} />
+      <HouseholdInvites memberCount={household.members.length} />
     </>
   )
 }

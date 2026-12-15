@@ -18,7 +18,7 @@ export default async function scenario(helpers) {
   const inDialog = (name) =>
     browser(['find', 'role', 'button', 'click', '--name', name, '--exact'])
   const names = () =>
-    evaluate("[...document.querySelectorAll('.household-member-name')].map((n) => n.textContent)")
+    evaluate("[...document.querySelectorAll('[aria-labelledby=household-members] .household-member-name')].map((n) => n.textContent)")
   const members = async () =>
     (await sql`select user_id from member where organization_id = ${household.id}`).map((row) => row.user_id).sort()
   const plannerReady = async () => {
@@ -92,7 +92,7 @@ export default async function scenario(helpers) {
   await visit('/household')
   await heading('Casa A')
   await click('Leave household')
-  assert((await dialog()).includes("lose access to this household's recipes and menus"))
+  assert((await dialog()).includes("lose access to this household's recipes and menus, including the ones you added."))
   await click('Cancel')
   await wait("!document.querySelector('dialog[open]')")
   assert.equal((await members()).length, 3)
@@ -131,6 +131,8 @@ export default async function scenario(helpers) {
   await wait("!document.querySelector('dialog[open]')")
   assert.equal(await evaluate("document.activeElement?.getAttribute('aria-label')"), 'Remove Member C')
   assert.equal((await members()).length, 2)
+  const email = () => evaluate("document.querySelector('[name=inviteEmail]').value")
+  await browser(['find', 'label', 'Email address', 'fill', 'half-typed@'])
   await click('Remove Member C')
   assert((await dialog()).includes('Remove Member C?'))
   await inDialog('Remove member')
@@ -139,5 +141,35 @@ export default async function scenario(helpers) {
   assert.deepEqual(await names(), ['Synthetic E2E'])
   assert.deepEqual(await members(), [userId])
   await wait("!document.querySelector('[aria-labelledby=household-pending]')")
-  emit('the owner removes a member through the dialog; their pending invitation goes too')
+  assert.equal(await email(), 'half-typed@')
+  emit('the owner removes a member through the dialog; their pending invitation goes too and the typed address stays')
+
+  // Gone before the owner confirms.
+  const join = async (id, name) => {
+    await sql`insert into "user" (id, name, email, email_verified) values (${id}, ${name}, ${`${id}@example.invalid`}, true)`
+    await sql`insert into member (id, user_id, organization_id, role, created_at) values (${`m-${id}`}, ${id}, ${household.id}, 'member', now())`
+  }
+  await join('leave-d', 'Member D')
+  await visit('/household')
+  await heading('Casa A')
+  await click('Remove Member D')
+  await sql`delete from member where id = 'm-leave-d'`
+  await inDialog('Remove member')
+  await toast('Member D was removed.')
+  assert.deepEqual(await names(), ['Synthetic E2E'])
+  assert.equal(await evaluate("!!document.querySelector('main [role=alert]')"), false)
+  emit('removing someone who already left succeeds and refreshes')
+
+  // Removed by the owner while their page is open.
+  await join('leave-e', 'Member E')
+  await selectUser('leave-e')
+  await visit('/household')
+  await heading('Casa A')
+  await click('Leave household')
+  await sql`delete from member where id = 'm-leave-e'`
+  await inDialog('Leave household')
+  await toast('You left Casa A.')
+  await heading('Create your household')
+  assert.equal(await evaluate('document.activeElement?.id'), 'main')
+  emit('leaving after being removed counts as having left')
 }

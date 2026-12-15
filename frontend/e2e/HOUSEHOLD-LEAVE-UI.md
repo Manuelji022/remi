@@ -7,6 +7,8 @@
 - After leaving, the page or the planner still shows the old household's name, menu or recipes.
 - A removed member stays listed, their sent invitations stay listed, or the focus is lost.
 - A refused leave shows no copy or the raw code.
+- Leaving after being removed elsewhere fails silently; removing someone who already left reports an error.
+- Removing a member empties a half-typed invitation address.
 - The dialog or the member list overflows a 375px screen.
 
 ## Run
