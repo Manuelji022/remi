@@ -20,11 +20,11 @@ import { useHouseholdInvitations } from '../hooks/useHouseholdInvitations'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-export function HouseholdInvites() {
+export function HouseholdInvites({ memberCount }: { memberCount: number }) {
   const { t } = useI18n()
   const toast = useToast()
   const { invitations, loadFailed, reload, invite, cancel } =
-    useHouseholdInvitations()
+    useHouseholdInvitations(memberCount)
   const inputRef = useRef<HTMLInputElement>(null)
   const pendingTitleRef = useRef<HTMLHeadingElement>(null)
   const [email, setEmail] = useState('')

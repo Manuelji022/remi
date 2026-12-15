@@ -121,6 +121,17 @@
     flex: none;
   }
 
+  .household-member-end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-2);
+  }
+
+  .household-leave {
+    margin-block-start: var(--spacing-3);
+  }
+
   .household-member-identity {
     display: flex;
     flex-direction: column;
