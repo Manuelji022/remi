@@ -129,6 +129,61 @@
     padding-inline-start: var(--spacing-3);
   }
 
+  /* The saved recipes come in one after another, the gaps closing. */
+  @media (prefers-reduced-motion: no-preference) {
+    .intro-chip {
+      animation: intro-chip-in 240ms var(--ease-out) backwards;
+    }
+
+    .intro-chip:nth-child(2) {
+      animation-delay: 50ms;
+    }
+
+    .intro-chip:nth-child(3) {
+      animation-delay: 90ms;
+    }
+
+    .intro-chip:nth-child(4) {
+      animation-delay: 125ms;
+    }
+
+    .intro-chip:nth-child(5) {
+      animation-delay: 155ms;
+    }
+
+    .intro-chip:nth-child(6) {
+      animation-delay: 180ms;
+    }
+
+    .intro-chip:nth-child(7) {
+      animation-delay: 200ms;
+    }
+
+    /* The "more" chip past the eighth keeps the last delay. */
+    .intro-chip:nth-child(n + 8) {
+      animation-delay: 220ms;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .intro-chips {
+      animation: intro-chips-fade var(--duration-fade) var(--ease-out) backwards;
+    }
+  }
+
+  @keyframes intro-chip-in {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+
+  @keyframes intro-chips-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
   .intro-chip-lunch::before,
   .intro-chip-dinner::before,
   .intro-chip-both::before {
