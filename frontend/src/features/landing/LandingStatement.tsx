@@ -12,7 +12,6 @@ export function LandingStatement() {
           {t('landing.statementPop')}
         </span>
       </p>
-      <p className="landing-statement-copy">{t('landing.statementCopy')}</p>
     </section>
   )
 }
