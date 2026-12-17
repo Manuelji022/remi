@@ -58,7 +58,7 @@
     -webkit-touch-callout: none;
   }
 
-  /* Unlike the compact auth-footer control, this already fills the tap target. */
+  /* Unlike the footer control, this already fills the tap target. */
   .header-auth .language-link::after {
     content: none;
   }

@@ -1,4 +1,4 @@
-/* Interface language switch, in the header and in the compact auth footer. */
+/* Interface language switch, in the header and in the footer. */
 @layer components {
   /* Looks 32 tall (Paper), taps 44 tall. */
   .language-link {

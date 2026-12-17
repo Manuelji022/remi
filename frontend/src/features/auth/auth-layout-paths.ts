@@ -1,6 +1,6 @@
 import { getLocalizedPath } from '#/shared/i18n'
 
-/** Routes drawn with `AuthLayout`: it has its own header, and the footer is compact. */
+/** Routes drawn with `AuthLayout`: it has its own header instead of the site one. */
 const AUTH_LAYOUT_PATHS = new Set([
   '/login',
   '/signup',

@@ -131,8 +131,6 @@ export const messages = {
     'auth.alreadyHaveAccount': 'Already have an account?',
     'footer.navLabel': 'Footer',
     'footer.legal': '© {year} Remi · One less thing to think about.',
-    'footer.legalCompact':
-      '© {year} Remi · Good food, one less thing to think about.',
     'nav.weeklyMenu': 'Weekly menu',
     'nav.home': 'Remi, home',
     'nav.account': 'Account menu',
@@ -823,8 +821,6 @@ export const messages = {
     'auth.alreadyHaveAccount': '¿Ya tienes cuenta?',
     'footer.navLabel': 'Pie de página',
     'footer.legal': '© {year} Remi · Una cosa menos en la que pensar.',
-    'footer.legalCompact':
-      '© {year} Remi · Buena comida, una cosa menos en la que pensar.',
     'nav.weeklyMenu': 'Menú semanal',
     'nav.home': 'Remi, inicio',
     'nav.account': 'Menú de la cuenta',
