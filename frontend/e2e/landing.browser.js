@@ -242,8 +242,8 @@ const sections = [
       return [
         check(`${text('.header-logo')} === 'remi'`, 'wordmark is remi'),
         check(
-          `${shown(languageLink)} && ${$(languageLink)}.hreflang === '${alternate}' && ${href(languageLink)} === '${prefixOf(alternate) || '/'}' && !${$('.site-footer a[hreflang]')}`,
-          'interface language link lives next to the account controls, not in the footer',
+          `${shown(languageLink)} && ${$(languageLink)}.hreflang === '${alternate}' && ${href(languageLink)} === '${prefixOf(alternate) || '/'}'`,
+          'interface language link lives next to the account controls',
         ),
         check(
           `${$('.site-header[data-landing]')} && ${text('.header-login')} === '${nav.login}' && ${href('.header-login')} === '${prefixOf(locale)}/login'`,

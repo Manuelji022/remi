@@ -16,8 +16,8 @@ own section to this list and to `landing.browser.js`.
 ## Header (nav)
 
 - The landing wordmark is not `remi`.
-- The interface language link is missing next to the account controls, still
-  appears in the landing footer, or does not switch between `/` and `/es`.
+- The interface language link is missing next to the account controls, or
+  does not switch between `/` and `/es`.
 - Signed out on the landing page, the header shows the generic "Sign up"
   instead of "Log in" + "Create account", or shows only one of them on phone.
 - "Log in" does not go to `/login`, or "Create account" does not go to

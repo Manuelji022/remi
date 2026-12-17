@@ -5,13 +5,7 @@ import { LocalizedLink, getLocaleFromPathname, useI18n } from '#/shared/i18n'
 import { hasAuthLayout } from '#/features/auth/auth-layout-paths'
 import { isOnboardingPath } from '#/features/onboarding/onboarding-path'
 import { isLandingPath } from '#/features/landing/landing-path'
-
-const landingSections = [
-  { href: '#how-it-works', label: 'landing.navHowItWorks' },
-  { href: '#what-you-get', label: 'landing.navWhatYouGet' },
-  { href: '#install', label: 'landing.navInstall' },
-  { href: '#faq', label: 'landing.navFaq' },
-] as const
+import { landingSections } from '#/features/landing/landing-sections'
 
 export function Header() {
   const { t } = useI18n()
@@ -41,12 +35,12 @@ export function Header() {
             aria-label={t('landing.navSections')}
             className="header-sections"
           >
-            {landingSections.map(({ href, label }) => (
+            {landingSections.map(({ hash, label }) => (
               // A bare hash would resolve against the pending address.
               <a
                 className="header-section-link"
-                href={`${pathname}${searchStr}${href}`}
-                key={href}
+                href={`${pathname}${searchStr}#${hash}`}
+                key={hash}
               >
                 {t(label)}
               </a>

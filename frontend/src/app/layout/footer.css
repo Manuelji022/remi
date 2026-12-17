@@ -1,5 +1,7 @@
-/* Footer. Paper: Footer. Sits on the page ground, no card. Same lane as the
-   header and <main>. The wordmark sizes (96 / 72, -0.05em) have no token. */
+/* Footer. One white bar on the page ground, in the same lane as the header
+   and <main>: wordmark, the landing's sections, language. The legal line sits
+   under it. On phone the bar becomes a card and the links wrap under the
+   wordmark; from lg it is one pill-shaped row. The 22 wordmark has no token. */
 @layer components {
   .site-footer {
     background: var(--color-bg-page);
@@ -9,7 +11,7 @@
     max-inline-size: 75rem;
     margin-inline: auto;
     padding-block: var(--spacing-6)
-      max(var(--spacing-5), env(safe-area-inset-bottom, 0px));
+      max(var(--spacing-6), env(safe-area-inset-bottom, 0px));
     padding-inline: max(
         clamp(var(--spacing-4), 4vw, var(--spacing-6)),
         env(safe-area-inset-left, 0px)
@@ -20,115 +22,96 @@
       );
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-4);
+    gap: var(--spacing-3);
   }
 
-  .footer-actions {
+  .footer-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
-    gap: var(--spacing-2);
+    justify-content: space-between;
+    gap: var(--spacing-1) var(--spacing-3);
+    padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-5);
+    border-radius: var(--radius-surface);
+    background: var(--color-bg-surface);
   }
 
-  .footer-signup {
-    inline-size: 100%;
-  }
-
-  .footer-base {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-4);
-  }
-
-  .footer-wordmark {
-    margin: 0;
-    color: var(--color-pop);
-    font-family: var(--font-display);
-    font-size: 72px;
-    font-weight: var(--font-weight-extrabold);
-    letter-spacing: -0.05em;
-    line-height: 0.75;
-    white-space: pre;
-    user-select: none;
-  }
-
-  .footer-wordmark-i {
-    color: var(--color-action);
-  }
-
-  .footer-legal {
-    margin: 0;
-    padding-block-end: var(--spacing-1);
-    color: var(--color-text-secondary);
-    font-size: var(--text-caption);
-    line-height: var(--leading-caption);
-  }
-
-  @media (min-width: 40rem) {
-    .footer-signup {
-      inline-size: auto;
-      margin-inline-start: var(--spacing-2);
-    }
-
-    .footer-actions {
-      flex-wrap: nowrap;
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .footer-inner {
-      padding-block-start: var(--spacing-8);
-    }
-
-    .footer-base {
-      flex-direction: row;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: var(--spacing-10);
-    }
-
-    .footer-wordmark {
-      font-size: 96px;
-    }
-  }
-
-  /* Compact (auth pages). Paper: Auth / Footer. The 22 mark has no token. */
-  .site-footer-compact .footer-inner {
-    padding-block: calc(var(--spacing-6) + var(--spacing-1))
-      max(var(--spacing-8), env(safe-area-inset-bottom, 0px));
-  }
-
-  .site-footer-compact .footer-actions {
+  .footer-logo {
+    display: inline-flex;
+    align-items: center;
     min-block-size: var(--size-hit);
-  }
-
-  .footer-brand {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-1) var(--spacing-4);
-  }
-
-  .footer-brand .footer-legal {
-    padding: 0;
-  }
-
-  .footer-mark {
-    margin: 0;
+    border-radius: var(--radius-mark);
+    color: var(--color-pop);
     font-family: var(--font-display);
     font-size: 22px;
     font-weight: var(--font-weight-extrabold);
     letter-spacing: var(--tracking-display);
     line-height: 26px;
+    text-decoration: none;
+  }
+
+  /* Phone: a row of its own under the wordmark, text aligned with it. */
+  .footer-sections {
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    margin-inline-start: calc(-1 * var(--spacing-3));
+  }
+
+  .footer-section-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--size-hit);
+    padding-inline: var(--spacing-3);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-secondary);
+    font-size: var(--text-callout);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-callout);
+    text-decoration: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-section-link:hover {
+      color: var(--color-text-primary);
+    }
+  }
+
+  .footer-section-link:active {
+    color: var(--color-text-primary);
+    transform: scale(var(--press-scale));
+  }
+
+  .footer-legal {
+    margin: 0;
+    padding-inline: var(--spacing-5);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
   }
 
   @media (min-width: 64rem) {
-    .site-footer-compact .footer-inner {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      padding-inline: var(--spacing-10);
+    .footer-inner {
+      padding-block-start: var(--spacing-8);
+      padding-block-end: max(
+        var(--spacing-8),
+        env(safe-area-inset-bottom, 0px)
+      );
+    }
+
+    .footer-bar {
+      flex-wrap: nowrap;
+      border-radius: var(--radius-pill);
+    }
+
+    .footer-sections {
+      flex-basis: auto;
+      margin: 0 auto;
+      gap: var(--spacing-1);
     }
   }
 }
