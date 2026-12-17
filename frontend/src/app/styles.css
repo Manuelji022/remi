@@ -79,12 +79,30 @@
     border: 0;
     background: transparent;
     padding: 0;
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
     touch-action: manipulation;
   }
 
   a {
     color: var(--color-text-primary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :root {
+      --cursor-default: url('/cursor-default-70.svg') 3 3, default;
+      --cursor-pointer: url('/cursor-pointer-70.svg') 12 2, pointer;
+      --cursor-grab: url('/cursor-grab-70.svg') 15 18, grab;
+
+      cursor: var(--cursor-default);
+    }
+
+    :where(:any-link, summary) {
+      cursor: var(--cursor-pointer);
+    }
+
+    :where(input, textarea, [contenteditable]:read-write) {
+      cursor: auto;
+    }
   }
 
   :focus-visible {

@@ -10,7 +10,7 @@
     color: var(--color-text-primary);
     font-size: var(--text-body);
     line-height: var(--leading-body);
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
   }
   .checkbox input {
     position: absolute;

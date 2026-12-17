@@ -123,7 +123,7 @@
     background: none;
     color: var(--color-text-primary);
     font: inherit;
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
     touch-action: manipulation;
   }
 
