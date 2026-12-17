@@ -66,7 +66,7 @@
     border: 1px solid var(--color-gray-300);
     border-radius: var(--radius-inner);
     box-shadow: 0 0 0 0 var(--color-ink);
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
     transition:
       transform var(--duration-fast) var(--ease-out),
       background-color var(--duration-fast) var(--ease-out),
@@ -88,7 +88,7 @@
     inset: 0;
     margin: 0;
     opacity: 0;
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
   }
 
   .recipe-slot:has(:checked) {

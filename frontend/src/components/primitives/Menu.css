@@ -121,7 +121,7 @@
     font-size: var(--text-callout);
     font-weight: var(--font-weight-medium);
     line-height: var(--leading-callout);
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
     touch-action: manipulation;
     user-select: none;
     transition: background-color var(--duration-fast) var(--ease-out);
@@ -191,6 +191,6 @@
 
   .menu-item[aria-disabled='true'] {
     opacity: var(--opacity-disabled);
-    cursor: default;
+    cursor: var(--cursor-default, default);
   }
 }

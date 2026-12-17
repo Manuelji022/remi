@@ -27,7 +27,7 @@
     line-height: var(--leading-callout);
     text-decoration: none;
     white-space: nowrap;
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;

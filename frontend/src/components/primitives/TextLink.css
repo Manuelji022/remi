@@ -2,7 +2,7 @@
 @layer components {
   .text-link {
     color: var(--color-text-brand);
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
     touch-action: manipulation;
   }
 
