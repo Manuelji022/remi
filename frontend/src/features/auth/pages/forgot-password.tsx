@@ -11,6 +11,7 @@ import {
 } from '#/components/primitives'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
 import { authClient, localeFetchOptions } from '#/features/auth/auth-client'
+import { authErrorKey } from '#/features/auth/auth-error'
 import { AuthLayout } from '#/features/auth/components/AuthLayout'
 
 type FormSubmitEvent = Parameters<
@@ -40,7 +41,7 @@ export function ForgotPasswordPage() {
       })
 
       if (result.error) {
-        setError(result.error.message ?? t('auth.resetPasswordError'))
+        setError(t(authErrorKey(result.error, 'auth.resetPasswordError')))
         return false
       }
 

@@ -7,13 +7,6 @@ export const LOCALES = localeSchema.options
 
 export const messages = {
   en: {
-    'planner.holdToUnlock': 'Hold to unlock',
-    'planner.weekLockedLabel':
-      'Menu locked. Hold to unlock: press and hold, or hold Enter or Space, for 1 second.',
-    'planner.weekUnlocked': 'Menu unlocked',
-    'planner.menuLocked': 'Menu locked',
-    'planner.keepHolding': 'Keep holding…',
-    'planner.youCanEdit': 'You can edit it',
     'app.title': 'Remi - Your weekly meal planner',
     'header.languageLabel': 'Language',
     'header.languageEn': 'English',
@@ -28,7 +21,18 @@ export const messages = {
       'Plans, recipes and the shopping list, on every device.',
     'auth.loginMismatchTitle': "That email and password don't match.",
     'auth.loginMismatchCopy': 'Check for typos, or reset your password.',
-    'auth.loginCodeNote': "We'll email you a 6-digit code to finish.",
+    'auth.loginCodeNote':
+      "We'll email you a code if this browser isn't remembered.",
+    'auth.googleContinue': 'Continue with Google',
+    'auth.methodSeparator': 'or',
+    'auth.googleConnecting': 'Connecting to Google…',
+    'auth.googleError':
+      'Could not continue with Google. Try again or use email and password.',
+    'auth.googleLinkError':
+      'Google could not be linked to this account. Sign in with email and password and verify your email code before trying again.',
+    'auth.rememberBrowser': 'Remember this browser',
+    'auth.rememberBrowserHint':
+      'Skip codes in this browser for 30 days. Do not select this on a shared device.',
     'auth.showPassword': 'Show password',
     'auth.hidePassword': 'Hide password',
     'auth.noteThursday': 'Thu 26',
@@ -36,9 +40,9 @@ export const messages = {
     'auth.noteTonight': 'Tonight',
     'auth.noteCarbonara': 'Carbonara pasta',
     'auth.noteFriday': 'Fri 27',
-    'auth.noteCurry': 'Chickpea curry',
+    'auth.noteCocido': 'Cocido stew',
     'auth.noteSaturday': 'Sat 28',
-    'auth.noteShakshuka': 'Shakshuka',
+    'auth.noteGoatCheese': 'Goat cheese salad',
     'auth.loggingIn': 'Logging in...',
     'auth.loginError': 'Unable to log in.',
     'auth.twoFactorRequiredError':
@@ -79,6 +83,20 @@ export const messages = {
     'auth.otpSendError': 'Unable to send the verification code.',
     'auth.otpVerifyError': 'The code is invalid or has expired.',
     'auth.backToLogin': 'Back to login',
+    'auth.twoFactorSessionError':
+      'Your verification session has expired. Please log in again.',
+    'auth.otpInvalidError': "That code isn't right. Check it and try again.",
+    'auth.otpExpiredError': 'The code has expired. Request a new one.',
+    'auth.otpAttemptsError': 'Too many attempts. Request a new code.',
+    'auth.accountLockedError':
+      'Too many failed attempts. Your account is temporarily locked. Try again later.',
+    'auth.tooManyRequestsError':
+      'Too many requests. Wait a moment and try again.',
+    'auth.emailTakenError':
+      'An account with that email already exists. Use another email or log in.',
+    'auth.invalidEmailError': 'Enter a valid email address.',
+    'auth.passwordShortError': 'Use at least 8 characters.',
+    'auth.passwordLongError': 'Use no more than 128 characters.',
     'auth.forgotPasswordLink': 'Forgot your password?',
     'auth.forgotPasswordTitle': 'Reset password',
     'auth.forgotPasswordCopy':
@@ -113,19 +131,110 @@ export const messages = {
     'auth.alreadyHaveAccount': 'Already have an account?',
     'footer.navLabel': 'Footer',
     'footer.legal': '© {year} Remi · One less thing to think about.',
-    'footer.legalCompact':
-      '© {year} Remi · Good food, one less thing to think about.',
     'nav.weeklyMenu': 'Weekly menu',
     'nav.home': 'Remi, home',
     'nav.account': 'Account menu',
     'nav.emailLanguage': 'Email language',
     'nav.emailLanguageSaved': 'Email language saved.',
     'nav.emailLanguageError': "Couldn't save email language.",
+    'nav.household': 'Household',
+    'nav.householdCreate': 'Share recipes and menus',
     'nav.accountNamed': 'Account, {name}',
     'about.kicker': 'About',
     'about.title': 'A small starter with room to grow.',
     'about.body':
       'TanStack Start gives you type-safe routing, server functions, and modern SSR defaults. Use this as a clean foundation, then layer in your own routes, styling, and add-ons.',
+    'household.eyebrow': 'Household',
+    'household.createTitle': 'Create your household',
+    'household.createCopy':
+      'Share your recipes and weekly menu with the people you live with, each with their own account. Your current recipes and menus become part of the household.',
+    'household.name': 'Household name',
+    'household.namePlaceholder': 'The Smiths',
+    'household.nameMissing': 'Enter a name for your household.',
+    'household.create': 'Create household',
+    'household.rename': 'Rename household',
+    'household.save': 'Save name',
+    'household.created': '{name} was created.',
+    'household.alreadyCreated':
+      "Your household had already been created, so this name wasn't saved.",
+    'household.saveError': "We couldn't save the name. Please try again.",
+    'household.members': 'Members',
+    'household.owner': 'Owner',
+    'household.remove': 'Remove',
+    'household.removeLabel': 'Remove {name}',
+    'household.removeTitle': 'Remove {name}?',
+    'household.removeBody':
+      "They keep their account but lose access to this household's recipes and menus, including the ones they added.",
+    'household.removeConfirm': 'Remove member',
+    'household.removed': '{name} was removed.',
+    'household.removeFailed':
+      "We couldn't remove that member. Please try again.",
+    'household.leave': 'Leave household',
+    'household.leaveTitle': 'Leave {name}?',
+    'household.leaveBody':
+      "You keep your account but lose access to this household's recipes and menus, including the ones you added.",
+    'household.left': 'You left {name}.',
+    'household.ownerCannotLeave':
+      "The owner can't leave while other people are in the household.",
+    'household.leaveFailed':
+      "We couldn't leave the household. Please try again.",
+    'household.invitation.title': 'Join {name}',
+    'household.invitation.from':
+      '{name} invited you to share the recipes and weekly menu of {household}.',
+    'household.invitation.recipes.one': 'Your recipe will be added to {name}.',
+    'household.invitation.recipes.other':
+      'Your {count} recipes will be added to {name}.',
+    'household.invitation.menus.one':
+      "Your weekly menu will be replaced by the household's.",
+    'household.invitation.menus.other':
+      "Your weekly menus will be replaced by the household's.",
+    'household.invitation.ownDeleted': 'Your household {name} will be deleted.',
+    'household.invitation.irreversible': "This can't be undone.",
+    'household.invitation.accept': 'Accept',
+    'household.invitation.decline': 'Decline',
+    'household.invitation.joined': 'You joined {name}.',
+    'household.invitation.declined': 'Invitation declined.',
+    'household.invitation.leaveFirst':
+      "You're already in {name} with other people. Leave that household first, then open this invitation again.",
+    'household.invitation.ownerFirst':
+      'You own {name} and other people are in it. Remove them first, then open this invitation again.',
+    'household.invitation.toHousehold': 'Go to your household',
+    'household.invitation.full':
+      'That household is full. Ask a member to make room.',
+    'household.invitation.failed': 'Something went wrong. Please try again.',
+    'household.invitation.unavailableTitle': "This invitation isn't available",
+    'household.invitation.unavailableBody':
+      "It doesn't exist, has expired, or was sent to another address. Sign in with the address it was sent to, using email and password or a Gmail or Google Workspace account.",
+    'household.invitation.toPlanner': 'Go to your week',
+    'household.invitation.banner': '{name} invited you to {household}',
+    'household.invitation.view': 'View',
+    'household.invite.title': 'Invite',
+    'household.invite.copy':
+      'They get an email with a link to join. It works for {count} days.',
+    'household.invite.email': 'Email address',
+    'household.invite.send': 'Send invitation',
+    'household.invite.invalidEmail': 'Enter a valid email address.',
+    'household.invite.sent': 'Invitation sent.',
+    'household.invite.pending': 'Pending invitations',
+    'household.invite.expires.one': 'Expires in {count} day',
+    'household.invite.expires.other': 'Expires in {count} days',
+    'household.invite.invitedBy': 'Invited by {name}',
+    'household.invite.cancelLabel': 'Cancel invitation to {email}',
+    'household.invite.cancelled': 'Invitation cancelled.',
+    'household.invite.cancelError': "Couldn't cancel the invitation.",
+    'household.invite.loadError': "We couldn't load the pending invitations.",
+    'household.invite.alreadyMember':
+      'That person is already a member of this household.',
+    'household.invite.full':
+      'Your household is full. It holds up to 8 people, counting pending invitations.',
+    'household.invite.rateLimited':
+      'Your household has reached its limit of 10 invitations in 24 hours. Try again later.',
+    'household.invite.emailNotVerified':
+      'To invite people, sign in with email and password, or with a Gmail or Google Workspace account.',
+    'household.invite.emailFailed':
+      "We couldn't send the email. Please try again.",
+    'household.invite.failed':
+      "We couldn't send the invitation. Please try again.",
     'common.loading': 'Loading',
     'common.skip': 'Skip to content',
     'common.cancel': 'Cancel',
@@ -188,23 +297,19 @@ export const messages = {
       'Your menu is planned around where you eat. Nothing is saved until you accept the menu.',
     'planner.tourReviewTitle': 'Review and tweak',
     'planner.tourReviewBody':
-      'Use the recipe selectors to swap meals, or Generate another to try a new proposal.',
-    'planner.tourAcceptTitle': 'Accept when you like it',
+      'Tap a recipe to change it, or Generate another to try a new proposal.',
+    'planner.tourAcceptTitle': 'Save when you like it',
     'planner.tourAcceptBody':
-      'Accepting saves the week and replaces its previous menu, if there was one.',
+      'Saving keeps the week and replaces its previous menu, if there was one.',
     'planner.aiGenerateError':
       'Could not generate next week’s menu. Your saved menu is unchanged. Review and confirm the schedule to retry.',
     'planner.aiStaleWeekError':
       'The Calendar Week changed. Review and confirm the new schedule before generating.',
     'planner.aiReconfirmSchedule': 'Review schedule and retry',
-    'planner.aiPreviewLabel': 'Weekly Menu preview',
-    'planner.aiPreviewBody':
-      'This is a fresh full-week replacement preview. Your saved menu has not changed.',
     'planner.aiPreviewSaveUnconfirmed':
       'This is a fresh full-week replacement preview. The save result is unconfirmed, so your saved menu may have changed. Reload to check before retrying.',
     'planner.swapSlot': 'Swap {day} {slot}',
     'planner.aiPreviewNoRecipe': 'No recipe',
-    'planner.aiEditSchedule': 'Edit target schedule',
     'planner.aiGenerateAnother': 'Generate another',
     'planner.aiGenerateAnotherTitle': 'Generate another?',
     'planner.aiGenerateAnotherBody':
@@ -212,9 +317,8 @@ export const messages = {
     'planner.aiReplaceNote':
       'Next week already has a menu. Accepting the new proposal will replace all of it.',
     'planner.aiPreviewReplaceNote':
-      'Accepting replaces the menu already saved for this week.',
+      'Saving replaces the menu you already saved for this week.',
     'planner.aiDiscardPreview': 'Discard preview',
-    'planner.aiAcceptPreview': 'Accept and save menu',
     'planner.aiSavingPreview': 'Saving menu...',
     'planner.aiDiscardTitle': 'Discard this generated preview?',
     'planner.aiDiscardBody':
@@ -246,6 +350,13 @@ export const messages = {
     'planner.aiSignInRequired':
       'Sign in to generate a menu. Guest planning stays available here.',
     'planner.generateMenu': 'Generate menu',
+    'review.title': 'Your menu for the week',
+    'review.hint':
+      'Tap a recipe to change it. Nothing is saved until you save the menu.',
+    'review.editDays': 'Edit days',
+    'review.summary': 'Your week',
+    'review.save': 'Save menu',
+    'review.replace': 'Replace menu',
     'planWeek.title': 'What does your week look like?',
     'planWeek.bodyCurrent':
       'We copied this week’s schedule. Tap a meal to change it and Remi will only plan what you cook at home.',
@@ -330,6 +441,8 @@ export const messages = {
     'recipeForm.anotherIngredient': 'Another ingredient',
     'recipeForm.invalidQuantity':
       'Ingredient quantities must be zero or greater.',
+    'recipeForm.nameTooLong': 'Keep the name to {max} characters or fewer.',
+    'recipeForm.ingredientTooLong': 'Keep it to {max} characters or fewer.',
     'recipeForm.save': 'Save recipe',
     'recipeForm.orPress': 'or press',
     'recipeForm.nameMissing': 'Only the dish name is missing',
@@ -419,40 +532,40 @@ export const messages = {
     'units.tsp': 'tsp',
     'units.can': 'can',
     'units.pack': 'pack',
+    'units.plural.g': 'g',
+    'units.plural.kg': 'kg',
+    'units.plural.ml': 'ml',
+    'units.plural.l': 'l',
+    'units.plural.tbsp': 'tbsp',
+    'units.plural.tsp': 'tsp',
+    'units.plural.can': 'cans',
+    'units.plural.pack': 'packs',
     // landing: nav
     'landing.navLogin': 'Log in',
-    'landing.navStart': 'Start for free',
     'landing.navSections': 'Sections',
     'landing.navHowItWorks': 'How it works',
     'landing.navWhatYouGet': 'What you get',
+    'landing.navInstall': 'Install the app',
     'landing.navFaq': 'Questions',
     // landing: hero
     'landing.heroEyebrow': 'Your week’s menu in 2 minutes',
     'landing.heroTitle': 'What’s for dinner? Already sorted.',
     'landing.heroCopy':
       'Jot down the dishes you already cook. Remi spreads them across your week and hands you the shopping list, done.',
-    'landing.heroCta': 'Plan my week',
-    'landing.heroFree': 'Free · no card needed',
-    'landing.heroHowItWorks': 'See how it works',
     'landing.heroNoteThu': 'Thu 4',
     'landing.heroNoteFri': 'Fri 5',
     'landing.heroNoteSat': 'Sat 6',
     'landing.heroNoteSun': 'Sun 7',
     'landing.heroMealCarbonara': 'Pasta carbonara',
-    'landing.heroMealCurry': 'Chickpea curry',
+    'landing.heroMealCocido': 'Cocido stew',
     'landing.heroMealPaella': 'Veggie paella',
-    'landing.heroMealRemiPicks': 'Remi’s pick',
-    'landing.heroMealShakshuka': 'Shakshuka',
+    'landing.heroMealLentils': 'Lentils',
+    'landing.heroMealGoatCheese': 'Goat cheese salad',
     // landing: tagline
-    'landing.taglineCaption': 'Three verbs, one week sorted',
-    'landing.taglinePlan': 'plan',
-    'landing.taglineCook': 'cook',
-    'landing.taglineEnjoy': 'enjoy',
+    'landing.tagline': 'One less thing to think about.',
     // landing: how it works
     'landing.howEyebrow': 'How it works',
     'landing.howTitle': 'Three steps.\nNot one more.',
-    'landing.howIntro':
-      'No fancy recipes, no diets. Remi works with what you already like to cook.',
     'landing.howStep1Title': 'Jot down your usual dishes',
     'landing.howStep1Text':
       'The name is enough: “lentils”, “omelette”, “grandma’s soup”. Tell us if it’s for lunch or dinner, and you’re done.',
@@ -466,11 +579,10 @@ export const messages = {
     'landing.howDishSoup': 'Pumpkin soup',
     'landing.howDishCarbonara': 'Pasta carbonara',
     'landing.howDishQuinoa': 'Quinoa salad',
-    'landing.howDishShakshuka': 'Shakshuka',
+    'landing.howDishGoatCheese': 'Goat cheese salad',
     'landing.howNoteTitle': 'Your dish',
     'landing.howNoteSubtitle': 'The one that never fails',
     'landing.howTypedDish': 'Potato omele',
-    'landing.howPlanWeek': 'Plan week',
     'landing.howDayMon': 'Mon',
     'landing.howDayTue': 'Tue',
     'landing.howDayWed': 'Wed',
@@ -486,7 +598,7 @@ export const messages = {
     'landing.howMealVeg': 'Veggies',
     'landing.howMealSalad': 'Salad',
     'landing.howMealPasta': 'Pasta',
-    'landing.howMealCurry': 'Curry',
+    'landing.howMealCocido': 'Cocido',
     'landing.howMealPizza': 'Pizza',
     'landing.howMealOut': 'Out',
     'landing.howMealPaella': 'Paella',
@@ -523,37 +635,66 @@ export const messages = {
     'landing.featuresDevicesTitle': 'On your phone and computer',
     'landing.featuresDevicesBody':
       'Plan on the sofa on Sunday, check the list at the shop. With your account, your recipes and saved menus are on both.',
+    // landing: install
+    'landing.installEyebrow': 'Install the app',
+    'landing.installTitle': 'Remi, one tap from your home screen.',
+    'landing.installLede':
+      'No app store, no download. Install it from your browser in under a minute, and it opens like any other app.',
+    'landing.installNow': 'Install Remi',
+    'landing.installNowHint': 'Your browser can do it in one tap.',
+    'landing.installDone': 'Remi is already installed on this device.',
+    'landing.installPlatformLabel': 'Your device',
+    'landing.installIphone': 'iPhone',
+    'landing.installAndroid': 'Android',
+    'landing.installComputer': 'Computer',
+    'landing.installIphone1Title': 'Open Remi in Safari',
+    'landing.installIphone1Body': 'The browser with the compass icon.',
+    'landing.installIphone2Title': 'Tap Share',
+    'landing.installIphone2Body':
+      'The square with an arrow pointing up, in the bar at the bottom. Don’t see it? Tap ··· first.',
+    'landing.installIphone3Title': 'Tap “Add to Home Screen”',
+    'landing.installIphone3Body':
+      'Scroll down the list if it isn’t there at first.',
+    'landing.installIphone4Title': 'Tap “Add”',
+    'landing.installIphone4Body':
+      'Remi appears on your home screen, next to your other apps.',
+    'landing.installAndroid1Title': 'Open Remi in Chrome',
+    'landing.installAndroid1Body': 'It comes with almost every Android phone.',
+    'landing.installAndroid2Title': 'Tap the menu',
+    'landing.installAndroid2Body': 'The three dots in the top right corner.',
+    'landing.installAndroid3Title': 'Tap “Add to Home screen”',
+    'landing.installAndroid3Body': 'On some phones it says “Install app”.',
+    'landing.installAndroid4Title': 'Tap “Install”',
+    'landing.installAndroid4Body':
+      'Remi appears on your home screen, next to your other apps.',
+    'landing.installComputer1Title': 'Open Remi in Chrome or Edge',
+    'landing.installComputer1Body':
+      'On a Mac with Safari, choose File, then “Add to Dock”.',
+    'landing.installComputer2Title': 'Click the install icon',
+    'landing.installComputer2Body':
+      'A screen with a down arrow, at the right end of the address bar.',
+    'landing.installComputer3Title': 'Click “Install”',
+    'landing.installComputer3Body':
+      'Remi opens in its own window. Pin it to the taskbar or Dock to keep it handy.',
     // landing: statement
     'landing.statementLead': 'The cooking is still yours.',
     'landing.statementPop': 'Deciding what to cook isn’t.',
-    'landing.statementCopy':
-      'Remi doesn’t tell you what to eat: it puts what you already like in order, so the daily question stops weighing on you.',
     // landing: faq
     'landing.faqEyebrow': 'Questions',
     'landing.faqTitle': 'What people usually ask',
     'landing.faqCostQuestion': 'How much does it cost?',
     'landing.faqCostAnswer':
       'Nothing. Remi is free: no card, no trial period and no small print.',
-    'landing.faqAwayQuestion': 'What if I’m eating out or have leftovers?',
-    'landing.faqAwayAnswer':
-      'Mark that day as “Eat out” in the weekly schedule and choose whether you’ll have lunch or dinner at home. Remi won’t plan the other one. There’s no leftovers option yet, but before you save a new menu you can leave that meal without a recipe.',
     'landing.faqRecipesQuestion': 'Do I have to find new recipes?',
     'landing.faqRecipesAnswer':
       'No. Remi works with the dishes you already cook. One lunch and one dinner are enough to start, and with five or more your week gets more variety.',
     // landing: final cta
     'landing.ctaTitle': 'Your first week, in 2\u00a0minutes.',
     'landing.ctaLine': 'Free. No card. No diets.',
-    'landing.ctaStart': 'Start for free',
+    'landing.ctaStart': 'Create account',
     'landing.ctaLogin': 'I already have an account',
   },
   es: {
-    'planner.holdToUnlock': 'Mantén pulsado para desbloquear',
-    'planner.weekLockedLabel':
-      'Menú bloqueado. Mantén pulsado para desbloquear: pulsa y mantén, o mantén Enter o Espacio, durante 1 segundo.',
-    'planner.weekUnlocked': 'Menú desbloqueado',
-    'planner.menuLocked': 'Menú bloqueado',
-    'planner.keepHolding': 'Sigue pulsando…',
-    'planner.youCanEdit': 'Puedes editarlo',
     'app.title': 'Remi - Tu planificador semanal de comidas',
     'header.languageLabel': 'Idioma',
     'header.languageEn': 'Inglés',
@@ -569,7 +710,18 @@ export const messages = {
     'auth.loginMismatchTitle': 'El email y la contraseña no coinciden.',
     'auth.loginMismatchCopy':
       'Revisa si hay erratas o restablece tu contraseña.',
-    'auth.loginCodeNote': 'Te enviaremos un código de 6 dígitos para terminar.',
+    'auth.loginCodeNote':
+      'Te enviaremos un código si este navegador no está guardado.',
+    'auth.googleContinue': 'Continuar con Google',
+    'auth.methodSeparator': 'o',
+    'auth.googleConnecting': 'Conectando con Google…',
+    'auth.googleError':
+      'No se pudo continuar con Google. Inténtalo de nuevo o usa tu email y contraseña.',
+    'auth.googleLinkError':
+      'No se pudo vincular Google a esta cuenta. Inicia sesión con tu email y contraseña y verifica el código antes de volver a intentarlo.',
+    'auth.rememberBrowser': 'Recordar este navegador',
+    'auth.rememberBrowserHint':
+      'Omite los códigos en este navegador durante 30 días. No uses esta opción en un dispositivo compartido.',
     'auth.showPassword': 'Mostrar contraseña',
     'auth.hidePassword': 'Ocultar contraseña',
     'auth.noteThursday': 'Jue 26',
@@ -577,9 +729,9 @@ export const messages = {
     'auth.noteTonight': 'Esta noche',
     'auth.noteCarbonara': 'Pasta carbonara',
     'auth.noteFriday': 'Vie 27',
-    'auth.noteCurry': 'Curry vegano',
+    'auth.noteCocido': 'Cocido',
     'auth.noteSaturday': 'Sáb 28',
-    'auth.noteShakshuka': 'Shakshuka',
+    'auth.noteGoatCheese': 'Ensalada de queso de cabra',
     'auth.loggingIn': 'Iniciando sesión...',
     'auth.loginError': 'No se pudo iniciar sesión.',
     'auth.twoFactorRequiredError':
@@ -621,6 +773,21 @@ export const messages = {
     'auth.otpSendError': 'No se pudo enviar el código de verificación.',
     'auth.otpVerifyError': 'El código no es válido o ha caducado.',
     'auth.backToLogin': 'Volver al inicio de sesión',
+    'auth.twoFactorSessionError':
+      'Tu sesión de verificación ha caducado. Vuelve a iniciar sesión.',
+    'auth.otpInvalidError':
+      'El código no es correcto. Revísalo e inténtalo de nuevo.',
+    'auth.otpExpiredError': 'El código ha caducado. Solicita uno nuevo.',
+    'auth.otpAttemptsError': 'Demasiados intentos. Solicita un código nuevo.',
+    'auth.accountLockedError':
+      'Demasiados intentos fallidos. Tu cuenta está bloqueada temporalmente. Inténtalo más tarde.',
+    'auth.tooManyRequestsError':
+      'Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.',
+    'auth.emailTakenError':
+      'Ya existe una cuenta con ese email. Usa otro o inicia sesión.',
+    'auth.invalidEmailError': 'Introduce un email válido.',
+    'auth.passwordShortError': 'Usa al menos 8 caracteres.',
+    'auth.passwordLongError': 'No uses más de 128 caracteres.',
     'auth.forgotPasswordLink': '¿Has olvidado tu contraseña?',
     'auth.forgotPasswordTitle': 'Restablecer contraseña',
     'auth.forgotPasswordCopy':
@@ -654,19 +821,111 @@ export const messages = {
     'auth.alreadyHaveAccount': '¿Ya tienes cuenta?',
     'footer.navLabel': 'Pie de página',
     'footer.legal': '© {year} Remi · Una cosa menos en la que pensar.',
-    'footer.legalCompact':
-      '© {year} Remi · Buena comida, una cosa menos en la que pensar.',
     'nav.weeklyMenu': 'Menú semanal',
     'nav.home': 'Remi, inicio',
     'nav.account': 'Menú de la cuenta',
     'nav.emailLanguage': 'Idioma de los correos',
     'nav.emailLanguageSaved': 'Idioma de correos guardado.',
     'nav.emailLanguageError': 'No se pudo guardar el idioma.',
+    'nav.household': 'Hogar',
+    'nav.householdCreate': 'Comparte recetas y menús',
     'nav.accountNamed': 'Cuenta, {name}',
     'about.kicker': 'Acerca de',
     'about.title': 'Un pequeño punto de partida con espacio para crecer.',
     'about.body':
       'TanStack Start ofrece rutas con tipos seguros, funciones de servidor y valores modernos de SSR. Úsalo como una base limpia y añade tus propias rutas, estilos y mejoras.',
+    'household.eyebrow': 'Hogar',
+    'household.createTitle': 'Crea tu hogar',
+    'household.createCopy':
+      'Comparte tus recetas y tu menú semanal con las personas con las que vives, cada una con su propia cuenta. Tus recetas y menús actuales pasan a ser del hogar.',
+    'household.name': 'Nombre del hogar',
+    'household.namePlaceholder': 'Casa García',
+    'household.nameMissing': 'Escribe un nombre para tu hogar.',
+    'household.create': 'Crear hogar',
+    'household.rename': 'Cambiar el nombre del hogar',
+    'household.save': 'Guardar nombre',
+    'household.created': 'Se ha creado {name}.',
+    'household.alreadyCreated':
+      'Tu hogar ya se había creado, así que este nombre no se ha guardado.',
+    'household.saveError': 'No se pudo guardar el nombre. Inténtalo de nuevo.',
+    'household.members': 'Miembros',
+    'household.owner': 'Propietario',
+    'household.remove': 'Quitar',
+    'household.removeLabel': 'Quitar a {name}',
+    'household.removeTitle': '¿Quitar a {name}?',
+    'household.removeBody':
+      'Conservará su cuenta, pero dejará de ver las recetas y los menús de este hogar, incluidas las que haya añadido.',
+    'household.removeConfirm': 'Quitar miembro',
+    'household.removed': 'Has quitado a {name}.',
+    'household.removeFailed':
+      'No pudimos quitar a ese miembro. Inténtalo de nuevo.',
+    'household.leave': 'Salir del hogar',
+    'household.leaveTitle': '¿Salir de {name}?',
+    'household.leaveBody':
+      'Conservarás tu cuenta, pero dejarás de ver las recetas y los menús de este hogar, incluidas las que hayas añadido.',
+    'household.left': 'Has salido de {name}.',
+    'household.ownerCannotLeave':
+      'El propietario no puede salir mientras haya otras personas en el hogar.',
+    'household.leaveFailed': 'No pudimos salir del hogar. Inténtalo de nuevo.',
+    'household.invitation.title': 'Únete a {name}',
+    'household.invitation.from':
+      '{name} te ha invitado a compartir las recetas y el menú semanal de {household}.',
+    'household.invitation.recipes.one': 'Tu receta se añadirá a {name}.',
+    'household.invitation.recipes.other':
+      'Tus {count} recetas se añadirán a {name}.',
+    'household.invitation.menus.one':
+      'El menú del hogar sustituirá a tu menú semanal.',
+    'household.invitation.menus.other':
+      'Los menús del hogar sustituirán a tus menús semanales.',
+    'household.invitation.ownDeleted': 'Tu hogar {name} se eliminará.',
+    'household.invitation.irreversible': 'No se puede deshacer.',
+    'household.invitation.accept': 'Aceptar',
+    'household.invitation.decline': 'Rechazar',
+    'household.invitation.joined': 'Te has unido a {name}.',
+    'household.invitation.declined': 'Invitación rechazada.',
+    'household.invitation.leaveFirst':
+      'Ya estás en {name} con otras personas. Sal de ese hogar y vuelve a abrir esta invitación.',
+    'household.invitation.ownerFirst':
+      '{name} es tu hogar y hay otras personas en él. Quítalas y vuelve a abrir esta invitación.',
+    'household.invitation.toHousehold': 'Ir a tu hogar',
+    'household.invitation.full':
+      'Ese hogar está completo. Pide a un miembro que haga sitio.',
+    'household.invitation.failed': 'Algo salió mal. Inténtalo de nuevo.',
+    'household.invitation.unavailableTitle':
+      'Esta invitación no está disponible',
+    'household.invitation.unavailableBody':
+      'No existe, ha caducado o se envió a otra dirección. Inicia sesión con el correo al que se envió, con correo y contraseña o con una cuenta de Gmail o Google Workspace.',
+    'household.invitation.toPlanner': 'Ir a tu semana',
+    'household.invitation.banner': '{name} te ha invitado a {household}',
+    'household.invitation.view': 'Ver',
+    'household.invite.title': 'Invitar',
+    'household.invite.copy':
+      'Recibirá un correo con un enlace para unirse. Funciona durante {count} días.',
+    'household.invite.email': 'Correo electrónico',
+    'household.invite.send': 'Enviar invitación',
+    'household.invite.invalidEmail': 'Escribe un correo válido.',
+    'household.invite.sent': 'Invitación enviada.',
+    'household.invite.pending': 'Invitaciones pendientes',
+    'household.invite.expires.one': 'Caduca en {count} día',
+    'household.invite.expires.other': 'Caduca en {count} días',
+    'household.invite.invitedBy': 'Invitó {name}',
+    'household.invite.cancelLabel': 'Cancelar la invitación a {email}',
+    'household.invite.cancelled': 'Invitación cancelada.',
+    'household.invite.cancelError': 'No se pudo cancelar la invitación.',
+    'household.invite.loadError':
+      'No pudimos cargar las invitaciones pendientes.',
+    'household.invite.alreadyMember':
+      'Esa persona ya es miembro de este hogar.',
+    'household.invite.full':
+      'Tu hogar está completo. Caben 8 personas, contando las invitaciones pendientes.',
+    'household.invite.rateLimited':
+      'Tu hogar ha llegado al límite de 10 invitaciones en 24 horas. Inténtalo más tarde.',
+    'household.invite.emailNotVerified':
+      'Para invitar, inicia sesión con correo y contraseña o con una cuenta de Gmail o Google Workspace.',
+    'household.invite.emailFailed':
+      'No pudimos enviar el correo. Inténtalo de nuevo.',
+    'household.invite.failed':
+      'No pudimos enviar la invitación. Inténtalo de nuevo.',
     'common.loading': 'Cargando',
     'common.skip': 'Saltar al contenido',
     'common.cancel': 'Cancelar',
@@ -729,23 +988,19 @@ export const messages = {
       'El menú se adapta a dónde comes. No se guarda nada hasta que lo aceptes.',
     'planner.tourReviewTitle': 'Revisa y ajusta',
     'planner.tourReviewBody':
-      'Cambia platos con los selectores de recetas o pulsa Generar otra para probar otra propuesta.',
-    'planner.tourAcceptTitle': 'Acepta cuando te guste',
+      'Toca una receta para cambiarla o pulsa Generar otra para probar otra propuesta.',
+    'planner.tourAcceptTitle': 'Guarda cuando te guste',
     'planner.tourAcceptBody':
-      'Al aceptar, guardas la semana y sustituyes el menú anterior, si lo había.',
+      'Al guardar, te quedas con la semana y sustituyes el menú anterior, si lo había.',
     'planner.aiGenerateError':
       'No se pudo generar el menú de la próxima semana. El menú guardado no ha cambiado. Revisa y confirma la agenda para volver a intentarlo.',
     'planner.aiStaleWeekError':
       'La Semana Calendario ha cambiado. Revisa y confirma la nueva agenda antes de generar.',
     'planner.aiReconfirmSchedule': 'Revisar agenda y reintentar',
-    'planner.aiPreviewLabel': 'Vista previa del menú semanal',
-    'planner.aiPreviewBody':
-      'Esta es una vista previa nueva que reemplaza toda la semana. El menú guardado no ha cambiado.',
     'planner.aiPreviewSaveUnconfirmed':
       'Esta es una vista previa nueva que reemplaza toda la semana. No se pudo confirmar el resultado del guardado, así que el menú guardado podría haber cambiado. Recarga para comprobarlo antes de volver a intentarlo.',
     'planner.swapSlot': 'Cambiar {slot} · {day}',
     'planner.aiPreviewNoRecipe': 'Sin receta',
-    'planner.aiEditSchedule': 'Editar agenda de destino',
     'planner.aiGenerateAnother': 'Generar otra',
     'planner.aiGenerateAnotherTitle': '¿Generar otra?',
     'planner.aiGenerateAnotherBody':
@@ -753,9 +1008,8 @@ export const messages = {
     'planner.aiReplaceNote':
       'La próxima semana ya tiene un menú. Si aceptas la nueva propuesta, lo reemplazará por completo.',
     'planner.aiPreviewReplaceNote':
-      'Al aceptar, se reemplaza el menú que ya tienes guardado esta semana.',
+      'Al guardar, se reemplaza el menú que ya tienes guardado esta semana.',
     'planner.aiDiscardPreview': 'Descartar vista previa',
-    'planner.aiAcceptPreview': 'Aceptar y guardar menú',
     'planner.aiSavingPreview': 'Guardando menú...',
     'planner.aiDiscardTitle': '¿Descartar esta vista previa generada?',
     'planner.aiDiscardBody':
@@ -787,6 +1041,13 @@ export const messages = {
     'planner.aiSignInRequired':
       'Inicia sesión para generar un menú. Aquí puedes seguir planificando como invitado.',
     'planner.generateMenu': 'Generar menú',
+    'review.title': 'Tu menú para la semana',
+    'review.hint':
+      'Toca una receta para cambiarla. No se guarda nada hasta que guardes el menú.',
+    'review.editDays': 'Editar días',
+    'review.summary': 'Tu semana',
+    'review.save': 'Guardar menú',
+    'review.replace': 'Reemplazar menú',
     'planWeek.title': '¿Cómo es tu semana?',
     'planWeek.bodyCurrent':
       'Hemos copiado tu horario de esta semana. Toca una comida para cambiarla y Remi solo planificará lo que cocinas en casa.',
@@ -873,6 +1134,9 @@ export const messages = {
     'recipeForm.removeIngredient': 'Quitar el ingrediente {number}',
     'recipeForm.anotherIngredient': 'Otro ingrediente',
     'recipeForm.invalidQuantity': 'Las cantidades deben ser cero o mayores.',
+    'recipeForm.nameTooLong':
+      'Usa como máximo {max} caracteres para el nombre.',
+    'recipeForm.ingredientTooLong': 'Usa como máximo {max} caracteres.',
     'recipeForm.save': 'Guardar receta',
     'recipeForm.orPress': 'o pulsa',
     'recipeForm.nameMissing': 'Solo falta el nombre del plato',
@@ -962,40 +1226,40 @@ export const messages = {
     'units.tsp': 'cucharadita',
     'units.can': 'lata',
     'units.pack': 'paquete',
+    'units.plural.g': 'g',
+    'units.plural.kg': 'kg',
+    'units.plural.ml': 'ml',
+    'units.plural.l': 'l',
+    'units.plural.tbsp': 'cucharadas',
+    'units.plural.tsp': 'cucharaditas',
+    'units.plural.can': 'latas',
+    'units.plural.pack': 'paquetes',
     // landing: nav
     'landing.navLogin': 'Entrar',
-    'landing.navStart': 'Empezar gratis',
     'landing.navSections': 'Secciones',
     'landing.navHowItWorks': 'Cómo funciona',
     'landing.navWhatYouGet': 'Qué incluye',
+    'landing.navInstall': 'Instala la app',
     'landing.navFaq': 'Preguntas',
     // landing: hero
     'landing.heroEyebrow': 'Tu menú de la semana, en 2 minutos',
     'landing.heroTitle': '¿Qué comemos hoy? Ya está pensado.',
     'landing.heroCopy':
       'Apunta los platos que ya cocinas. Remi los reparte en tu semana y te deja la lista de la compra hecha.',
-    'landing.heroCta': 'Planear mi semana',
-    'landing.heroFree': 'Gratis · sin tarjeta',
-    'landing.heroHowItWorks': 'Mira cómo funciona',
     'landing.heroNoteThu': 'Jue 4',
     'landing.heroNoteFri': 'Vie 5',
     'landing.heroNoteSat': 'Sáb 6',
     'landing.heroNoteSun': 'Dom 7',
     'landing.heroMealCarbonara': 'Pasta carbonara',
-    'landing.heroMealCurry': 'Curry de garbanzos',
+    'landing.heroMealCocido': 'Cocido',
     'landing.heroMealPaella': 'Paella de verduras',
-    'landing.heroMealRemiPicks': 'Que elija Remi',
-    'landing.heroMealShakshuka': 'Shakshuka',
+    'landing.heroMealLentils': 'Lentejas',
+    'landing.heroMealGoatCheese': 'Ensalada de queso de cabra',
     // landing: tagline
-    'landing.taglineCaption': 'Tres verbos, una semana resuelta',
-    'landing.taglinePlan': 'planea',
-    'landing.taglineCook': 'cocina',
-    'landing.taglineEnjoy': 'disfruta',
+    'landing.tagline': 'Una cosa menos en la que pensar.',
     // landing: how it works
     'landing.howEyebrow': 'Cómo funciona',
     'landing.howTitle': 'Tres pasos.\nNi uno más.',
-    'landing.howIntro':
-      'Sin recetas raras ni dietas. Remi trabaja con lo que ya te gusta cocinar.',
     'landing.howStep1Title': 'Apunta tus platos de siempre',
     'landing.howStep1Text':
       'Basta con el nombre: «lentejas», «tortilla», «la crema de la abuela». Dinos si es de comida o de cena y listo.',
@@ -1009,11 +1273,10 @@ export const messages = {
     'landing.howDishSoup': 'Crema de calabaza',
     'landing.howDishCarbonara': 'Pasta carbonara',
     'landing.howDishQuinoa': 'Ensalada de quinoa',
-    'landing.howDishShakshuka': 'Shakshuka',
+    'landing.howDishGoatCheese': 'Ensalada de queso de cabra',
     'landing.howNoteTitle': 'Tu plato',
     'landing.howNoteSubtitle': 'El que siempre sale bien',
     'landing.howTypedDish': 'Tortilla de pata',
-    'landing.howPlanWeek': 'Planear semana',
     'landing.howDayMon': 'Lun',
     'landing.howDayTue': 'Mar',
     'landing.howDayWed': 'Mié',
@@ -1029,7 +1292,7 @@ export const messages = {
     'landing.howMealVeg': 'Pisto',
     'landing.howMealSalad': 'Ensalada',
     'landing.howMealPasta': 'Pasta',
-    'landing.howMealCurry': 'Curry',
+    'landing.howMealCocido': 'Cocido',
     'landing.howMealPizza': 'Pizza',
     'landing.howMealOut': 'Fuera',
     'landing.howMealPaella': 'Paella',
@@ -1066,27 +1329,64 @@ export const messages = {
     'landing.featuresDevicesTitle': 'En el móvil y en el ordenador',
     'landing.featuresDevicesBody':
       'Planeas el domingo en el sofá y consultas la lista en el súper. Con tu cuenta, tus recetas y menús guardados están en los dos.',
+    // landing: install
+    'landing.installEyebrow': 'Instala la app',
+    'landing.installTitle': 'Remi, a un toque desde tu pantalla de inicio.',
+    'landing.installLede':
+      'Sin tienda de apps ni descargas. Se instala desde el navegador en menos de un minuto y se abre como cualquier otra app.',
+    'landing.installNow': 'Instalar Remi',
+    'landing.installNowHint': 'Tu navegador puede hacerlo con un toque.',
+    'landing.installDone': 'Remi ya está instalada en este dispositivo.',
+    'landing.installPlatformLabel': 'Tu dispositivo',
+    'landing.installIphone': 'iPhone',
+    'landing.installAndroid': 'Android',
+    'landing.installComputer': 'Ordenador',
+    'landing.installIphone1Title': 'Abre Remi en Safari',
+    'landing.installIphone1Body': 'El navegador con el icono de la brújula.',
+    'landing.installIphone2Title': 'Toca Compartir',
+    'landing.installIphone2Body':
+      'El cuadrado con una flecha hacia arriba, en la barra de abajo. ¿No lo ves? Toca primero ···.',
+    'landing.installIphone3Title': 'Toca «Añadir a pantalla de inicio»',
+    'landing.installIphone3Body':
+      'Si no aparece, desliza la lista hacia abajo.',
+    'landing.installIphone4Title': 'Toca «Añadir»',
+    'landing.installIphone4Body':
+      'Remi aparecerá en tu pantalla de inicio, junto al resto de apps.',
+    'landing.installAndroid1Title': 'Abre Remi en Chrome',
+    'landing.installAndroid1Body': 'Viene instalado en casi todos los Android.',
+    'landing.installAndroid2Title': 'Toca el menú',
+    'landing.installAndroid2Body': 'Los tres puntos de arriba a la derecha.',
+    'landing.installAndroid3Title': 'Toca «Añadir a pantalla de inicio»',
+    'landing.installAndroid3Body':
+      'En algunos móviles pone «Instalar aplicación».',
+    'landing.installAndroid4Title': 'Toca «Instalar»',
+    'landing.installAndroid4Body':
+      'Remi aparecerá en tu pantalla de inicio, junto al resto de apps.',
+    'landing.installComputer1Title': 'Abre Remi en Chrome o Edge',
+    'landing.installComputer1Body':
+      'En un Mac con Safari, elige Archivo y luego «Añadir al Dock».',
+    'landing.installComputer2Title': 'Haz clic en el icono de instalar',
+    'landing.installComputer2Body':
+      'Una pantalla con una flecha hacia abajo, al final de la barra de direcciones.',
+    'landing.installComputer3Title': 'Haz clic en «Instalar»',
+    'landing.installComputer3Body':
+      'Remi se abre en su propia ventana. Fíjala en la barra de tareas o en el Dock para tenerla a mano.',
     // landing: statement
     'landing.statementLead': 'Cocinar sigue siendo cosa tuya.',
     'landing.statementPop': 'Pensar qué, ya no.',
-    'landing.statementCopy':
-      'Remi no te dice qué comer: ordena lo que ya te gusta para que la pregunta de cada día deje de pesar.',
     // landing: faq
     'landing.faqEyebrow': 'Preguntas',
     'landing.faqTitle': 'Lo que suele preguntarse',
     'landing.faqCostQuestion': '¿Cuánto cuesta?',
     'landing.faqCostAnswer':
       'Nada. Remi es gratis: sin tarjeta, sin periodo de prueba y sin letra pequeña.',
-    'landing.faqAwayQuestion': '¿Y si un día como fuera o tengo sobras?',
-    'landing.faqAwayAnswer':
-      'Marca ese día como «Comer fuera» en la agenda semanal y elige si en casa harás la comida o la cena. Remi no planifica la otra. Para las sobras aún no hay una opción propia, pero antes de guardar un menú nuevo puedes dejar esa comida sin receta.',
     'landing.faqRecipesQuestion': '¿Tengo que buscar recetas nuevas?',
     'landing.faqRecipesAnswer':
       'No. Remi trabaja con los platos que ya cocinas. Para empezar basta con uno de comida y otro de cena, y con cinco o más tu semana será más variada.',
     // landing: final cta
     'landing.ctaTitle': 'Tu primera semana, en 2 minutos.',
     'landing.ctaLine': 'Gratis. Sin tarjeta. Sin dietas.',
-    'landing.ctaStart': 'Empezar gratis',
+    'landing.ctaStart': 'Crear cuenta',
     'landing.ctaLogin': 'Ya tengo cuenta',
   },
 } as const

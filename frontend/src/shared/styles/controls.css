@@ -74,7 +74,7 @@
     transform: none;
   }
 
-  .recipe-ingredient-row input[type='number'],
+  .recipe-ingredient-row input[inputmode='decimal'],
   .planner-week-pill,
   .panel-ingredient-chip {
     font-variant-numeric: tabular-nums;

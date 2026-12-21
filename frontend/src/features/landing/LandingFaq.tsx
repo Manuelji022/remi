@@ -5,7 +5,6 @@ import './landing-faq.css'
 // Each answer states what the app does today; check it when that changes.
 const ITEMS = [
   { question: 'landing.faqCostQuestion', answer: 'landing.faqCostAnswer' },
-  { question: 'landing.faqAwayQuestion', answer: 'landing.faqAwayAnswer' },
   {
     question: 'landing.faqRecipesQuestion',
     answer: 'landing.faqRecipesAnswer',
@@ -36,8 +35,10 @@ export function LandingFaq() {
           >
             <summary className="landing-faq-question">
               {t(question)}
-              <Icon className="landing-faq-plus" name="add" />
-              <Icon className="landing-faq-minus" name="partly-done" />
+              <span className="landing-faq-toggle">
+                <Icon className="landing-faq-plus" name="add" />
+                <Icon className="landing-faq-minus" name="partly-done" />
+              </span>
             </summary>
             <p className="landing-faq-answer">{t(answer)}</p>
           </details>

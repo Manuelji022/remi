@@ -9,12 +9,13 @@ import {
   ShoppingDrawer,
   useCheckedIngredients,
 } from '../components/ShoppingDrawer'
-import { authClient } from '#/features/auth/auth-client'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
+import { InvitationBanner } from '#/features/household/components/InvitationBanner'
+import { useHouseholdWatch } from '#/features/household/hooks/useHouseholdWatch'
 import { useAiMenuGeneration } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
 import { useFirstRunTour } from '#/features/weekly-menu/hooks/useFirstRunTour'
 import { useGenerateOnArrival } from '#/features/weekly-menu/hooks/useGenerateOnArrival'
-import { useGuestPlannerState } from '#/features/weekly-menu/hooks/useGuestPlannerState'
+import { useLegacyPlannerStorage } from '#/features/weekly-menu/hooks/useLegacyPlannerStorage'
 import { useLegacyRecipeMigration } from '#/features/weekly-menu/hooks/useLegacyRecipeMigration'
 import {
   usePlannerWeekNavigation,
@@ -27,27 +28,34 @@ import {
   usePlannerWeekView,
 } from '#/features/weekly-menu/hooks/usePlannerViewState'
 import { usePlannerWeek } from '#/features/weekly-menu/hooks/usePlannerWeek'
-import { weekLockEnabled } from '#/features/weekly-menu/feature-flags'
 import { viewWeekStart } from '#/features/weekly-menu/week'
 
-export function WeeklyMenuPlanner() {
+export function WeeklyMenuPlanner({ userId }: { userId: string }) {
+  const { revision, isSameHousehold } = useHouseholdWatch()
+
+  // Another household: start over, so that no recipe, week or preview of the
+  // old one remains.
+  return (
+    <Planner key={revision} userId={userId} isSameHousehold={isSameHousehold} />
+  )
+}
+
+function Planner({
+  userId,
+  isSameHousehold,
+}: {
+  userId: string
+  isSameHousehold: () => Promise<boolean>
+}) {
   const [isShoppingOpen, setIsShoppingOpen] = useState(false)
   const { checkedIngredients, toggleIngredient } = useCheckedIngredients()
-  const {
-    weekOffset,
-    setWeekOffset,
-    unlockedWeek,
-    setUnlockedWeek,
-    onPreviewWeek,
-  } = usePlannerWeekNavigation()
+  const { weekOffset, setWeekOffset, onPreviewWeek } =
+    usePlannerWeekNavigation()
   const { isHydrated, legacyCustomRecipes, clearLegacyCustomRecipes } =
-    useGuestPlannerState()
-  const { data: session, isPending: isSessionPending } = authClient.useSession()
-  const userId = session?.user.id
+    useLegacyPlannerStorage()
   const navigate = useNavigate()
   const { locale } = useI18n()
   const onboardingPath = getLocalizedPath('/onboarding', locale)
-  const signupPath = getLocalizedPath('/signup', locale)
   const openOnboardingRecipes = () =>
     void navigate({ to: onboardingPath, search: { step: 'recipes' } })
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -60,7 +68,8 @@ export function WeeklyMenuPlanner() {
   const plannerWeek = usePlannerWeek({
     userId,
     weekStart: viewedWeek,
-    enabled: isHydrated && !isSessionPending,
+    enabled: isHydrated,
+    canStillSave: isSameHousehold,
   })
   const {
     readyData,
@@ -81,7 +90,7 @@ export function WeeklyMenuPlanner() {
     canGenerateAnother,
   } = usePlannerStatus({
     userId,
-    isSessionPending,
+    isSessionPending: false,
     isHydrated,
     viewedWeek,
     aiGeneration,
@@ -93,7 +102,6 @@ export function WeeklyMenuPlanner() {
     weekRange,
     displayedWeekOffset,
     visibleMenu,
-    isLocked,
     shoppingEnabled,
     lines,
   } = usePlannerWeekView({
@@ -102,8 +110,6 @@ export function WeeklyMenuPlanner() {
     currentPreview,
     generatingTargetWeek,
     weekOffset,
-    unlockedWeek,
-    viewedWeek,
   })
 
   const {
@@ -117,9 +123,7 @@ export function WeeklyMenuPlanner() {
     previewWeekStart: currentPreview?.menu.weekStart ?? null,
     isSavingPreview,
     discardPreview: aiGeneration.discard,
-    weekOffset,
     setWeekOffset,
-    setUnlockedWeek,
   })
 
   const generation = usePlannerGeneration({
@@ -136,7 +140,7 @@ export function WeeklyMenuPlanner() {
   })
 
   useGenerateOnArrival(
-    Boolean(userId) && canWrite && !isWriting && !currentPreview,
+    canWrite && !isWriting && !currentPreview,
     generation.handleGenerateMenu,
   )
 
@@ -175,34 +179,16 @@ export function WeeklyMenuPlanner() {
           isShoppingOpen={isShoppingOpen}
           isGenerating={isGenerating}
           isPreparingSchedule={aiGeneration.isPreparing}
-          lock={{
-            // Same cases where the menu itself is on screen.
-            isVisible:
-              weekLockEnabled &&
-              Boolean(visibleMenu) &&
-              !currentPreview &&
-              !generatingTargetWeek &&
-              !isLoading &&
-              !loadFailed,
-            isLocked,
-            weekStart: viewedWeek,
-            onUnlock: setUnlockedWeek,
-          }}
           onNavigate={handleWeekNavigation}
           onOpenShopping={() => setIsShoppingOpen(true)}
-          onAddRecipes={() =>
-            userId ? openOnboardingRecipes() : void navigate({ to: signupPath })
-          }
-          onGenerateMenu={
-            // Planning saves to an account, so guests sign up first.
-            userId
-              ? generation.handleGenerateMenu
-              : () => void navigate({ to: signupPath })
-          }
+          onAddRecipes={openOnboardingRecipes}
+          onGenerateMenu={generation.handleGenerateMenu}
           onGenerateButtonRef={(button) => {
             generation.scheduleHeaderButtonRef.current = button
           }}
         />
+
+        <InvitationBanner userId={userId} />
 
         <PlannerFeedback
           generationReason={currentGeneration?.reason}
@@ -218,9 +204,6 @@ export function WeeklyMenuPlanner() {
             )
           }}
           onRetryGeneration={generation.handleRetryGeneration}
-          previewSaveError={previewSaveError}
-          canAcceptPreview={canAcceptPreview}
-          onRetryPreviewSave={() => void acceptPreview()}
         />
 
         <PlannerContent
@@ -237,7 +220,6 @@ export function WeeklyMenuPlanner() {
           previewSaveError={previewSaveError}
           canAcceptPreview={canAcceptPreview}
           canGenerateAnother={canGenerateAnother}
-          userId={userId}
           isGenerating={isGenerating}
           visibleMenu={visibleMenu}
           onGenerateAnother={generation.handleGenerateAnother}

@@ -3,14 +3,18 @@ import { Button, Icon, Input, Select } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
 import {
   INGREDIENT_UNITS,
-  recipeQuantityDraftSchema,
+  INGREDIENT_NAME_MAX_LENGTH,
 } from '#/features/recipes/recipe'
-import { getEmptyRecipeIngredient } from './recipe-form-utils'
+import {
+  getEmptyRecipeIngredient,
+  parseRecipeQuantity,
+} from './recipe-form-utils'
 import type { RecipeIngredientDraft } from './recipe-form-utils'
 
 interface RecipeIngredientFieldsProps {
   hasInvalidQuantity: boolean
   ingredients: RecipeIngredientDraft[]
+  ingredientsTooLong: boolean[]
   /** Only the phone layout collapses; wider screens always show the rows. */
   isOpen: boolean
   onChange: (ingredients: RecipeIngredientDraft[]) => void
@@ -20,6 +24,7 @@ interface RecipeIngredientFieldsProps {
 export function RecipeIngredientFields({
   hasInvalidQuantity,
   ingredients,
+  ingredientsTooLong,
   isOpen,
   onChange,
   onOpen,
@@ -82,16 +87,20 @@ export function RecipeIngredientFields({
         <p className="recipe-form-help">{t('recipeForm.ingredientsHelp')}</p>
         {ingredients.map((ingredient, index) => {
           const row = { number: index + 1 }
-          const isFilled = Object.values(ingredient).some(Boolean)
+          const isFilled = Boolean(
+            ingredient.name || ingredient.quantity || ingredient.unit,
+          )
 
           return (
             // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- Fully controlled rows with no identity of their own.
             <div className="recipe-ingredient-row" key={index}>
               <Input
                 ref={index === 0 ? firstRowRef : undefined}
+                aria-invalid={ingredientsTooLong[index]}
                 aria-label={t('recipeForm.ingredientName', row)}
                 autoComplete="off"
                 className="recipe-ingredient-name"
+                maxLength={INGREDIENT_NAME_MAX_LENGTH}
                 onChange={(event) =>
                   update(index, { name: event.target.value })
                 }
@@ -100,18 +109,16 @@ export function RecipeIngredientFields({
                 value={ingredient.name}
               />
               <Input
-                aria-invalid={
-                  !recipeQuantityDraftSchema.safeParse(ingredient.quantity)
-                    .success
-                }
+                aria-invalid={Number.isNaN(parseRecipeQuantity(ingredient))}
                 aria-label={t('recipeForm.ingredientQuantity', row)}
-                min="0"
+                autoComplete="off"
+                enterKeyHint="done"
+                inputMode="decimal"
                 onChange={(event) =>
                   update(index, { quantity: event.target.value })
                 }
                 placeholder={t('recipeForm.quantityPlaceholder')}
-                step="any"
-                type="number"
+                type="text"
                 value={ingredient.quantity}
               />
               <Select
@@ -148,6 +155,13 @@ export function RecipeIngredientFields({
         {hasInvalidQuantity && (
           <p className="panel-field-error" role="alert">
             {t('recipeForm.invalidQuantity')}
+          </p>
+        )}
+        {ingredientsTooLong.includes(true) && (
+          <p className="panel-field-error" role="alert">
+            {t('recipeForm.ingredientTooLong', {
+              max: INGREDIENT_NAME_MAX_LENGTH,
+            })}
           </p>
         )}
         <Button

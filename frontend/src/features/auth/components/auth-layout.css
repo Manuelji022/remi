@@ -3,6 +3,10 @@
    board and a 400 form panel. Wordmark (26 / 30), pitch (52 / 54), panel and
    header widths have no token. */
 @layer components {
+  .auth-header {
+    padding-block-start: env(safe-area-inset-top, 0px);
+  }
+
   .auth-header-inner {
     display: flex;
     align-items: center;
@@ -11,7 +15,8 @@
     max-inline-size: 75rem;
     min-block-size: 3.5rem;
     margin-inline: auto;
-    padding-inline: var(--spacing-4);
+    padding-inline: max(var(--spacing-4), env(safe-area-inset-left, 0px))
+      max(var(--spacing-4), env(safe-area-inset-right, 0px));
   }
 
   .auth-wordmark {
@@ -45,8 +50,10 @@
     display: flex;
     flex-direction: column;
     /* Fills the first screen, so the footer starts below it on phone. */
-    min-block-size: calc(100dvh - 3.5rem);
+    min-block-size: calc(100svh - 3.5rem - env(safe-area-inset-top, 0px));
     padding: 0;
+    padding-inline: env(safe-area-inset-left, 0px)
+      env(safe-area-inset-right, 0px);
   }
 
   .auth-pitch {
@@ -137,6 +144,11 @@
     gap: calc(var(--spacing-6) + var(--spacing-1));
   }
 
+  /* Match the gap inside the Google group so the divider has even spacing. */
+  .auth-panel-form:has(> .auth-google) {
+    gap: var(--spacing-5);
+  }
+
   .auth-banner .banner-text {
     font-size: var(--text-caption);
     line-height: var(--leading-caption);
@@ -186,7 +198,32 @@
   }
 
   .auth-resend .auth-link {
+    display: inline-grid;
+    justify-items: center;
     font-weight: var(--font-weight-semibold);
+  }
+
+  .auth-resend .auth-link > span {
+    grid-area: 1 / 1;
+  }
+
+  .auth-resend .auth-link > [aria-hidden='true'] {
+    visibility: hidden;
+  }
+
+  /* A late request error, under the actions. The app's messages take one line
+     at 320; three are kept for longer ones and larger text. */
+  .auth-form-error {
+    min-block-size: calc(var(--leading-caption) * 3);
+    color: var(--color-status-error-text);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    text-align: center;
+  }
+
+  .auth-form-error .icon {
+    margin-inline-end: var(--spacing-1);
+    vertical-align: top;
   }
 
   .auth-rule-met {

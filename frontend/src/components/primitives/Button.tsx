@@ -31,8 +31,9 @@ interface ButtonLabelProps {
   children: ReactNode
   leadingIcon?: IconName
   trailingIcon?: IconName
-  /** Number shown in a pill after the label (Shopping list 12). */
-  count?: number
+  /** Number shown in a pill after the label (Shopping list 12). `null` keeps
+   *  the pill's space without showing it, for a number that is still coming. */
+  count?: number | null
   /** `pop` is the tomato pill: one per screen, for the number that asks. */
   countTone?: 'neutral' | 'pop'
   iconOnly?: false
@@ -129,13 +130,16 @@ export function Button(props: ButtonProps) {
         )}
         {!iconOnly && count !== undefined && (
           <span
-            className={
-              countTone === 'pop'
-                ? 'button-count button-count-pop'
-                : 'button-count'
-            }
+            className={[
+              'button-count',
+              countTone === 'pop' && 'button-count-pop',
+              count === null && 'button-count-hidden',
+            ]
+              .filter(Boolean)
+              .join(' ')}
           >
-            {count}
+            {/* A hidden 0 keeps one digit of width until the number arrives. */}
+            {count ?? 0}
           </span>
         )}
       </span>

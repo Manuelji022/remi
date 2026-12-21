@@ -1,6 +1,7 @@
 import '@tanstack/react-start/server-only'
 
 import { Resend } from 'resend'
+import { HOUSEHOLD_INVITATION_DAYS } from '#/features/household/household'
 import type { Locale } from '#/shared/i18n/messages'
 
 type EmailCopy = {
@@ -14,6 +15,10 @@ type EmailCopy = {
   resetText: (url: string) => string
   resetHeading: string
   resetButton: string
+  invitationSubject: (inviter: string, household: string) => string
+  invitationHeading: (inviter: string, household: string) => string
+  invitationButton: string
+  invitationExpiry: string
 }
 
 const emailCopy: Record<Locale, EmailCopy> = {
@@ -30,6 +35,12 @@ const emailCopy: Record<Locale, EmailCopy> = {
       `Click the following link to reset your password: ${url}\n\nIf you did not request this, you can safely ignore it.`,
     resetHeading: 'Click below to reset your password.',
     resetButton: 'Reset password',
+    invitationSubject: (inviter, household) =>
+      `${inviter} invited you to ${household}`,
+    invitationHeading: (inviter, household) =>
+      `${inviter} invited you to join the household ${household}.`,
+    invitationButton: 'View invitation',
+    invitationExpiry: `This invitation expires in ${HOUSEHOLD_INVITATION_DAYS} days.`,
   },
   es: {
     otpSubject: (appName) => `${appName} - Código de verificación`,
@@ -44,6 +55,12 @@ const emailCopy: Record<Locale, EmailCopy> = {
       `Haz clic en el siguiente enlace para restablecer tu contraseña: ${url}\n\nSi no lo has solicitado, puedes ignorar este correo.`,
     resetHeading: 'Haz clic abajo para restablecer tu contraseña.',
     resetButton: 'Restablecer contraseña',
+    invitationSubject: (inviter, household) =>
+      `${inviter} te ha invitado a ${household}`,
+    invitationHeading: (inviter, household) =>
+      `${inviter} te ha invitado a unirte al hogar ${household}.`,
+    invitationButton: 'Ver invitación',
+    invitationExpiry: `Esta invitación caduca en ${HOUSEHOLD_INVITATION_DAYS} días.`,
   },
 }
 
@@ -184,4 +201,59 @@ export async function sendResetPasswordEmail({
     text: emailCopy[locale].resetText(url),
     html: getResetPasswordEmailHtml({ appName, url, locale }),
   })
+}
+
+const INVITER_NAME_MAX = 60
+
+// Names are user input that goes to any address: one line, without the
+// invisible and direction-changing characters that can disguise text.
+function plainName(value: string) {
+  return value
+    .replace(/\s+/g, ' ')
+    .replace(/[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, '')
+    .trim()
+}
+
+/** Unlike the senders above, reports a delivery error to the caller. */
+export async function sendHouseholdInvitationEmail({
+  appName,
+  to,
+  url,
+  locale,
+  inviterName,
+  householdName,
+}: {
+  appName: string
+  to: string
+  url: string
+  locale: Locale
+  inviterName: string
+  householdName: string
+}) {
+  if (!resend || !otpEmailFrom) {
+    throw new Error('Missing RESEND_API_KEY or OTP_EMAIL_FROM')
+  }
+
+  const copy = emailCopy[locale]
+  // By code point, so the cut does not split a character.
+  const inviter = Array.from(plainName(inviterName))
+    .slice(0, INVITER_NAME_MAX)
+    .join('')
+  const household = plainName(householdName)
+  const heading = copy.invitationHeading(inviter, household)
+
+  const { error } = await resend.emails.send({
+    from: otpEmailFrom,
+    to,
+    subject: copy.invitationSubject(inviter, household),
+    text: `${heading}\n\n${url}\n\n${copy.invitationExpiry} ${copy.ignore}`,
+    html: getEmailLayout({
+      appName,
+      locale,
+      content: `<p style="margin:0 0 24px;font-size:15px;line-height:1.4;color:#6e6e73;">${escapeHtml(heading)}</p>
+              <a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 20px;border-radius:12px;background:#0071e3;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;line-height:1.4;">${escapeHtml(copy.invitationButton)}</a>
+              <p style="margin:24px 0 0;font-size:13px;line-height:1.4;color:#6e6e73;">${escapeHtml(copy.invitationExpiry)} ${escapeHtml(copy.ignore)}</p>`,
+    }),
+  })
+  if (error) throw new Error(`Invitation email failed: ${error.message}`)
 }

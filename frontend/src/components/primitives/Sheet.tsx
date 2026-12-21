@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { useModalDialog } from './useModalDialog'
+import { DismissContext, useModalDialog } from './useModalDialog'
 import './Sheet.css'
 import type { PointerEvent, ReactNode } from 'react'
 
@@ -43,7 +43,7 @@ export function Sheet({
   const baseId = id ?? generatedId
   const titleId = `${baseId}-title`
   const descriptionId = description ? `${baseId}-description` : undefined
-  const { ref, onCancel } = useModalDialog({
+  const { ref, onCancel, requestDismiss, closing } = useModalDialog({
     onDismiss,
     dismissDisabled,
     returnFocusTo,
@@ -62,22 +62,32 @@ export function Sheet({
     return () => window.clearTimeout(closeTimer.current)
   }, [ref])
 
-  function dismiss() {
-    if (!dismissDisabled) onDismiss()
-  }
-
   function startDrag(event: PointerEvent<HTMLElement>) {
-    if (dismissDisabled || !event.isPrimary || event.button !== 0) return
+    if (
+      dismissDisabled ||
+      closing.current ||
+      !event.isPrimary ||
+      event.button !== 0
+    )
+      return
     event.currentTarget.setPointerCapture(event.pointerId)
     drag.current = { y: event.clientY, at: event.timeStamp }
     ref.current?.setAttribute('data-dragging', '')
   }
 
   function moveDrag(event: PointerEvent<HTMLElement>) {
-    if (!drag.current) return
-    // Dragging up does nothing: no detents, no full-screen state.
-    const dy = Math.max(0, event.clientY - drag.current.y)
-    ref.current?.style.setProperty('--sheet-drag', `${dy}px`)
+    if (!drag.current || closing.current) return
+    // A request started mid-drag locks the sheet: let go of it right away.
+    if (dismissDisabled) {
+      endDrag(event)
+      return
+    }
+    // Down follows the finger. Up resists (100px moves the sheet 20px) and
+    // never dismisses: no detents, no full-screen state. The transform is set
+    // on the dialog itself, so nothing inside it restyles.
+    const dy = event.clientY - drag.current.y
+    const offset = dy >= 0 ? dy : -Math.sqrt(-dy) * 2
+    if (ref.current) ref.current.style.translate = `0 ${offset}px`
   }
 
   function endDrag(event: PointerEvent<HTMLElement>) {
@@ -86,56 +96,71 @@ export function Sheet({
     drag.current = null
     if (!start || !dialog) return
     dialog.removeAttribute('data-dragging')
+    if (closing.current) {
+      // Escape or the scrim already started the exit: it owns the sheet now.
+      dialog.style.translate = ''
+      return
+    }
+    // The system took the touch (a scroll, an edge gesture) or a request
+    // locked the sheet: that is not the user letting go, so spring back.
+    if (event.type === 'pointercancel' || dismissDisabled) {
+      dialog.style.translate = ''
+      return
+    }
     const dy = Math.max(0, event.clientY - start.y)
     const speed = dy / Math.max(1, event.timeStamp - start.at)
     if (dy > dialog.offsetHeight * DISMISS_FRACTION || speed > FLICK_SPEED) {
       // Slide the rest of the way out, then ask. The owner may refuse (unsaved
       // input), so the sheet springs back when it stays.
-      dialog.style.setProperty('--sheet-drag', '100%')
+      closing.current = true
+      dialog.style.translate = '0 100%'
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
       closeTimer.current = window.setTimeout(
         () => {
-          dialog.style.removeProperty('--sheet-drag')
+          dialog.style.translate = ''
           onDismiss()
+          closing.current = false
         },
         reduced.matches ? 0 : 200,
       )
     } else {
-      dialog.style.removeProperty('--sheet-drag')
+      dialog.style.translate = ''
     }
   }
 
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby={titleId}
-      aria-describedby={descriptionId}
-      className={['sheet', className].filter(Boolean).join(' ')}
-      onCancel={onCancel}
-      // A tap on the scrim lands on the dialog itself, not on its content.
-      onClick={(event) => {
-        if (event.target === event.currentTarget) dismiss()
-      }}
-    >
-      <header
-        className="sheet-header"
-        onPointerDown={startDrag}
-        onPointerMove={moveDrag}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
+    <DismissContext.Provider value={requestDismiss}>
+      <dialog
+        ref={ref}
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+        className={['sheet', className].filter(Boolean).join(' ')}
+        onCancel={onCancel}
+        // A tap on the scrim lands on the dialog itself, not on its content.
+        onClick={(event) => {
+          if (event.target === event.currentTarget) requestDismiss()
+        }}
       >
-        <span className="sheet-handle" aria-hidden="true" />
-        <h2 id={titleId} ref={titleRef} tabIndex={-1} className="sheet-title">
-          {title}
-        </h2>
-        {description && (
-          <p id={descriptionId} className="sheet-description">
-            {description}
-          </p>
-        )}
-      </header>
-      <div className="sheet-body">{children}</div>
-      {actions && <footer className="sheet-footer">{actions}</footer>}
-    </dialog>
+        <header
+          className="sheet-header"
+          onPointerDown={startDrag}
+          onPointerMove={moveDrag}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+        >
+          <span className="sheet-handle" aria-hidden="true" />
+          <h2 id={titleId} ref={titleRef} tabIndex={-1} className="sheet-title">
+            {title}
+          </h2>
+          {description && (
+            <p id={descriptionId} className="sheet-description">
+              {description}
+            </p>
+          )}
+        </header>
+        <div className="sheet-body">{children}</div>
+        {actions && <footer className="sheet-footer">{actions}</footer>}
+      </dialog>
+    </DismissContext.Provider>
   )
 }

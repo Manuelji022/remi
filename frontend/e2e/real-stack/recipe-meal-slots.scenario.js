@@ -31,15 +31,15 @@ export default async function scenario({ assert, browser, click, evaluate, open,
   await click('Plan week')
   await wait(readyButton('Generate menu'))
   await click('Generate menu')
-  await wait(readyButton('Accept and save menu'))
+  await wait(readyButton('Save menu'))
   assert.deepEqual(await saved(), [])
-  const previewIds = await evaluate(`Array.from(document.querySelectorAll('.planner-ai-preview .meal-slot[data-recipe-id]'), slot => slot.dataset.recipeId)`)
+  const previewIds = await evaluate(`Array.from(document.querySelectorAll('.planner-ai-preview .review-slot[data-recipe-id]'), slot => slot.dataset.recipeId)`)
   const [sharedId] = previewIds
   assert(sharedId && !['e2e-lunch', 'e2e-dinner'].includes(sharedId))
   assert.deepEqual(previewIds, Array(14).fill(sharedId))
   emit('A single shared recipe covers every meal in the preview without saving', previewIds)
   await browser(['screenshot', artifact.replace(/\.json$/, '.png')])
-  await click('Accept and save menu')
+  await click('Save menu')
   await browser(['wait', '--text', 'Weekly Menu saved.'])
 
   const rows = await saved()

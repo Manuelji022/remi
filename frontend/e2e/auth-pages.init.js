@@ -18,6 +18,10 @@
         ? json({ code: 'INVALID_EMAIL_OR_PASSWORD', message: 'Invalid email or password' }, 401)
         : json({ twoFactorRedirect: true })
     }
+    // A visit with no sign-in under way, as the real server answers it.
+    if (path === 'two-factor/send-otp' && !sessionStorage.getItem('remi:otpEmail')) {
+      return json({ code: 'INVALID_TWO_FACTOR_COOKIE', message: 'Invalid two factor cookie' }, 401)
+    }
     if (path === 'two-factor/verify-otp' && body.code !== fixture.code) {
       return json({ code: 'INVALID_CODE', message: 'Invalid code' }, 401)
     }

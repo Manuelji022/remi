@@ -6,35 +6,35 @@ import {
   parseRecipeUpdate,
 } from '#/features/recipes/recipe'
 import {
-  createRecipeForUser,
-  deleteRecipeForUser,
-  listRecipesForUser,
-  updateRecipeForUser,
+  createRecipeForHousehold,
+  deleteRecipeForHousehold,
+  listRecipesForHousehold,
+  updateRecipeForHousehold,
 } from '#/features/recipes/store'
 
 export const listRecipes = createServerFn({ method: 'GET' })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
-    return listRecipesForUser(context.userId)
+    return listRecipesForHousehold(context.householdId)
   })
 
 export const createRecipe = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
   .validator(parseRecipeInput)
   .handler(async ({ data, context }) => {
-    return createRecipeForUser(context.userId, data)
+    return createRecipeForHousehold(context.householdId, context.userId, data)
   })
 
 export const updateRecipe = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
   .validator(parseRecipeUpdate)
   .handler(async ({ data, context }) => {
-    return updateRecipeForUser(context.userId, data)
+    return updateRecipeForHousehold(context.householdId, data)
   })
 
 export const deleteRecipe = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
   .validator(parseRecipeId)
   .handler(async ({ data, context }) => {
-    return deleteRecipeForUser(context.userId, data.id)
+    return deleteRecipeForHousehold(context.householdId, data.id)
   })

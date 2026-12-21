@@ -16,9 +16,11 @@ import type {
 
 const { recipe, recipeIngredient } = schema
 
-export async function listRecipesForUser(userId: string): Promise<Recipe[]> {
+export async function listRecipesForHousehold(
+  householdId: string,
+): Promise<Recipe[]> {
   const rows = await db.query.recipe.findMany({
-    where: eq(recipe.userId, userId),
+    where: eq(recipe.organizationId, householdId),
     orderBy: [asc(recipe.createdAt), asc(recipe.id)],
     with: {
       ingredients: {
@@ -30,8 +32,9 @@ export async function listRecipesForUser(userId: string): Promise<Recipe[]> {
   return rows.map(toRecipe)
 }
 
-export async function createRecipeForUser(
-  userId: string,
+export async function createRecipeForHousehold(
+  householdId: string,
+  createdByUserId: string,
   input: RecipeInput,
 ): Promise<Recipe> {
   const id = crypto.randomUUID()
@@ -40,7 +43,8 @@ export async function createRecipeForUser(
   await db.transaction(async (tx) => {
     await tx.insert(recipe).values({
       id,
-      userId,
+      organizationId: householdId,
+      createdByUserId,
       name: input.name,
       slots: input.slots,
     })
@@ -50,11 +54,11 @@ export async function createRecipeForUser(
     }
   })
 
-  return requireOwnedRecipe(userId, id)
+  return requireOwnedRecipe(householdId, id)
 }
 
-export async function updateRecipeForUser(
-  userId: string,
+export async function updateRecipeForHousehold(
+  householdId: string,
   input: RecipeUpdate,
 ): Promise<Recipe> {
   const ingredients = ingredientRows(input.id, input)
@@ -67,7 +71,9 @@ export async function updateRecipeForUser(
         slots: input.slots,
         updatedAt: new Date(),
       })
-      .where(and(eq(recipe.id, input.id), eq(recipe.userId, userId)))
+      .where(
+        and(eq(recipe.id, input.id), eq(recipe.organizationId, householdId)),
+      )
       .returning({ id: recipe.id })
 
     if (updated.length === 0) throw new RecipeNotFoundError()
@@ -81,16 +87,16 @@ export async function updateRecipeForUser(
     }
   })
 
-  return requireOwnedRecipe(userId, input.id)
+  return requireOwnedRecipe(householdId, input.id)
 }
 
-export async function deleteRecipeForUser(
-  userId: string,
+export async function deleteRecipeForHousehold(
+  householdId: string,
   recipeId: string,
 ): Promise<{ id: string }> {
   const deleted = await db
     .delete(recipe)
-    .where(and(eq(recipe.id, recipeId), eq(recipe.userId, userId)))
+    .where(and(eq(recipe.id, recipeId), eq(recipe.organizationId, householdId)))
     .returning({ id: recipe.id })
 
   if (deleted.length === 0) throw new RecipeNotFoundError()
@@ -99,11 +105,11 @@ export async function deleteRecipeForUser(
 }
 
 async function requireOwnedRecipe(
-  userId: string,
+  householdId: string,
   recipeId: string,
 ): Promise<Recipe> {
   const row = await db.query.recipe.findFirst({
-    where: and(eq(recipe.id, recipeId), eq(recipe.userId, userId)),
+    where: and(eq(recipe.id, recipeId), eq(recipe.organizationId, householdId)),
     with: {
       ingredients: {
         orderBy: [asc(recipeIngredient.position)],

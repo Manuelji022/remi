@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as Char123LocaleChar125RouteImport } from './routes/{-$locale}'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}.index'
+import { Route as Char123LocaleChar125AuthCompleteRouteImport } from './routes/{-$locale}.auth-complete'
 import { Route as Char123LocaleChar125ForgotPasswordRouteImport } from './routes/{-$locale}.forgot-password'
+import { Route as Char123LocaleChar125HouseholdRouteImport } from './routes/{-$locale}.household'
 import { Route as Char123LocaleChar125LoginRouteImport } from './routes/{-$locale}.login'
 import { Route as Char123LocaleChar125OnboardingRouteImport } from './routes/{-$locale}.onboarding'
 import { Route as Char123LocaleChar125ResetPasswordRouteImport } from './routes/{-$locale}.reset-password'
@@ -19,6 +21,7 @@ import { Route as Char123LocaleChar125SignupRouteImport } from './routes/{-$loca
 import { Route as Char123LocaleChar125TwoFactorRouteImport } from './routes/{-$locale}.two-factor'
 import { Route as Char123LocaleChar125WeeklyMenuPlannerRouteImport } from './routes/{-$locale}.weekly-menu-planner'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as Char123LocaleChar125HouseholdInvitationInvitationIdRouteImport } from './routes/{-$locale}.household_.invitation.$invitationId'
 
 const Char123LocaleChar125Route = Char123LocaleChar125RouteImport.update({
   id: '/{-$locale}',
@@ -31,10 +34,22 @@ const Char123LocaleChar125IndexRoute =
     path: '/',
     getParentRoute: () => Char123LocaleChar125Route,
   } as any)
+const Char123LocaleChar125AuthCompleteRoute =
+  Char123LocaleChar125AuthCompleteRouteImport.update({
+    id: '/auth-complete',
+    path: '/auth-complete',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
 const Char123LocaleChar125ForgotPasswordRoute =
   Char123LocaleChar125ForgotPasswordRouteImport.update({
     id: '/forgot-password',
     path: '/forgot-password',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
+const Char123LocaleChar125HouseholdRoute =
+  Char123LocaleChar125HouseholdRouteImport.update({
+    id: '/household',
+    path: '/household',
     getParentRoute: () => Char123LocaleChar125Route,
   } as any)
 const Char123LocaleChar125LoginRoute =
@@ -78,10 +93,18 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char123LocaleChar125HouseholdInvitationInvitationIdRoute =
+  Char123LocaleChar125HouseholdInvitationInvitationIdRouteImport.update({
+    id: '/household_/invitation/$invitationId',
+    path: '/household/invitation/$invitationId',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteWithChildren
+  '/{-$locale}/auth-complete': typeof Char123LocaleChar125AuthCompleteRoute
   '/{-$locale}/forgot-password': typeof Char123LocaleChar125ForgotPasswordRoute
+  '/{-$locale}/household': typeof Char123LocaleChar125HouseholdRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/onboarding': typeof Char123LocaleChar125OnboardingRoute
   '/{-$locale}/reset-password': typeof Char123LocaleChar125ResetPasswordRoute
@@ -90,9 +113,12 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/weekly-menu-planner': typeof Char123LocaleChar125WeeklyMenuPlannerRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/{-$locale}/household/invitation/$invitationId': typeof Char123LocaleChar125HouseholdInvitationInvitationIdRoute
 }
 export interface FileRoutesByTo {
+  '/{-$locale}/auth-complete': typeof Char123LocaleChar125AuthCompleteRoute
   '/{-$locale}/forgot-password': typeof Char123LocaleChar125ForgotPasswordRoute
+  '/{-$locale}/household': typeof Char123LocaleChar125HouseholdRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/onboarding': typeof Char123LocaleChar125OnboardingRoute
   '/{-$locale}/reset-password': typeof Char123LocaleChar125ResetPasswordRoute
@@ -101,11 +127,14 @@ export interface FileRoutesByTo {
   '/{-$locale}/weekly-menu-planner': typeof Char123LocaleChar125WeeklyMenuPlannerRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/{-$locale}/household/invitation/$invitationId': typeof Char123LocaleChar125HouseholdInvitationInvitationIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/{-$locale}': typeof Char123LocaleChar125RouteWithChildren
+  '/{-$locale}/auth-complete': typeof Char123LocaleChar125AuthCompleteRoute
   '/{-$locale}/forgot-password': typeof Char123LocaleChar125ForgotPasswordRoute
+  '/{-$locale}/household': typeof Char123LocaleChar125HouseholdRoute
   '/{-$locale}/login': typeof Char123LocaleChar125LoginRoute
   '/{-$locale}/onboarding': typeof Char123LocaleChar125OnboardingRoute
   '/{-$locale}/reset-password': typeof Char123LocaleChar125ResetPasswordRoute
@@ -114,12 +143,15 @@ export interface FileRoutesById {
   '/{-$locale}/weekly-menu-planner': typeof Char123LocaleChar125WeeklyMenuPlannerRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/{-$locale}/household_/invitation/$invitationId': typeof Char123LocaleChar125HouseholdInvitationInvitationIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/{-$locale}'
+    | '/{-$locale}/auth-complete'
     | '/{-$locale}/forgot-password'
+    | '/{-$locale}/household'
     | '/{-$locale}/login'
     | '/{-$locale}/onboarding'
     | '/{-$locale}/reset-password'
@@ -128,9 +160,12 @@ export interface FileRouteTypes {
     | '/{-$locale}/weekly-menu-planner'
     | '/{-$locale}/'
     | '/api/auth/$'
+    | '/{-$locale}/household/invitation/$invitationId'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/{-$locale}/auth-complete'
     | '/{-$locale}/forgot-password'
+    | '/{-$locale}/household'
     | '/{-$locale}/login'
     | '/{-$locale}/onboarding'
     | '/{-$locale}/reset-password'
@@ -139,10 +174,13 @@ export interface FileRouteTypes {
     | '/{-$locale}/weekly-menu-planner'
     | '/{-$locale}'
     | '/api/auth/$'
+    | '/{-$locale}/household/invitation/$invitationId'
   id:
     | '__root__'
     | '/{-$locale}'
+    | '/{-$locale}/auth-complete'
     | '/{-$locale}/forgot-password'
+    | '/{-$locale}/household'
     | '/{-$locale}/login'
     | '/{-$locale}/onboarding'
     | '/{-$locale}/reset-password'
@@ -151,6 +189,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/weekly-menu-planner'
     | '/{-$locale}/'
     | '/api/auth/$'
+    | '/{-$locale}/household_/invitation/$invitationId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -174,11 +213,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
       parentRoute: typeof Char123LocaleChar125Route
     }
+    '/{-$locale}/auth-complete': {
+      id: '/{-$locale}/auth-complete'
+      path: '/auth-complete'
+      fullPath: '/{-$locale}/auth-complete'
+      preLoaderRoute: typeof Char123LocaleChar125AuthCompleteRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
+    }
     '/{-$locale}/forgot-password': {
       id: '/{-$locale}/forgot-password'
       path: '/forgot-password'
       fullPath: '/{-$locale}/forgot-password'
       preLoaderRoute: typeof Char123LocaleChar125ForgotPasswordRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
+    }
+    '/{-$locale}/household': {
+      id: '/{-$locale}/household'
+      path: '/household'
+      fullPath: '/{-$locale}/household'
+      preLoaderRoute: typeof Char123LocaleChar125HouseholdRouteImport
       parentRoute: typeof Char123LocaleChar125Route
     }
     '/{-$locale}/login': {
@@ -230,11 +283,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/{-$locale}/household_/invitation/$invitationId': {
+      id: '/{-$locale}/household_/invitation/$invitationId'
+      path: '/household/invitation/$invitationId'
+      fullPath: '/{-$locale}/household/invitation/$invitationId'
+      preLoaderRoute: typeof Char123LocaleChar125HouseholdInvitationInvitationIdRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
+    }
   }
 }
 
 interface Char123LocaleChar125RouteChildren {
+  Char123LocaleChar125AuthCompleteRoute: typeof Char123LocaleChar125AuthCompleteRoute
   Char123LocaleChar125ForgotPasswordRoute: typeof Char123LocaleChar125ForgotPasswordRoute
+  Char123LocaleChar125HouseholdRoute: typeof Char123LocaleChar125HouseholdRoute
   Char123LocaleChar125LoginRoute: typeof Char123LocaleChar125LoginRoute
   Char123LocaleChar125OnboardingRoute: typeof Char123LocaleChar125OnboardingRoute
   Char123LocaleChar125ResetPasswordRoute: typeof Char123LocaleChar125ResetPasswordRoute
@@ -242,11 +304,14 @@ interface Char123LocaleChar125RouteChildren {
   Char123LocaleChar125TwoFactorRoute: typeof Char123LocaleChar125TwoFactorRoute
   Char123LocaleChar125WeeklyMenuPlannerRoute: typeof Char123LocaleChar125WeeklyMenuPlannerRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
+  Char123LocaleChar125HouseholdInvitationInvitationIdRoute: typeof Char123LocaleChar125HouseholdInvitationInvitationIdRoute
 }
 
 const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
+  Char123LocaleChar125AuthCompleteRoute: Char123LocaleChar125AuthCompleteRoute,
   Char123LocaleChar125ForgotPasswordRoute:
     Char123LocaleChar125ForgotPasswordRoute,
+  Char123LocaleChar125HouseholdRoute: Char123LocaleChar125HouseholdRoute,
   Char123LocaleChar125LoginRoute: Char123LocaleChar125LoginRoute,
   Char123LocaleChar125OnboardingRoute: Char123LocaleChar125OnboardingRoute,
   Char123LocaleChar125ResetPasswordRoute:
@@ -256,6 +321,8 @@ const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
   Char123LocaleChar125WeeklyMenuPlannerRoute:
     Char123LocaleChar125WeeklyMenuPlannerRoute,
   Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
+  Char123LocaleChar125HouseholdInvitationInvitationIdRoute:
+    Char123LocaleChar125HouseholdInvitationInvitationIdRoute,
 }
 
 const Char123LocaleChar125RouteWithChildren =

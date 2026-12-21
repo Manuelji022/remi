@@ -3,7 +3,7 @@ import type { useFirstRunTour } from '../../hooks/useFirstRunTour'
 import type { ScheduleSource } from '../../hooks/useAiMenuGeneration'
 import { TourCallout } from '../TourCallout'
 import { PlanWeekSummary } from './PlanWeekSummary'
-import { Button, Icon, SegmentedControl } from '#/components/primitives'
+import { DismissButton, Icon, SegmentedControl } from '#/components/primitives'
 import { Dialog } from '#/components/primitives/Dialog'
 import { DAYS } from '#/features/weekly-menu/constants'
 import type { Day } from '#/features/weekly-menu/constants'
@@ -101,16 +101,15 @@ export function PlanWeekScreen({
           <Icon name="week" size="sm" />
           {t('planWeek.weekRange', range)}
         </p>
-        <Button className="plan-week-cancel" variant="ghost" onClick={onCancel}>
+        <DismissButton className="plan-week-cancel" variant="ghost">
           {t('planWeek.cancel')}
-        </Button>
-        <Button
+        </DismissButton>
+        <DismissButton
           className="plan-week-close"
           variant="ghost"
           iconOnly
           icon="close"
           aria-label={t('planWeek.cancel')}
-          onClick={onCancel}
         />
       </header>
 

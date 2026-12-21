@@ -4,6 +4,15 @@ This context covers the language used to describe the weekly meal-planning produ
 
 ## Language
 
+**Household**:
+The membership group for a Remi user, represented by a Better Auth organization. A Household can be personal or shared and can have up to eight members.
+
+**Personal Household**:
+The Household Remi provides by default, named for its sole member, who owns it.
+
+**Household Invitation**:
+An emailed offer to join a shared Household, valid for seven days and usable only by the invited, verified email address. Accepting it moves the invitee's recipes into the Household and discards their own Weekly Menus. Someone who shares a Household with others must leave it first.
+
 **Weekly Menu**:
 A generated plan for one calendar week containing the meals to account for on each day.
 _Avoid_: Meal plan, weekly plan
@@ -62,6 +71,8 @@ _Avoid_: Required recipe, guaranteed recipe
 
 ## Relationships
 
+- A user belongs to exactly one **Household**
+- A **Personal Household** belongs to exactly one user, who is its owner and sole member
 - A **Weekly Menu** belongs to exactly one **Calendar Week**
 - A **Calendar Week** contains exactly seven days: Monday through Sunday
 - The product defaults to showing the **Current Calendar Week**

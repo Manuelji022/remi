@@ -10,10 +10,16 @@
     );
     /* The browser's own max-inline-size would leave 19 on a 390 phone, not 16. */
     max-inline-size: none;
-    max-block-size: calc(100dvh - var(--spacing-8));
+    max-block-size: calc(
+      100dvh - var(--spacing-8) - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    );
+    /* Centered between the notch and the home indicator, not the screen. */
+    inset-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
     margin: auto;
     padding: var(--spacing-6);
     overflow-y: auto;
+    overscroll-behavior: contain;
     border: 0;
     border-radius: var(--radius-surface);
     background: var(--color-bg-surface);
@@ -28,6 +34,18 @@
   .dialog::backdrop {
     background: var(--color-bg-overlay);
     animation: dialog-fade var(--duration-slow) var(--ease-out) both;
+  }
+
+  /* A dismissal the user started: the surface and scrim leave on the mirror of
+     the entrance, a little faster. `useModalDialog` listens for the `-out`
+     name on the dialog itself. */
+  .dialog[data-closing] {
+    pointer-events: none;
+    animation: dialog-out var(--duration-base) var(--ease-out) forwards;
+  }
+
+  .dialog[data-closing]::backdrop {
+    animation: dialog-fade-out var(--duration-base) var(--ease-out) forwards;
   }
 
   /* Title, body and actions sit 24 apart. Applied on [open] so the native
@@ -71,6 +89,19 @@
     }
   }
 
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
+  @keyframes dialog-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
   @keyframes dialog-fade {
     from {
       opacity: 0;
@@ -99,10 +130,24 @@
     }
   }
 
-  /* Reduced motion: fade only. The duration tokens already drop to 0. */
+  /* Reduced motion: fade only, on the one duration that is never zeroed. */
   @media (prefers-reduced-motion: reduce) {
     .dialog {
       animation-name: dialog-fade;
+      animation-duration: var(--duration-fade);
+    }
+
+    .dialog::backdrop {
+      animation-duration: var(--duration-fade);
+    }
+
+    .dialog[data-closing] {
+      animation-name: dialog-fade-out;
+      animation-duration: var(--duration-fade);
+    }
+
+    .dialog[data-closing]::backdrop {
+      animation-duration: var(--duration-fade);
     }
   }
 }

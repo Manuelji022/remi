@@ -11,22 +11,15 @@ describeWithDatabase('recipe store', () => {
   it('creates, lists, updates, and deletes only the owner rows', async () => {
     const { db, schema } = await import('#/shared/db')
     const {
-      createRecipeForUser,
-      deleteRecipeForUser,
-      listRecipesForUser,
-      updateRecipeForUser,
+      createRecipeForHousehold,
+      deleteRecipeForHousehold,
+      listRecipesForHousehold,
+      updateRecipeForHousehold,
     } = await import('#/features/recipes/store')
     const ownerId = crypto.randomUUID()
     const otherId = crypto.randomUUID()
+    const authorId = crypto.randomUUID()
 
-    async function insertUser(id: string) {
-      await db.insert(schema.user).values({
-        id,
-        name: 'Recipe tester',
-        email: `${id}@example.com`,
-        emailVerified: true,
-      })
-    }
     const pasta: RecipeInput = {
       name: 'Lemon pasta',
       slots: ['dinner'],
@@ -37,10 +30,21 @@ describeWithDatabase('recipe store', () => {
     }
 
     try {
-      await insertUser(ownerId)
-      await insertUser(otherId)
+      await db.insert(schema.organization).values(
+        [ownerId, otherId].map((id) => ({
+          id,
+          name: 'Recipe tester',
+          slug: id,
+          createdAt: new Date(),
+        })),
+      )
+      await db.insert(schema.user).values({
+        id: authorId,
+        name: 'Recipe author',
+        email: `${authorId}@example.com`,
+      })
 
-      const created = await createRecipeForUser(ownerId, pasta)
+      const created = await createRecipeForHousehold(ownerId, authorId, pasta)
 
       expect(created.name).toBe('Lemon pasta')
       expect(created.slots).toEqual(['dinner'])
@@ -56,7 +60,7 @@ describeWithDatabase('recipe store', () => {
         { name: 'Lemon', quantity: 1, unit: 'unit', position: 1 },
       ])
 
-      const soup = await createRecipeForUser(ownerId, {
+      const soup = await createRecipeForHousehold(ownerId, authorId, {
         name: 'Soup',
         slots: ['lunch'],
         ingredients: [{ name: 'Stock', quantity: null, unit: null }],
@@ -72,11 +76,11 @@ describeWithDatabase('recipe store', () => {
         .where(eq(schema.recipe.id, soup.id))
 
       expect(
-        (await listRecipesForUser(ownerId)).map((recipe) => recipe.id),
+        (await listRecipesForHousehold(ownerId)).map((recipe) => recipe.id),
       ).toEqual([created.id, soup.id])
-      expect(await listRecipesForUser(otherId)).toEqual([])
+      expect(await listRecipesForHousehold(otherId)).toEqual([])
 
-      const updated = await updateRecipeForUser(ownerId, {
+      const updated = await updateRecipeForHousehold(ownerId, {
         id: created.id,
         name: 'Lemon pasta',
         slots: ['lunch', 'dinner'],
@@ -94,7 +98,7 @@ describeWithDatabase('recipe store', () => {
       ).toEqual([{ name: 'Pasta', quantity: 180, unit: 'g', position: 0 }])
 
       await expect(
-        updateRecipeForUser(otherId, {
+        updateRecipeForHousehold(otherId, {
           id: created.id,
           name: 'Stolen',
           slots: ['dinner'],
@@ -102,18 +106,18 @@ describeWithDatabase('recipe store', () => {
         }),
       ).rejects.toBeInstanceOf(RecipeNotFoundError)
       expect(
-        (await listRecipesForUser(ownerId)).find(
+        (await listRecipesForHousehold(ownerId)).find(
           (recipe) => recipe.id === created.id,
         )?.name,
       ).toBe('Lemon pasta')
 
       await expect(
-        deleteRecipeForUser(otherId, soup.id),
+        deleteRecipeForHousehold(otherId, soup.id),
       ).rejects.toBeInstanceOf(RecipeNotFoundError)
-      expect(await deleteRecipeForUser(ownerId, created.id)).toEqual({
+      expect(await deleteRecipeForHousehold(ownerId, created.id)).toEqual({
         id: created.id,
       })
-      const remaining = await listRecipesForUser(ownerId)
+      const remaining = await listRecipesForHousehold(ownerId)
       expect(remaining.map((recipe) => recipe.id)).toEqual([soup.id])
       expect(
         remaining[0].ingredients.map(({ name, quantity, unit, position }) => ({
@@ -124,8 +128,13 @@ describeWithDatabase('recipe store', () => {
         })),
       ).toEqual([{ name: 'Stock', quantity: null, unit: null, position: 0 }])
     } finally {
-      await db.delete(schema.user).where(eq(schema.user.id, ownerId))
-      await db.delete(schema.user).where(eq(schema.user.id, otherId))
+      await db
+        .delete(schema.organization)
+        .where(eq(schema.organization.id, ownerId))
+      await db
+        .delete(schema.organization)
+        .where(eq(schema.organization.id, otherId))
+      await db.delete(schema.user).where(eq(schema.user.id, authorId))
     }
   })
 })

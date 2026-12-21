@@ -1,29 +1,22 @@
 import './header.css'
-import { EmailLanguageMenuGroup } from './EmailLanguageMenuGroup'
-import { useLocation } from '@tanstack/react-router'
-import { Button, Menu, MenuDivider, MenuItem } from '#/components/primitives'
-import { LocalizedLink, useI18n } from '#/shared/i18n'
-import { authClient } from '#/features/auth/auth-client'
-import { useSignOut } from '#/features/auth/use-sign-out'
+import { HeaderAuth } from './HeaderAuth'
+import { useRenderedLocation } from './use-rendered-location'
+import { LocalizedLink, getLocaleFromPathname, useI18n } from '#/shared/i18n'
 import { hasAuthLayout } from '#/features/auth/auth-layout-paths'
 import { isOnboardingPath } from '#/features/onboarding/onboarding-path'
 import { isLandingPath } from '#/features/landing/landing-path'
-
-const landingSections = [
-  { href: '#how-it-works', label: 'landing.navHowItWorks' },
-  { href: '#what-you-get', label: 'landing.navWhatYouGet' },
-  { href: '#faq', label: 'landing.navFaq' },
-] as const
+import { landingSections } from '#/features/landing/landing-sections'
 
 export function Header() {
   const { t } = useI18n()
-  const { pathname } = useLocation()
-  const { data: session, isPending: isSessionPending } = authClient.useSession()
-  const signOut = useSignOut()
+  // Switching early would move the old page, and repoint its links, while the
+  // new one is still loading.
+  const { pathname, searchStr } = useRenderedLocation()
 
   if (hasAuthLayout(pathname) || isOnboardingPath(pathname)) return null
 
   const isLanding = isLandingPath(pathname)
+  const locale = getLocaleFromPathname(pathname)
 
   return (
     <header className="site-header" data-landing={isLanding || undefined}>
@@ -31,6 +24,7 @@ export function Header() {
         <LocalizedLink
           aria-label={t('nav.home')}
           className="header-logo"
+          locale={locale}
           to="/"
           translate="no"
         >
@@ -41,69 +35,19 @@ export function Header() {
             aria-label={t('landing.navSections')}
             className="header-sections"
           >
-            {landingSections.map(({ href, label }) => (
-              <a className="header-section-link" href={href} key={href}>
+            {landingSections.map(({ hash, label }) => (
+              // A bare hash would resolve against the pending address.
+              <a
+                className="header-section-link"
+                href={`${pathname}${searchStr}#${hash}`}
+                key={hash}
+              >
                 {t(label)}
               </a>
             ))}
           </nav>
         ) : null}
-        <div aria-busy={isSessionPending} className="header-auth">
-          {isSessionPending ? null : session ? (
-            <Menu
-              identity={{
-                name: session.user.name,
-                detail: session.user.email,
-              }}
-              label={t('nav.account')}
-              trigger={(props) => (
-                <button
-                  {...props}
-                  aria-label={t('nav.accountNamed', {
-                    name: session.user.name,
-                  })}
-                  className="header-avatar"
-                  type="button"
-                >
-                  <span aria-hidden="true" className="header-avatar-face">
-                    {Array.from(session.user.name.trim())[0]?.toUpperCase()}
-                  </span>
-                </button>
-              )}
-              wide
-            >
-              <EmailLanguageMenuGroup
-                preferredLocale={session.user.preferredLocale}
-              />
-              <MenuDivider />
-              <MenuItem icon="log-out" onSelect={() => void signOut()}>
-                {t('auth.logout')}
-              </MenuItem>
-            </Menu>
-          ) : isLanding ? (
-            <>
-              <Button className="header-login" nav to="/login" variant="ghost">
-                {t('landing.navLogin')}
-              </Button>
-              <Button
-                className="header-signup"
-                to="/weekly-menu-planner"
-                variant="brand"
-              >
-                {t('landing.navStart')}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button className="header-login" nav to="/login" variant="ghost">
-                {t('auth.login')}
-              </Button>
-              <Button className="header-signup" nav to="/signup">
-                {t('auth.signup')}
-              </Button>
-            </>
-          )}
-        </div>
+        <HeaderAuth isLanding={isLanding} locale={locale} pathname={pathname} />
       </div>
     </header>
   )

@@ -10,7 +10,7 @@
     color: var(--color-text-primary);
     font-size: var(--text-body);
     line-height: var(--leading-body);
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
   }
   .checkbox input {
     position: absolute;
@@ -30,6 +30,10 @@
     border-radius: var(--radius-mark);
     background: var(--color-bg-surface);
     color: var(--color-text-on-brand);
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
   }
   .checkbox-box .icon {
     visibility: hidden;
@@ -44,21 +48,31 @@
   .checkbox input:indeterminate + .checkbox-box .icon {
     visibility: visible;
   }
-  .checkbox:hover
-    input:not(:disabled, :checked, :indeterminate)
-    + .checkbox-box {
-    background: var(--color-bg-fill);
-    border-color: var(--color-text-secondary);
+  @media (hover: hover) and (pointer: fine) {
+    .checkbox:hover
+      input:not(:disabled, :checked, :indeterminate)
+      + .checkbox-box {
+      background: var(--color-bg-fill);
+      border-color: var(--color-text-secondary);
+    }
   }
   .checkbox:active
     input:not(:disabled, :checked, :indeterminate)
     + .checkbox-box {
     background: var(--color-bg-fill-hover);
   }
-  .checkbox:hover input:checked:not(:disabled) + .checkbox-box,
-  .checkbox:hover input:indeterminate:not(:disabled) + .checkbox-box {
-    background: var(--color-action-hover);
-    border-color: var(--color-action-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .checkbox:hover input:checked:not(:disabled) + .checkbox-box,
+    .checkbox:hover input:indeterminate:not(:disabled) + .checkbox-box {
+      background: var(--color-action-hover);
+      border-color: var(--color-action-hover);
+    }
+  }
+  /* A ticked box has no pressed fill, so it shrinks. */
+  .checkbox:active
+    input:is(:checked, :indeterminate):not(:disabled)
+    + .checkbox-box {
+    transform: scale(var(--press-scale));
   }
   .checkbox input:focus-visible + .checkbox-box {
     outline: 2px solid var(--color-focus-ring);
@@ -77,6 +91,10 @@
     flex-direction: column;
     gap: var(--spacing-0-5);
     min-inline-size: 0;
+  }
+  /* A word longer than the line breaks instead of running under the trailing lane. */
+  .checkbox-label {
+    overflow-wrap: anywhere;
   }
   .checkbox-description,
   .checkbox-error {
@@ -116,14 +134,15 @@
   .checkbox-shopping .checkbox-trailing {
     align-self: baseline;
   }
-  /* A fixed 80 lane, so quantities line up down the list. */
+  /* At least 80 wide, so quantities line up down the list; a longer one widens
+     its own lane rather than spilling over the name. */
   .checkbox-trailing {
     display: flex;
     flex: none;
     align-items: baseline;
     justify-content: flex-end;
     gap: var(--spacing-1);
-    inline-size: calc(var(--spacing-10) * 2);
+    min-inline-size: calc(var(--spacing-10) * 2);
     font-variant-numeric: tabular-nums;
   }
   .checkbox-shopping-tick {
@@ -134,20 +153,38 @@
     block-size: calc(var(--size-icon-sm) + var(--spacing-3));
     inset-block-start: calc(-1 * var(--spacing-2));
     inset-inline-start: calc(-1 * var(--spacing-0-5));
-    visibility: hidden;
   }
   /* An SVG stroke-width attribute cannot read a custom property; CSS can. */
   .checkbox-shopping-tick path {
     stroke-width: var(--stroke-icon);
+    /* One dash as long as the path (pathLength="1"), pushed off it until checked.
+       Opacity hides the dot a round cap would leave at the start. */
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
   }
-  .checkbox-shopping input:checked + .checkbox-box .checkbox-shopping-tick {
-    visibility: visible;
+  /* Transitions live on the checked state only: ticking draws, unticking snaps. */
+  .checkbox-shopping
+    input:checked
+    + .checkbox-box
+    .checkbox-shopping-tick
+    path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    /* Between --duration-fast and --duration-base: a quick pen stroke. */
+    transition: stroke-dashoffset 180ms var(--ease-out);
   }
-  .checkbox-shopping input:checked + .checkbox-box,
-  .checkbox-shopping:hover input:checked:not(:disabled) + .checkbox-box {
+  .checkbox-shopping input:checked + .checkbox-box {
     background: var(--color-bg-surface);
     border-color: var(--color-border-control);
     color: var(--color-text-primary);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .checkbox-shopping:hover input:checked:not(:disabled) + .checkbox-box {
+      background: var(--color-bg-surface);
+      border-color: var(--color-border-control);
+      color: var(--color-text-primary);
+    }
   }
   .checkbox-shopping input:checked ~ .checkbox-content .checkbox-label {
     color: var(--color-text-secondary);
@@ -161,7 +198,6 @@
     align-self: flex-start;
   }
   .checkbox-strike {
-    display: none;
     position: absolute;
     inset-block-start: var(--spacing-1-5);
     inset-inline-start: calc(-1 * var(--spacing-1));
@@ -169,9 +205,30 @@
     block-size: var(--spacing-3);
     color: var(--color-action-hover);
     pointer-events: none;
+    clip-path: inset(0 100% 0 0);
+  }
+  .checkbox-strike:dir(rtl) {
+    clip-path: inset(0 0 0 100%);
   }
   .checkbox-shopping input:checked ~ .checkbox-content .checkbox-strike {
-    display: block;
+    clip-path: inset(0);
+    /* The delay lets the tick lead. */
+    transition: clip-path var(--duration-base) var(--ease-out) 80ms;
+  }
+  /* No drawing or sweep: both marks only fade in. */
+  @media (prefers-reduced-motion: reduce) {
+    .checkbox-strike {
+      opacity: 0;
+    }
+    .checkbox-shopping
+      input:checked
+      + .checkbox-box
+      .checkbox-shopping-tick
+      path,
+    .checkbox-shopping input:checked ~ .checkbox-content .checkbox-strike {
+      opacity: 1;
+      transition: opacity var(--duration-fade) var(--ease-out);
+    }
   }
   .checkbox-shopping:has(input:focus-visible) {
     box-shadow: inset 0 0 0 2px var(--color-focus-ring);

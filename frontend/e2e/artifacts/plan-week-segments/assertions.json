@@ -1,0 +1,8 @@
+{
+  "assertions": [
+    "390: every segment is 44px and inside its track; no sideways scroll",
+    "a selected Office lunch has its own color, unlike Out",
+    "320: segments stay inside their tracks; no sideways scroll",
+    "1440: text segments are 90px and inside their tracks"
+  ]
+}

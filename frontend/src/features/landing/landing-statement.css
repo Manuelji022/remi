@@ -6,7 +6,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--spacing-5);
     /* Paper's phone text is 342 wide: 24 from the screen, 8 of it the lane. */
     padding: 88px var(--spacing-4);
     text-align: center;
@@ -34,7 +33,6 @@
 
   @media (min-width: 40rem) {
     .landing-statement {
-      gap: 28px;
       padding: 160px clamp(var(--spacing-6), 10vw - 24px, 120px);
     }
 
@@ -42,11 +40,6 @@
       font-size: clamp(40px, 7vw, 72px);
       /* 76 at 72px. */
       line-height: 1.0556;
-    }
-
-    .landing-statement-copy {
-      font-size: var(--text-headline);
-      line-height: 26px;
     }
   }
 }

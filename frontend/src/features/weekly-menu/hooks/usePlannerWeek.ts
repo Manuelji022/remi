@@ -36,10 +36,13 @@ export function usePlannerWeek({
   userId,
   weekStart,
   enabled,
+  canStillSave,
 }: {
   userId?: string
   weekStart: string
   enabled: boolean
+  /** Asked before every save; false means the page is out of date. */
+  canStillSave?: () => Promise<boolean>
 }) {
   const [data, setData] = useState<PlannerWeekData | null>(null)
   const [action, setAction] = useState<ScopedPlannerAction | null>(null)
@@ -160,6 +163,7 @@ export function usePlannerWeek({
         value: operation,
       })
       try {
+        if (canStillSave && !(await canStillSave())) return false
         const week = await saveWeeklyMenu({ data: menu })
         // A completed write remains successful even if its view was invalidated.
         if (!matches()) return true
@@ -193,7 +197,7 @@ export function usePlannerWeek({
           writeInFlightRef.current = null
       }
     },
-    [],
+    [canStillSave],
   )
   const acceptPreview = useCallback(
     (menu: CalendarWeekMenu, recipes: Recipe[]) =>

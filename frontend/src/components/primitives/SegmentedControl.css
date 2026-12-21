@@ -23,8 +23,15 @@
     font-size: var(--text-callout);
     font-weight: var(--font-weight-medium);
     line-height: var(--leading-callout);
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
     touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
   }
 
   .segmented-control > button[aria-selected='true'],
@@ -34,7 +41,7 @@
     font-weight: var(--font-weight-semibold);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .segmented-control
       > button:hover:not(
         :disabled,
@@ -44,6 +51,15 @@
       background: var(--color-gray-300);
       color: var(--color-text-primary);
     }
+  }
+
+  .segmented-control
+    > button:active:not(
+      :disabled,
+      [aria-selected='true'],
+      [aria-checked='true']
+    ) {
+    transform: scale(var(--press-scale));
   }
 
   .segmented-control > button:focus-visible {

@@ -58,7 +58,8 @@ await scenario('wrong password shows the mismatch banner; the eye shows and hide
 await scenario('log in reaches two-factor, which names the email and has one labelled input', [
   ...logIn('', en),
   check(`document.querySelector('main').textContent.includes('Enter the 6-digit code we sent to ana@remi.app.')`, 'email is named'),
-  check(`document.querySelectorAll('main input').length === 1 && ${input}.labels[0].textContent === 'Verification code'`, 'one input with one label'),
+  check(`document.querySelectorAll('main input[autocomplete=one-time-code]').length === 1 && ${input}.labels[0].textContent === 'Verification code'`, 'one code input with one label'),
+  check(`document.querySelector('main input[type=checkbox]').checked === false`, 'remembering the browser is opt-in'),
   check(`${input}.autocomplete === 'one-time-code' && ${input}.inputMode === 'numeric' && document.querySelector('.otp-boxes').getAttribute('aria-hidden') === 'true'`, 'autofill, numeric keyboard, hidden boxes'),
   overflow, ['screenshot', 'e2e/artifacts/auth-pages/two-factor-en.png'],
 ])
@@ -91,7 +92,7 @@ await scenario('a seventh digit is ignored; select all then typing replaces the 
 
 await scenario('a wrong code keeps the digits and shows an error', [
   ['focus', '.otp-input'], paste('000-000'), code('000000'), button('Verify code'),
-  wait(`document.querySelector('[role=alert]')?.textContent.includes('Invalid code')`),
+  wait(`document.querySelector('[role=alert]')?.textContent.includes("That code isn't right.")`),
   code('000000'),
 ])
 
@@ -118,6 +119,13 @@ await scenario('a direct visit without a stored email still reads as a sentence'
   ['eval', `sessionStorage.clear(); true`],
   ['open', `${base}/two-factor`], hydrated('form'),
   check(`document.querySelector('main').textContent.includes('Enter the 6-digit code we sent to your email address.')`, 'generic copy'),
+  overflow,
+])
+
+await scenario('a direct visit in Spanish shows the server error in Spanish', [
+  ['open', `${base}/es/two-factor`], hydrated('form'),
+  wait(`document.querySelector('[role=alert]')?.textContent.includes('Tu sesión de verificación ha caducado.')`),
+  check(`!document.querySelector('main').textContent.includes('Invalid two factor cookie')`, 'no server text'),
   overflow,
 ])
 

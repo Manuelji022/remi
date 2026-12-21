@@ -21,7 +21,6 @@ import {
   Leaf,
   Lightbulb,
   Lock,
-  LockOpen,
   LogOut,
   Mail,
   Minus,
@@ -57,8 +56,6 @@ const ICONS = {
   'external-link': ExternalLink,
   // Planner
   week: Calendar,
-  lock: Lock,
-  unlock: LockOpen,
   'let-remi-choose': Shuffle,
   add: Plus,
   home: House,
@@ -85,6 +82,7 @@ const ICONS = {
   warning: TriangleAlert,
   error: CircleAlert,
   // Auth
+  lock: Lock,
   email: Mail,
   show: Eye,
   hide: EyeOff,

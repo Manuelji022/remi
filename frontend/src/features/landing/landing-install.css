@@ -1,0 +1,144 @@
+/* Install the app: a white board under "What you get". Heading column beside
+   a platform picker and its numbered steps, wrapping to one column on phone
+   like "What you get". Each step ends with a drawing of the button it asks
+   for, so people can match it to their screen. */
+@layer components {
+  /* Layout and heading column: landing-what-you-get.css. */
+  .landing-install {
+    margin-block-start: var(--landing-gutter);
+  }
+
+  .landing-install-now {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: var(--spacing-2);
+    margin-block-start: var(--spacing-2);
+  }
+
+  .landing-install-now-hint {
+    color: var(--color-text-secondary);
+    font-size: var(--text-callout);
+    line-height: var(--leading-callout);
+  }
+
+  .landing-install-done {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    margin-block-start: var(--spacing-2);
+    color: var(--color-ink);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .landing-install-guide {
+    display: flex;
+    flex: 1 1 18rem;
+    flex-direction: column;
+    gap: var(--spacing-6);
+    min-inline-size: 0;
+  }
+
+  .landing-install-guide > .segmented-control {
+    align-self: stretch;
+  }
+
+  /* Equal thirds would clip "Ordenador"; each tab takes its label's width. */
+  .landing-install-guide > .segmented-control > button {
+    flex: 1 0 auto;
+  }
+
+  .landing-install-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .landing-install-step {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    padding-block: var(--spacing-5);
+    border-block-end: 1px solid var(--color-gray-200);
+  }
+
+  .landing-install-step:first-child {
+    padding-block-start: 0;
+  }
+
+  .landing-install-step:last-child {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+
+  /* The list numbers the steps for screen readers; this is the drawn one. */
+  .landing-install-number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: var(--radius-pill);
+    background: var(--color-butter-400);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  .landing-install-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    min-inline-size: 0;
+  }
+
+  .landing-install-step-title {
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-extrabold);
+    font-size: 18px;
+    text-wrap: initial;
+    letter-spacing: var(--tracking-title);
+    line-height: 22px;
+  }
+
+  .landing-install-step-body {
+    color: var(--color-text-secondary);
+    font-size: var(--text-callout);
+    line-height: 22px;
+  }
+
+  /* A drawing of the button, not a button: no hover, no pointer. */
+  .landing-install-key {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border: 1px solid var(--color-gray-200);
+    border-radius: 12px;
+    background: var(--color-gray-100);
+    color: var(--color-ink);
+  }
+
+  @media (min-width: 40rem) {
+    .landing-install-guide {
+      flex-basis: 27.5rem;
+    }
+
+    .landing-install-guide > .segmented-control {
+      align-self: start;
+    }
+
+    .landing-install-step-title {
+      font-size: var(--text-title);
+      line-height: var(--leading-title);
+    }
+
+    .landing-install-step-body {
+      font-size: var(--text-body);
+      line-height: 24px;
+    }
+  }
+}

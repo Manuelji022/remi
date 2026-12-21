@@ -2,8 +2,8 @@ import '@tanstack/react-start/server-only'
 
 import { shiftWeekStart } from '#/features/weekly-menu/week'
 import type { MenuPlanContext } from './menu-planner'
-import { listRecipesForUser } from '#/features/recipes/store'
-import { loadMenuWeekForUser } from '#/features/weekly-menu/store'
+import { listRecipesForHousehold } from '#/features/recipes/store'
+import { loadMenuWeekForHousehold } from '#/features/weekly-menu/store'
 import type { TargetWeekSchedule } from '#/features/weekly-menu/ai-schedule'
 
 export class AiGenerationStaleWeekError extends Error {
@@ -13,8 +13,8 @@ export class AiGenerationStaleWeekError extends Error {
   }
 }
 
-export async function loadAiMenuContextForUser(
-  userId: string,
+export async function loadAiMenuContextForHousehold(
+  householdId: string,
   targetWeekStart: string,
   schedule: TargetWeekSchedule,
 ): Promise<MenuPlanContext> {
@@ -23,8 +23,10 @@ export async function loadAiMenuContextForUser(
     [],
   )
   const [recipes, history] = await Promise.all([
-    listRecipesForUser(userId),
-    Promise.all(historyStarts.map((week) => loadMenuWeekForUser(userId, week))),
+    listRecipesForHousehold(householdId),
+    Promise.all(
+      historyStarts.map((week) => loadMenuWeekForHousehold(householdId, week)),
+    ),
   ])
   return {
     targetWeekStart,

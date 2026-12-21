@@ -1,13 +1,21 @@
 import { useNavigate } from '@tanstack/react-router'
 import type { ComponentProps } from 'react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { Banner, Button, Field, TextLink } from '#/components/primitives'
+import {
+  Banner,
+  Button,
+  Checkbox,
+  Field,
+  Icon,
+  TextLink,
+} from '#/components/primitives'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
 import {
   OTP_EMAIL_STORAGE_KEY,
   authClient,
   localeFetchOptions,
 } from '#/features/auth/auth-client'
+import { authErrorKey } from '#/features/auth/auth-error'
 import { AuthLayout } from '#/features/auth/components/AuthLayout'
 import { OtpInput } from '#/features/auth/components/OtpInput'
 import { pathAfterSignIn } from '#/features/onboarding/path-after-sign-in'
@@ -20,6 +28,7 @@ export function TwoFactorPage() {
   const navigate = useNavigate()
   const { locale, t } = useI18n()
   const [code, setCode] = useState('')
+  const [trustDevice, setTrustDevice] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSending, setIsSending] = useState(false)
   const [isVerifying, setIsVerifying] = useState(false)
@@ -33,12 +42,11 @@ export function TwoFactorPage() {
 
     try {
       const result = await authClient.twoFactor.sendOtp({
-        trustDevice: false,
         fetchOptions: localeFetchOptions(locale),
       })
 
       if (result.error) {
-        setError(result.error.message ?? t('auth.otpSendError'))
+        setError(t(authErrorKey(result.error, 'auth.otpSendError')))
       }
     } catch {
       setError(t('auth.otpSendError'))
@@ -69,11 +77,11 @@ export function TwoFactorPage() {
     try {
       const result = await authClient.twoFactor.verifyOtp({
         code,
-        trustDevice: false,
+        trustDevice,
       })
 
       if (result.error) {
-        setError(result.error.message ?? t('auth.otpVerifyError'))
+        setError(t(authErrorKey(result.error, 'auth.otpVerifyError')))
         return
       }
 
@@ -116,15 +124,18 @@ export function TwoFactorPage() {
             {t('auth.signupOtpCopy')}
           </Banner>
         ) : null}
-        {error ? (
-          <Banner announce className="auth-banner" tone="error">
-            {error}
-          </Banner>
-        ) : null}
 
         <Field hint={t('auth.otpHint')} label={t('auth.otpCode')}>
           <OtpInput name="code" onValueChange={setCode} required value={code} />
         </Field>
+        <Checkbox
+          aria-label={t('auth.rememberBrowser')}
+          checked={trustDevice}
+          description={t('auth.rememberBrowserHint')}
+          onChange={(event) => setTrustDevice(event.target.checked)}
+        >
+          {t('auth.rememberBrowser')}
+        </Checkbox>
 
         <div className="auth-actions">
           <Button
@@ -144,8 +155,19 @@ export function TwoFactorPage() {
               onClick={sendOtp}
               variant="inline"
             >
-              {isSending ? t('auth.otpSending') : t('auth.otpResend')}
+              {/* Both labels share one cell, so the link keeps one width. */}
+              <span aria-hidden={isSending}>{t('auth.otpResend')}</span>
+              <span aria-hidden={!isSending}>{t('auth.otpSending')}</span>
             </TextLink>
+          </p>
+          {/* Always here: a late error fills it and moves nothing above. */}
+          <p className="auth-form-error" role="alert">
+            {error ? (
+              <>
+                <Icon name="error" size="sm" />
+                {error}
+              </>
+            ) : null}
           </p>
         </div>
       </form>

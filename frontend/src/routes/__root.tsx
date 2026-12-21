@@ -9,6 +9,7 @@ import { Header } from '#/app/layout/Header'
 import { NotFound } from '#/app/layout/NotFound'
 import { RouteError } from '#/app/layout/RouteError'
 import { ToastProvider } from '#/components/primitives'
+import { getSessionHint } from '#/features/auth/session-hint'
 import { I18nProvider, getLocaleFromPathname, useI18n } from '#/shared/i18n'
 
 import appCss from '../app/styles.css?url'
@@ -22,6 +23,10 @@ const PRELOADED_FONTS = [
 ]
 
 export const Route = createRootRoute({
+  // Read once, for the server-drawn page; the client session takes over after.
+  loader: () => getSessionHint(),
+  staleTime: Infinity,
+  shouldReload: false,
   head: () => ({
     meta: [
       {
@@ -29,7 +34,8 @@ export const Route = createRootRoute({
       },
       {
         name: 'viewport',
-        content: 'width=device-width, initial-scale=1',
+        content:
+          'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content',
       },
       {
         name: 'color-scheme',
@@ -38,6 +44,18 @@ export const Route = createRootRoute({
       {
         name: 'theme-color',
         content: THEME_COLOR,
+      },
+      {
+        name: 'apple-mobile-web-app-capable',
+        content: 'yes',
+      },
+      {
+        name: 'apple-mobile-web-app-title',
+        content: 'Remi',
+      },
+      {
+        name: 'apple-mobile-web-app-status-bar-style',
+        content: 'default',
       },
     ],
     links: [

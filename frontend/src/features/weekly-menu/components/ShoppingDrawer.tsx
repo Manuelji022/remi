@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { Button, Checkbox, Drawer, EmptyState } from '#/components/primitives'
+import type { CSSProperties } from 'react'
+import {
+  Checkbox,
+  DismissButton,
+  Drawer,
+  EmptyState,
+} from '#/components/primitives'
 import type { ShoppingLine } from '#/features/weekly-menu/shopping'
 import { useI18n } from '#/shared/i18n'
 
@@ -41,7 +47,11 @@ export function ShoppingDrawer({
   weekRange: { start: string; end: string }
   onClose: () => void
 }) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
+  const numberOptions = { maximumFractionDigits: 2 }
+  const quantityFormat = new Intl.NumberFormat(locale, numberOptions)
+  // Same rounding as the number shown, so a sum like 0.9999999999999999 reads "1 can".
+  const pluralRules = new Intl.PluralRules(locale, numberOptions)
   const total = lines.length
   const done = lines.filter((line) =>
     checkedIngredients.has(shoppingKey(checklistId, line)),
@@ -55,9 +65,7 @@ export function ShoppingDrawer({
       closeLabel={t('planner.shoppingClose')}
       onDismiss={onClose}
       actions={
-        <Button variant="ghost" onClick={onClose}>
-          {t('common.close')}
-        </Button>
+        <DismissButton variant="ghost">{t('common.close')}</DismissButton>
       }
     >
       {total === 0 ? (
@@ -83,7 +91,7 @@ export function ShoppingDrawer({
             <div className="shopping-ticket-bar" aria-hidden="true">
               <div
                 className="shopping-ticket-fill"
-                style={{ inlineSize: `${(done / total) * 100}%` }}
+                style={{ '--progress': done / total } as CSSProperties}
               />
             </div>
           </div>
@@ -101,11 +109,13 @@ export function ShoppingDrawer({
                       line.quantity === null ? undefined : (
                         <>
                           <span className="shopping-ticket-qty">
-                            {line.quantity}
+                            {quantityFormat.format(line.quantity)}
                           </span>
-                          {line.unit && (
+                          {line.unit && line.unit !== 'unit' && (
                             <span className="shopping-ticket-unit">
-                              {t(`units.${line.unit}`)}
+                              {pluralRules.select(line.quantity) === 'one'
+                                ? t(`units.${line.unit}`)
+                                : t(`units.plural.${line.unit}`)}
                             </span>
                           )}
                         </>

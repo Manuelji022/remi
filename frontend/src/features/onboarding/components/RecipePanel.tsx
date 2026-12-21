@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Button, Icon, Sheet } from '#/components/primitives'
+import { Button, DismissButton, Icon, Sheet } from '#/components/primitives'
 import type { Recipe } from '#/features/recipes/recipe'
 import { useI18n } from '#/shared/i18n'
 import { countLabel, countRecipes } from '../recipe-summary'
@@ -28,8 +28,17 @@ export function RecipePanel({
   const { total, lunches, dinners } = countRecipes(recipes)
   const summary = (
     <p className="recipe-panel-summary">
+      {/* The dot stays at the end of a line: a no-break space before it,
+          a normal one after. */}
       <strong>{countLabel(t, 'recipe', total)}</strong>
-      {` · ${countLabel(t, 'lunch', lunches)} · ${countLabel(t, 'dinner', dinners)}`}
+      {'\u00a0· '}
+      <span className="recipe-panel-count">
+        {countLabel(t, 'lunch', lunches)}
+      </span>
+      {'\u00a0· '}
+      <span className="recipe-panel-count">
+        {countLabel(t, 'dinner', dinners)}
+      </span>
     </p>
   )
   const needsTip = total < VARIED_WEEK_RECIPES || !lunches || !dinners
@@ -87,9 +96,7 @@ export function RecipePanel({
           title={t('onboarding.listTitle')}
           onDismiss={() => setIsListOpen(false)}
           actions={
-            <Button onClick={() => setIsListOpen(false)} variant="ghost">
-              {t('common.close')}
-            </Button>
+            <DismissButton variant="ghost">{t('common.close')}</DismissButton>
           }
         >
           <div className="recipe-panel-sheet">{list}</div>

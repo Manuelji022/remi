@@ -1,5 +1,8 @@
 import { z } from 'zod'
 
+export const RECIPE_NAME_MAX_LENGTH = 80
+export const INGREDIENT_NAME_MAX_LENGTH = 60
+
 export const MEAL_SLOTS = ['lunch', 'dinner'] as const
 export const INGREDIENT_UNITS = [
   'unit',
@@ -22,12 +25,23 @@ const recipeSlotsSchema = z
   .transform((slots) => MEAL_SLOTS.filter((slot) => slots.includes(slot)))
 export const ingredientUnitSchema = z.enum(INGREDIENT_UNITS)
 const recipeIngredientInputSchema = z.object({
-  name: z.string().trim().min(1, 'Ingredient name is required'),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Ingredient name is required')
+    .max(
+      INGREDIENT_NAME_MAX_LENGTH,
+      'Ingredient name must be 60 characters or fewer',
+    ),
   quantity: z.number().finite().min(0).nullable().optional().default(null),
   unit: ingredientUnitSchema.nullable().optional().default(null),
 })
 export const recipeInputSchema = z.object({
-  name: z.string().trim().min(1, 'Recipe name is required'),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Recipe name is required')
+    .max(RECIPE_NAME_MAX_LENGTH, 'Recipe name must be 80 characters or fewer'),
   slots: recipeSlotsSchema,
   ingredients: z.array(recipeIngredientInputSchema),
 })
@@ -205,6 +219,13 @@ function recipeValidationMessage(error: z.ZodError): string {
   }
   if (issue.path[0] === 'ingredients' && issue.path[2] === 'unit') {
     return 'Ingredient unit is invalid'
+  }
+  if (
+    issue.path[0] === 'ingredients' &&
+    issue.path[2] === 'name' &&
+    issue.code === 'too_big'
+  ) {
+    return issue.message
   }
   if (issue.path[0] === 'ingredients') return 'Ingredient name is required'
   return issue.message
