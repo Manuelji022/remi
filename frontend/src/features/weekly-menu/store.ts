@@ -1,6 +1,6 @@
 import '@tanstack/react-start/server-only'
 
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { DAYS } from '#/features/weekly-menu/constants'
 import type { Day } from '#/features/weekly-menu/constants'
 import { db, schema } from '#/shared/db'
@@ -15,6 +15,7 @@ import type {
   CalendarWeekMenu,
   DayPlan,
   LoadedMenuWeek,
+  MealEdit,
 } from '#/features/weekly-menu/week'
 
 const { recipe, weeklyMenu, weeklyMenuDay } = schema
@@ -37,7 +38,7 @@ export async function saveMenuWeekForHousehold(
   input: CalendarWeekMenu,
 ): Promise<LoadedMenuWeek> {
   const menu = parseCalendarWeek(input)
-  await assertPlacedRecipes(householdId, menu)
+  await assertPlacedRecipes(db, householdId, placements(menu))
 
   await db.transaction(async (tx) => {
     const saved = await tx
@@ -75,6 +76,60 @@ export async function saveMenuWeekForHousehold(
   })
 
   return loadMenuWeekForHousehold(householdId, menu.weekStart)
+}
+
+export async function editMenuMealForHousehold(
+  householdId: string,
+  { weekStart, day, slot, previousId, recipeId, swapDay }: MealEdit,
+): Promise<LoadedMenuWeek> {
+  const field = slot === 'lunch' ? 'lunchRecipeId' : 'dinnerRecipeId'
+  if (day === swapDay) throw new MenuInputError('Choose another day')
+
+  await db.transaction(async (tx) => {
+    const weeks = await tx
+      .update(weeklyMenu)
+      .set({ updatedAt: new Date() })
+      .where(
+        and(
+          eq(weeklyMenu.organizationId, householdId),
+          eq(weeklyMenu.weekStart, weekStart),
+        ),
+      )
+      .returning({ id: weeklyMenu.id })
+    const week = weeks.at(0)
+    if (!week) throw new MenuInputError('Week not found')
+
+    const changes = [{ day, before: previousId, after: recipeId }]
+    if (swapDay)
+      changes.push({ day: swapDay, before: recipeId, after: previousId })
+    await assertPlacedRecipes(
+      tx,
+      householdId,
+      changes.flatMap(({ after }) => (after ? [{ id: after, slot }] : [])),
+    )
+
+    // Only touch the chosen slots. A stale selection on either end rolls back
+    // the entire swap, without undoing other household members' changes.
+    for (const change of changes) {
+      const updated = await tx
+        .update(weeklyMenuDay)
+        .set({ [field]: change.after })
+        .where(
+          and(
+            eq(weeklyMenuDay.weeklyMenuId, week.id),
+            eq(weeklyMenuDay.organizationId, householdId),
+            eq(weeklyMenuDay.day, change.day),
+            inArray(weeklyMenuDay.scope, ['both', slot]),
+            change.before === null
+              ? isNull(weeklyMenuDay[field])
+              : eq(weeklyMenuDay[field], change.before),
+          ),
+        )
+        .returning({ id: weeklyMenuDay.id })
+      if (!updated.length) throw new MenuInputError('Meal changed')
+    }
+  })
+  return loadMenuWeekForHousehold(householdId, weekStart)
 }
 
 async function readMenu(
@@ -119,15 +174,15 @@ async function recipeNamesFor(
 }
 
 async function assertPlacedRecipes(
+  connection: Pick<typeof db, 'select'>,
   householdId: string,
-  menu: CalendarWeekMenu,
+  placed: ReturnType<typeof placements>,
 ): Promise<void> {
-  const placed = placements(menu)
   const ids = [...new Set(placed.map((placement) => placement.id))]
 
   if (ids.length === 0) return
 
-  const rows = await db
+  const rows = await connection
     .select({ id: recipe.id, slots: recipe.slots })
     .from(recipe)
     .where(and(eq(recipe.organizationId, householdId), inArray(recipe.id, ids)))

@@ -229,6 +229,7 @@ function Planner({
           viewedWeek={viewedWeek}
           canWrite={canWrite}
           onUpdateRecipe={handlePreviewRecipeChange}
+          onEditMeal={plannerWeek.editMeal}
         />
       </section>
 

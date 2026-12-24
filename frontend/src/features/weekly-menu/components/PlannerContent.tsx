@@ -46,6 +46,7 @@ interface PlannerContentProps {
   viewedWeek: string
   canWrite: boolean
   onUpdateRecipe: PreviewProps['onUpdateRecipe']
+  onEditMeal: MenuProps['onEditMeal']
 }
 
 export function PlannerContent(props: PlannerContentProps) {
@@ -139,6 +140,9 @@ function PlannerBoard(props: PlannerContentProps) {
           weekStart: props.viewedWeek,
         }}
         recipeNames={props.readyData?.week.recipeNames ?? {}}
+        recipes={props.readyData?.recipes ?? []}
+        isWriting={props.isWriting}
+        onEditMeal={props.onEditMeal}
         stackPastDays
       />
     </>

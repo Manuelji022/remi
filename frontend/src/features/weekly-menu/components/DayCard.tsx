@@ -1,4 +1,4 @@
-import { Badge, Card } from '#/components/primitives'
+import { Badge, Card, Icon } from '#/components/primitives'
 import type { Day } from '#/features/weekly-menu/constants'
 import './day-card.css'
 import type { DayContext } from '#/features/weekly-menu/types'
@@ -16,6 +16,7 @@ interface DayCardProps {
   dayIndex: number
   timing: DayTiming
   weekStart: string
+  onEdit?: (slot: MealSlot, trigger: HTMLButtonElement) => void
 }
 
 export function DayCard({
@@ -27,6 +28,7 @@ export function DayCard({
   dayIndex,
   timing,
   weekStart,
+  onEdit,
 }: DayCardProps) {
   const { t, locale } = useI18n()
   const dayContextLabel = dayContext ? t(`contexts.${dayContext}`) : null
@@ -55,8 +57,20 @@ export function DayCard({
           {dayContextLabel && <Badge shape="square">{dayContextLabel}</Badge>}
         </div>
         <div className="day-meals">
-          <MealSlotDisplay meal={lunch} slot="lunch" timing={timing} />
-          <MealSlotDisplay meal={dinner} slot="dinner" timing={timing} />
+          <MealSlotDisplay
+            day={day}
+            meal={lunch}
+            slot="lunch"
+            timing={timing}
+            onEdit={onEdit}
+          />
+          <MealSlotDisplay
+            day={day}
+            meal={dinner}
+            slot="dinner"
+            timing={timing}
+            onEdit={onEdit}
+          />
         </div>
       </Card>
     </article>
@@ -64,31 +78,58 @@ export function DayCard({
 }
 
 interface MealSlotDisplayProps {
+  day: Day
+  onEdit: DayCardProps['onEdit']
   meal: ShownMeal
   slot: MealSlot
   timing: DayTiming
 }
 
-function MealSlotDisplay({ meal, slot, timing }: MealSlotDisplayProps) {
+function MealSlotDisplay({
+  day,
+  meal,
+  slot,
+  timing,
+  onEdit,
+}: MealSlotDisplayProps) {
   const { t } = useI18n()
   const home = meal.kind === 'recipe' || meal.kind === 'unplanned'
-  const name = meal.kind === 'recipe' ? meal.name : t('meal.unplannedName')
+  const name =
+    meal.kind === 'recipe'
+      ? meal.name
+      : t(home ? 'planner.aiPreviewNoRecipe' : 'meal.unplannedName')
   // Today's dinner is the one lifted slot on the board.
   const tonight = timing === 'today' && slot === 'dinner' && home
 
+  const label = t(tonight ? 'planner.tonight' : `slots.${slot}`)
+  const content = (
+    <span className="meal-slot-text">
+      <span className="meal-label">{label}</span>
+      <span className="meal-name">{name}</span>
+      {meal.kind === 'outside' ? t('meal.outsideScope') : null}
+    </span>
+  )
+  const props = {
+    className: `meal-slot ${home ? '' : 'unplanned'}`,
+    'data-empty': meal.kind === 'unplanned' || undefined,
+    'data-tonight': tonight || undefined,
+    'data-slot': slot,
+  }
+  if (!home || !onEdit) return <div {...props}>{content}</div>
+  const action = t('planner.swapSlot', {
+    day: t(`days.${day}`),
+    slot: t(`slots.${slot}`).toLowerCase(),
+  })
   return (
-    <div
-      className={`meal-slot ${home ? '' : 'unplanned'}`}
-      data-empty={meal.kind === 'unplanned' || undefined}
-      data-tonight={tonight || undefined}
+    <button
+      {...props}
+      type="button"
+      aria-haspopup="dialog"
+      aria-label={`${label}, ${name}, ${action}`}
+      onClick={(event) => onEdit(slot, event.currentTarget)}
     >
-      <div className="meal-slot-text">
-        <span className="meal-label">
-          {t(tonight ? 'planner.tonight' : `slots.${slot}`)}
-        </span>
-        <span className="meal-name">{name}</span>
-        {meal.kind === 'outside' ? t('meal.outsideScope') : null}
-      </div>
-    </div>
+      {content}
+      <Icon name={meal.kind === 'recipe' ? 'edit' : 'add'} size="sm" />
+    </button>
   )
 }

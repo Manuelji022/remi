@@ -309,6 +309,14 @@ export const messages = {
     'planner.aiPreviewSaveUnconfirmed':
       'This is a fresh full-week replacement preview. The save result is unconfirmed, so your saved menu may have changed. Reload to check before retrying.',
     'planner.swapSlot': 'Swap {day} {slot}',
+    'planner.changeDay': 'Change day',
+    'planner.otherRecipe': 'Another recipe',
+    'planner.swapWithDay': 'Swap with {day}',
+    'planner.moveToDay': 'Move to {day}',
+    'planner.clearMeal': 'Leave unplanned',
+    'planner.mealUpdated': 'Menu updated.',
+    'planner.mealEditError':
+      'Could not confirm the change. Reload the menu before trying again.',
     'planner.aiPreviewNoRecipe': 'No recipe',
     'planner.aiGenerateAnother': 'Generate another',
     'planner.aiGenerateAnotherTitle': 'Generate another?',
@@ -628,7 +636,7 @@ export const messages = {
       'The ingredients for the week’s dishes in one list. When two dishes share one, the amounts add up. Tick it off at the shop.',
     'landing.featuresSwapTitle': 'Swap a dish',
     'landing.featuresSwapBody':
-      'Not feeling that one? Before you save the week, swap it for another of your recipes without moving the rest.',
+      'Changed your mind? Move a dish to another day or pick a different recipe, even after saving your menu.',
     'landing.featuresScheduleTitle': 'Your quirks, respected',
     'landing.featuresScheduleBody':
       'Eating out this Tuesday, only dinner at home on Thursday? Mark it day by day and Remi only fills the meals you need.',
@@ -1000,6 +1008,14 @@ export const messages = {
     'planner.aiPreviewSaveUnconfirmed':
       'Esta es una vista previa nueva que reemplaza toda la semana. No se pudo confirmar el resultado del guardado, así que el menú guardado podría haber cambiado. Recarga para comprobarlo antes de volver a intentarlo.',
     'planner.swapSlot': 'Cambiar {slot} · {day}',
+    'planner.changeDay': 'Cambiar de día',
+    'planner.otherRecipe': 'Otra receta',
+    'planner.swapWithDay': 'Intercambiar con el {day}',
+    'planner.moveToDay': 'Mover al {day}',
+    'planner.clearMeal': 'Dejar sin receta',
+    'planner.mealUpdated': 'Menú actualizado.',
+    'planner.mealEditError':
+      'No hemos podido confirmar el cambio. Recarga el menú antes de volver a intentarlo.',
     'planner.aiPreviewNoRecipe': 'Sin receta',
     'planner.aiGenerateAnother': 'Generar otra',
     'planner.aiGenerateAnotherTitle': '¿Generar otra?',
@@ -1322,7 +1338,7 @@ export const messages = {
       'Los ingredientes de los platos de la semana, en una sola lista. Si dos platos comparten uno, las cantidades se suman. En el súper la vas tachando.',
     'landing.featuresSwapTitle': 'Cambia un plato',
     'landing.featuresSwapBody':
-      '¿Ese plato no te apetece? Antes de guardar la semana, lo cambias por otra de tus recetas sin mover el resto.',
+      '¿No te apetece ese plato? Pásalo a otro día o elige otra receta, incluso después de guardar el menú.',
     'landing.featuresScheduleTitle': 'Tus manías, respetadas',
     'landing.featuresScheduleBody':
       '¿Este martes comes fuera y el jueves solo cenas en casa? Lo marcas día a día y Remi solo rellena las comidas que necesitas.',

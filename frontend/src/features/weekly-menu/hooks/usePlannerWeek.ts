@@ -8,12 +8,14 @@ import {
 import { listRecipes } from '#/features/recipes/functions'
 import type { Recipe } from '#/features/recipes/recipe'
 import {
+  editWeeklyMeal,
   loadWeeklyMenu,
   saveWeeklyMenu,
 } from '#/features/weekly-menu/functions'
 import type {
   CalendarWeekMenu,
   LoadedMenuWeek,
+  MealEdit,
 } from '#/features/weekly-menu/week'
 
 export type PlannerWeekIdentity = { userId: string; weekStart: string }
@@ -22,8 +24,11 @@ export type PlannerWeekData = PlannerWeekIdentity &
     | { status: 'loading' | 'error' }
     | { status: 'ready'; week: LoadedMenuWeek; recipes: Recipe[] }
   )
+type WeekWrite =
+  | { kind: 'accept'; data: CalendarWeekMenu; recipes: Recipe[] }
+  | { kind: 'edit'; data: MealEdit }
 export type PlannerAction = PlannerWeekIdentity & {
-  kind: 'accept'
+  kind: WeekWrite['kind']
   status: 'pending' | 'error' | 'success'
 }
 type ScopedPlannerAction = {
@@ -123,17 +128,18 @@ export function usePlannerWeek({
     )
   }, [])
   const persist = useCallback(
-    async (
-      menu: CalendarWeekMenu,
-      kind: PlannerAction['kind'],
-      recipes?: Recipe[],
-    ) => {
+    async (write: WeekWrite) => {
       const identity = identityRef.current
-      if (!identity.userId || !identity.enabled) return false
+      if (
+        !identity.userId ||
+        !identity.enabled ||
+        identity.weekStart !== write.data.weekStart
+      )
+        return false
       const operation: PlannerAction = {
         userId: identity.userId,
         weekStart: identity.weekStart,
-        kind,
+        kind: write.kind,
         status: 'pending',
       }
       if (
@@ -164,17 +170,22 @@ export function usePlannerWeek({
       })
       try {
         if (canStillSave && !(await canStillSave())) return false
-        const week = await saveWeeklyMenu({ data: menu })
+        if (!matches()) return false
+        const week =
+          write.kind === 'edit'
+            ? await editWeeklyMeal({ data: write.data })
+            : await saveWeeklyMenu({ data: write.data })
         // A completed write remains successful even if its view was invalidated.
         if (!matches()) return true
         setData((current) => {
           const catalog =
-            recipes ??
-            (current?.status === 'ready' &&
-            current.userId === operation.userId &&
-            current.weekStart === operation.weekStart
-              ? current.recipes
-              : [])
+            write.kind === 'accept'
+              ? write.recipes
+              : current?.status === 'ready' &&
+                  current.userId === operation.userId &&
+                  current.weekStart === operation.weekStart
+                ? current.recipes
+                : []
           return { ...operation, status: 'ready', week, recipes: catalog }
         })
         setAction((current) =>
@@ -201,7 +212,11 @@ export function usePlannerWeek({
   )
   const acceptPreview = useCallback(
     (menu: CalendarWeekMenu, recipes: Recipe[]) =>
-      persist(menu, 'accept', recipes),
+      persist({ kind: 'accept', data: menu, recipes }),
+    [persist],
+  )
+  const editMeal = useCallback(
+    (edit: MealEdit) => persist({ kind: 'edit', data: edit }),
     [persist],
   )
   const dataForView =
@@ -219,6 +234,7 @@ export function usePlannerWeek({
     action: actionForView,
     retry,
     acceptPreview,
+    editMeal,
     ownsAccept,
     clearAction,
   }

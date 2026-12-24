@@ -194,6 +194,72 @@
     background: var(--slot-fill);
   }
 
+  button.meal-slot {
+    min-inline-size: 0;
+    min-block-size: var(--size-control);
+    border: 0;
+    font-family: inherit;
+    text-align: start;
+    cursor: var(--cursor-pointer, pointer);
+    touch-action: manipulation;
+  }
+
+  button.meal-slot .icon {
+    flex-shrink: 0;
+  }
+
+  button.meal-slot:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button.meal-slot:hover .meal-name {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .meal-editor .segmented-control {
+    inline-size: 100%;
+  }
+
+  .meal-editor .segmented-control > button {
+    padding-inline: var(--spacing-2);
+  }
+
+  .meal-options {
+    display: grid;
+    margin-block-start: var(--spacing-2);
+  }
+
+  .meal-options .button {
+    --button-fg: var(--color-text-primary);
+
+    justify-content: start;
+    block-size: auto;
+    min-block-size: var(--size-control);
+    padding: var(--spacing-3);
+    border-radius: var(--radius-inner);
+    text-align: start;
+    white-space: normal;
+  }
+
+  .meal-options .button-content {
+    display: grid;
+    gap: var(--spacing-0-5);
+    overflow-wrap: anywhere;
+  }
+
+  .meal-options .button-content > span {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .meal-editor .sheet-description {
+    overflow-wrap: anywhere;
+  }
+
   .day-card-today .meal-slot {
     padding-inline: var(--spacing-4);
   }

@@ -6,10 +6,15 @@ import {
   generateNextWeeklyMenuInputSchema,
 } from '#/features/weekly-menu/generate-next-menu'
 import {
+  editMenuMealForHousehold,
   loadMenuWeekForHousehold,
   saveMenuWeekForHousehold,
 } from '#/features/weekly-menu/store'
-import { parseCalendarWeek, weekStartSchema } from '#/features/weekly-menu/week'
+import {
+  mealEditSchema,
+  parseCalendarWeek,
+  weekStartSchema,
+} from '#/features/weekly-menu/week'
 
 export const loadWeeklyMenu = createServerFn({ method: 'GET' })
   .middleware([authMiddleware])
@@ -24,6 +29,13 @@ export const saveWeeklyMenu = createServerFn({ method: 'POST' })
   .handler(async ({ data, context }) => {
     return saveMenuWeekForHousehold(context.householdId, data)
   })
+
+export const editWeeklyMeal = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator(mealEditSchema)
+  .handler(({ data, context }) =>
+    editMenuMealForHousehold(context.householdId, data),
+  )
 
 export const generateNextWeeklyMenu = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
