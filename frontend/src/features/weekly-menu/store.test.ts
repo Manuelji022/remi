@@ -34,8 +34,11 @@ vi.mock('#/shared/db', async () => {
 })
 
 const { db, schema } = await import('#/shared/db')
-const { loadMenuWeekForHousehold, saveMenuWeekForHousehold } =
-  await import('#/features/weekly-menu/store')
+const {
+  editMenuMealForHousehold,
+  loadMenuWeekForHousehold,
+  saveMenuWeekForHousehold,
+} = await import('#/features/weekly-menu/store')
 
 describe('menu week store', () => {
   const ownerId = crypto.randomUUID()
@@ -159,6 +162,67 @@ describe('menu week store', () => {
       (await loadMenuWeekForHousehold(ownerId, '2026-09-28')).menu.days.Monday
         .dinnerRecipeId,
     ).toBeNull()
+  })
+
+  // A stale swap must not save half a move, overwrite another edit, fill an
+  // away meal, or place a recipe from a different catalog or meal slot.
+  it('edits only the expected home meals of the saved household week', async () => {
+    const home = crypto.randomUUID()
+    const other = crypto.randomUUID()
+    await insertHousehold(home)
+    await insertHousehold(other)
+    const [a, b, lunch, foreign] = Array.from({ length: 4 }, () =>
+      crypto.randomUUID(),
+    )
+    await db.insert(schema.recipe).values([
+      { id: a, organizationId: home, name: 'A', slots: ['dinner'] },
+      { id: b, organizationId: home, name: 'B', slots: ['dinner'] },
+      { id: lunch, organizationId: home, name: 'Lunch', slots: ['lunch'] },
+      { id: foreign, organizationId: other, name: 'Other', slots: ['dinner'] },
+    ])
+    const menu = applySchedule(emptyMenu('2026-09-28'), {
+      dayContexts: { Wednesday: 'eatOut' },
+      planningScopes: { Wednesday: 'lunch' },
+    })
+    menu.days.Monday.dinnerRecipeId = a
+    menu.days.Tuesday.dinnerRecipeId = b
+    await saveMenuWeekForHousehold(home, menu)
+    const edit = {
+      weekStart: menu.weekStart,
+      day: 'Monday',
+      slot: 'dinner',
+      previousId: a,
+      recipeId: null,
+    } as const
+    for (const invalid of [
+      { ...edit, swapDay: 'Tuesday' as const }, // destination is no longer empty
+      { ...edit, swapDay: 'Wednesday' as const },
+      { ...edit, previousId: b },
+      { ...edit, recipeId: lunch },
+      { ...edit, recipeId: foreign },
+    ]) {
+      await expect(
+        editMenuMealForHousehold(home, invalid),
+      ).rejects.toBeInstanceOf(MenuInputError)
+    }
+    expect((await loadMenuWeekForHousehold(home, menu.weekStart)).menu).toEqual(
+      menu,
+    )
+    await editMenuMealForHousehold(home, {
+      ...edit,
+      slot: 'lunch',
+      previousId: null,
+      recipeId: lunch,
+    })
+    const saved = await editMenuMealForHousehold(home, {
+      ...edit,
+      swapDay: 'Tuesday',
+      recipeId: b,
+    })
+    menu.days.Monday.lunchRecipeId = lunch
+    menu.days.Monday.dinnerRecipeId = b
+    menu.days.Tuesday.dinnerRecipeId = a
+    expect(saved.menu).toEqual(menu)
   })
 
   it('enforces weekly-menu integrity constraints in the database', async () => {

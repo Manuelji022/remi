@@ -23,7 +23,9 @@ Artifacts: `artifacts/week-review/` (assertions JSON and Spanish screenshots at
 5. The keyboard does the same: Enter opens, arrows move, Enter picks, Escape
    leaves the meal as it was, and focus returns to the recipe.
 6. Every recipe target is at least 44px tall and no two overlap.
-7. The saved week keeps its board of day notes, with no recipe choice.
+7. The saved week keeps its board of day notes. Tapping a home meal lets you
+   swap with the same meal on another day, move to an empty meal, clear the
+   recipe, or pick another compatible one. Each choice saves immediately.
 
 ## Ways it could fail
 
@@ -34,7 +36,10 @@ Artifacts: `artifacts/week-review/` (assertions JSON and Spanish screenshots at
 - The options appear before the recipe catalog of that week has loaded, or stay
   usable while the preview is being saved.
 - The accessible name of a recipe button says neither the recipe nor the meal.
-- The saved board gains buttons or loses its past-days stack.
+- The saved board loses its past-days stack, offers an away meal as a
+  destination, or overwrites a dish instead of exchanging the two.
+- Cancelling saves a change, a failed edit changes the board, or the database
+  disagrees with the board after a move.
 
 ## Review screen: acceptance criteria
 

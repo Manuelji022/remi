@@ -217,13 +217,77 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   })
   await press('Reintentar el guardado')
   await browser(['wait', '--text', 'Menú Semanal guardado.'])
-  await check('saving keeps exactly the listed meals, and the saved board is unchanged', async () => {
+  await check('saving keeps exactly the listed meals, with only home meals editable', async () => {
     const week = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
     const rows = (await saved()).sort((a, b) => week.indexOf(a.day) - week.indexOf(b.day))
     assert.deepEqual(rows.map((row) => [row.lunch_recipe_id, row.dinner_recipe_id]), shown)
     await wait(`document.querySelectorAll('.planner-day-grid article.day-card').length === 7`)
-    assert.deepEqual(await evaluate(`[document.querySelector('.review-days'), document.querySelector('.planner-shell .day-card button')]`), [null, null])
+    assert.equal(await evaluate(`document.querySelectorAll('.day-card button.meal-slot').length`), 10)
+    assert.equal(await evaluate(`document.querySelector('.day-card[data-day="5"] button')`), null)
   })
+
+  const dinner = (day) => `document.querySelector('.day-card[data-day="${day}"] button[data-slot="dinner"]')`
+  const editor = `document.querySelector('dialog.meal-editor[open]')`
+  const edit = async (day) => {
+    await evaluate(`${dinner(day)}.scrollIntoView({block:'center'}); ${dinner(day)}.click(); true`)
+    await wait(`${editor} !== null`)
+  }
+  const chooseEdit = async (label) => {
+    await evaluate(`Array.from(${editor}.querySelectorAll('button')).find(b => b.textContent.includes(${JSON.stringify(label)})).click(); true`)
+    await wait(`${editor} === null`)
+  }
+  const expected = await saved()
+  const monday = expected.find(row => row.day === 'Monday')
+  const sunday = expected.find(row => row.day === 'Sunday')
+  const original = monday.dinner_recipe_id
+  await evaluate('window.scrollTo(0, 0); true')
+  await shot('saved-es-1440')
+  await viewport(390, 844)
+  await check('saved board: cancel keeps the database intact, away dinners are not destinations', async () => {
+    await edit(0)
+    assert.equal(await evaluate(`/martes|sábado/i.test(${editor}.textContent)`), false)
+    assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true)
+    await wait(`${editor}.getAnimations().every(a => a.playState === 'finished')`)
+    await browser(['screenshot', join(dir, 'edit-dinner-es-390.png')])
+    await browser(['press', 'Escape'])
+    await wait(`document.querySelector('dialog.meal-editor') === null`)
+    assert.equal(await evaluate(`document.activeElement === ${dinner(0)}`), true)
+    assert.deepEqual(await saved(), expected)
+  })
+  await check('saved board: swap two dinners, clear one, move into it and fill the gap', async () => {
+    const name = day => evaluate(`${dinner(day)}.querySelector('.meal-name').textContent`)
+    const first = await name(0)
+    const last = await name(6)
+    await edit(0)
+    await chooseEdit('Intercambiar con el domingo')
+    monday.dinner_recipe_id = sunday.dinner_recipe_id
+    sunday.dinner_recipe_id = original
+    assert.deepEqual(await saved(), expected)
+    assert.equal(await name(0), last)
+    assert.equal(await name(6), first)
+    await edit(0)
+    await press('Otra receta')
+    await wait(`${editor}.getAnimations().every(a => a.playState === 'finished')`)
+    await browser(['screenshot', join(dir, 'other-recipe-es-390.png')])
+    await chooseEdit('Dejar sin receta')
+    monday.dinner_recipe_id = null
+    assert.deepEqual(await saved(), expected)
+    await viewport(1440, 1000)
+    await edit(6)
+    await wait(`${editor}.getAnimations().every(a => a.playState === 'finished')`)
+    await browser(['screenshot', join(dir, 'move-dinner-es-1440.png')])
+    await chooseEdit('Mover al lunes')
+    monday.dinner_recipe_id = original
+    sunday.dinner_recipe_id = null
+    assert.deepEqual(await saved(), expected)
+    assert.equal(await name(0), first)
+    await edit(6)
+    await chooseEdit('Pizza casera')
+    sunday.dinner_recipe_id = 'named-dinner-3'
+    assert.deepEqual(await saved(), expected)
+    assert.equal(await name(6), 'Pizza casera')
+  })
+  await viewport(1440, 1200)
 
   await check('over a saved week the button replaces it, with no extra dialog, and discard still asks', async () => {
     const baseline = await saved()

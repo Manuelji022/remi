@@ -71,7 +71,7 @@ export function selectWriteState(
     isAcceptingPreview,
     isWriting:
       aiGeneration.isGenerating ||
-      isAcceptingPreview ||
+      currentAction?.status === 'pending' ||
       aiGeneration.isPreparing ||
       aiGeneration.isSaving,
   }

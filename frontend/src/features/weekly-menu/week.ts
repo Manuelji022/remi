@@ -9,6 +9,7 @@ import type {
   PlanningScope,
   Preferences,
 } from '#/features/weekly-menu/types'
+import { mealSlotSchema } from '#/features/recipes/recipe'
 import type { MealSlot } from '#/features/recipes/recipe'
 import { z } from 'zod'
 
@@ -29,6 +30,18 @@ export const dayPlanSchema = z.object({
 })
 
 export type DayPlan = z.infer<typeof dayPlanSchema>
+
+// A swap uses the destination's current recipe (possibly null) as the new
+// recipe here. Both values are checked against the saved week before writing.
+export const mealEditSchema = z.object({
+  weekStart: weekStartSchema,
+  day: z.enum(DAYS),
+  slot: mealSlotSchema,
+  previousId: z.string().min(1).nullable(),
+  recipeId: z.string().min(1).nullable(),
+  swapDay: z.enum(DAYS).optional(),
+})
+export type MealEdit = z.infer<typeof mealEditSchema>
 
 export const calendarWeekSchema = z.object({
   weekStart: weekStartSchema,

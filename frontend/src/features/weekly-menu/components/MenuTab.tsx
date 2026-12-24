@@ -1,12 +1,15 @@
 import { Fragment, useId, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { DayCard } from './DayCard'
+import { MealEditor } from './MealEditor'
+import type { MealSelection } from './MealEditor'
+import type { Recipe } from '#/features/recipes/recipe'
 import { GhostWeek } from './GhostWeek'
 import { PastDaysToggle } from './PastDaysToggle'
 import { EmptyState } from '#/components/primitives'
 import { DAYS, isWeekend } from '#/features/weekly-menu/constants'
 import { dayTiming, showMenuDay } from '#/features/weekly-menu/week'
-import type { CalendarWeekMenu } from '#/features/weekly-menu/week'
+import type { CalendarWeekMenu, MealEdit } from '#/features/weekly-menu/week'
 import { useI18n } from '#/shared/i18n'
 
 interface MenuTabProps {
@@ -17,6 +20,9 @@ interface MenuTabProps {
     weekStart: string
   }
   recipeNames: Record<string, string>
+  recipes: readonly Recipe[]
+  isWriting: boolean
+  onEditMeal: (edit: MealEdit) => Promise<boolean>
   stackPastDays?: boolean
 }
 
@@ -25,10 +31,14 @@ export function MenuTab({
   menu,
   emptyWeek,
   recipeNames,
+  recipes,
+  isWriting,
+  onEditMeal,
   stackPastDays = false,
 }: MenuTabProps) {
   const { t } = useI18n()
   const dayId = useId()
+  const [selection, setSelection] = useState<MealSelection | null>(null)
   // The week whose past days are open, so other weeks start stacked.
   const [openPastWeek, setOpenPastWeek] = useState<string | null>(null)
   if (isGenerating) {
@@ -128,6 +138,13 @@ export function MenuTab({
                   dinner={shown.dinner}
                   isWeekend={isWeekend(day)}
                   lunch={shown.lunch}
+                  onEdit={
+                    pastCount === DAYS.length
+                      ? undefined
+                      : (slot, trigger) => {
+                          if (!isWriting) setSelection({ day, slot, trigger })
+                        }
+                  }
                   timing={timings[index]}
                   weekStart={menu.weekStart}
                 />
@@ -141,6 +158,18 @@ export function MenuTab({
           )
         })}
       </div>
+      {selection && (
+        <MealEditor
+          selection={selection}
+          days={isStacked ? DAYS.slice(pastCount) : DAYS}
+          menu={menu}
+          recipeNames={recipeNames}
+          recipes={recipes}
+          isWriting={isWriting}
+          onSave={onEditMeal}
+          onDismiss={() => setSelection(null)}
+        />
+      )}
     </div>
   )
 }
