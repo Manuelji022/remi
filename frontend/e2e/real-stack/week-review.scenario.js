@@ -243,6 +243,22 @@ export default async function scenario({ assert, browser, evaluate, wait, click,
   await evaluate('window.scrollTo(0, 0); true')
   await shot('saved-es-1440')
   await viewport(390, 844)
+  await check('phone: a day context stays inside its own column, clear of the meals', async () => {
+    // Offsets ignore the note's tilt. Stacked past days are shown just to measure.
+    const badges = await evaluate(`(() => {
+      const stacked = Array.from(document.querySelectorAll('.planner-day-grid > [hidden]'))
+      stacked.forEach(day => { day.hidden = false })
+      const seen = Array.from(document.querySelectorAll('.day-card:not(.day-card-today) .badge'), badge => ({
+        text: badge.textContent,
+        fits: badge.offsetWidth <= badge.closest('.day-card-header').clientWidth && badge.scrollWidth <= badge.clientWidth,
+      }))
+      stacked.forEach(day => { day.hidden = true })
+      return seen
+    })()`)
+    assert.ok(badges.some(badge => badge.text === 'Comer fuera'))
+    assert.deepEqual(badges.filter(badge => !badge.fits), [])
+  })
+  await browser(['screenshot', join(dir, 'saved-es-390.png'), '--full'])
   await check('saved board: cancel keeps the database intact, away dinners are not destinations', async () => {
     await edit(0)
     assert.equal(await evaluate(`/martes|sábado/i.test(${editor}.textContent)`), false)

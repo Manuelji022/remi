@@ -26,6 +26,8 @@ Artifacts: `artifacts/week-review/` (assertions JSON and Spanish screenshots at
 7. The saved week keeps its board of day notes. Tapping a home meal lets you
    swap with the same meal on another day, move to an empty meal, clear the
    recipe, or pick another compatible one. Each choice saves immediately.
+8. On a phone, a day's context label (`Comer fuera`) wraps inside the day's
+   column and never covers the meals beside it.
 
 ## Ways it could fail
 

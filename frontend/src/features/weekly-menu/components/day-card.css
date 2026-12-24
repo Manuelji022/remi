@@ -380,10 +380,14 @@
       padding: 0;
     }
 
-    /* The day column is narrow, so a long context wraps inside it. */
+    /* The day column is narrow, so a long context wraps inside it. The badge
+       must be allowed to shrink, or it keeps its one-line width. */
     .day-card-upcoming .badge,
     .day-card-past .badge {
+      flex-shrink: 1;
+      min-inline-size: 0;
       block-size: auto;
+      padding-block: var(--spacing-0-5);
       white-space: normal;
     }
 
