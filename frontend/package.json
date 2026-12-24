@@ -21,10 +21,10 @@
     "db:seed-user": "tsx scripts/seed-dev-user.ts"
   },
   "dependencies": {
-    "@better-auth/drizzle-adapter": "1.7.10",
+    "@better-auth/drizzle-adapter": "1.7.16",
     "@tanstack/react-router": "1.170.45",
     "@tanstack/react-start": "1.169.3",
-    "better-auth": "1.7.10",
+    "better-auth": "1.7.16",
     "drizzle-orm": "0.45.4",
     "lucide-react": "0.545.0",
     "nitro": "3.0.260903-beta",
@@ -48,8 +48,8 @@
     "prettier": "3.9.10",
     "tsx": "4.21.0",
     "typescript": "6.0.2",
-    "vite": "8.3.4",
+    "vite": "8.3.7",
     "vitest": "4.1.11"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.30.1"
 }
