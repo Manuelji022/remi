@@ -19,6 +19,7 @@
     "Editar días reopens the plan screen and cancelling restores the preview",
     "a failed save keeps the preview, with the retry by the save button",
     "saving keeps exactly the listed meals, with only home meals editable",
+    "phone: a day context stays inside its own column, clear of the meals",
     "saved board: cancel keeps the database intact, away dinners are not destinations",
     "saved board: swap two dinners, clear one, move into it and fill the gap",
     "over a saved week the button replaces it, with no extra dialog, and discard still asks"
