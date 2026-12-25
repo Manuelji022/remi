@@ -4,13 +4,12 @@ Status: **agreed direction, not built yet** (2026-11-12; updated 2026-11-13 with
 
 Builds on:
 - `docs/website-initial-brief.md`: concept "La puerta de la nevera", audience, tone, motion ideas.
-- `docs/design-tokens-inventory.md`: what the app consumes today and the gaps.
 - [maximatherapy.com](https://maximatherapy.com/), as the visual reference: saturated primaries on a warm sand ground, rounded type, pill buttons, flat geometric shapes, stacked tilted cards, snappy expo-out and bounce motion.
 - The existing Paper file (`Remi` › Design System): tokens, Day card, Week switcher, mobile week views.
 
-Where this spec disagrees with the inventory's "Decisions already made" section, this spec wins. The table below lists those changes.
+Where this spec disagrees with the earlier design session or the brief, this spec wins. The table below lists those changes.
 
-| Topic | Before (inventory / brief) | Now |
+| Topic | Before (design session / brief) | Now |
 |---|---|---|
 | Brand / action color | Tomato `#D93A17` for actions | **Blue `#2668FD`** is the brand and the action color. Tomato is a pop color for illustration and celebration moments |
 | Background | Cream `#FBF5E8` | **Sand `#F3EFE0`** (already in Paper) |
@@ -467,6 +466,12 @@ Each step is one Paper session. Screenshot and review it before moving on.
 5. **Overlays and surfaces:** menu, sheet, dialog, drawer, card, divider, page header, toast. **Done** (Design System › Menu, Sheet, Dialog, Drawer, Card, Divider & Page header, Toast). The Day card swap menu and Header account menu now follow Menu (popover shadow, 20 icons).
 6. **Domain:** meal slot states, generate bar, shopping ticket, recipe form, schedule editor. Meal slot (idle, hover, swapping) and the Shopping ticket are drawn; the rest are to do.
 7. **Edges:** illustration kit, empty states, landing hero and steps, 404.
+
+Paper quirks to work around:
+
+- Paper has no border-width token type, so `--border-*` and `--stroke-*` are stored as spacing tokens. Paper also doesn't render them inside `border` or `stroke-width`, so components use the px values (1, 2, 2.2, 2.75) and the tokens act as documentation until the code step.
+- SVG icons: Paper turns `currentColor` into `#000000`, so set the stroke to `var(--color-text-primary)` (or another color token) directly.
+- Paper ignores CSS custom properties set on a frame, so a token can't be overridden locally. To compare schemes, duplicate an artboard and restyle it with primitive tokens.
 
 ## 10. Still open
 
