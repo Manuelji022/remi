@@ -5,6 +5,17 @@
     new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
   const fixture = (window.authFixture = { code: '482913', requests: [] })
 
+  // The planner sends a signed-out visitor away again, so a passing moment there
+  // is recorded rather than waited for.
+  const visited = (fixture.visited = [])
+  for (const method of ['pushState', 'replaceState']) {
+    const original = history[method].bind(history)
+    history[method] = (state, title, url) => {
+      if (url) visited.push(new URL(url, location.href).pathname)
+      original(state, title, url)
+    }
+  }
+
   window.fetch = async (input, init) => {
     const request = new Request(input, init)
     const { pathname } = new URL(request.url)
