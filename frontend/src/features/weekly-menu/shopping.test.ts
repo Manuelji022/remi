@@ -91,7 +91,7 @@ describe('shoppingList', () => {
     ).toEqual([{ name: 'Stock', quantity: 500, unit: 'ml' }])
   })
 
-  it('counts a recipe once when lunch and dinner share its id', () => {
+  it('counts a recipe for each meal when lunch and dinner share its id', () => {
     const menu = emptyMenu('2026-09-28')
     menu.days.Monday = {
       context: null,
@@ -104,7 +104,7 @@ describe('shoppingList', () => {
       shoppingList(menu, [
         recipe('soup', 'dinner', [ingredient('Noodles', 3, 'g', 0)]),
       ]),
-    ).toEqual([{ name: 'Noodles', quantity: 3, unit: 'g' }])
+    ).toEqual([{ name: 'Noodles', quantity: 6, unit: 'g' }])
   })
 
   it('collapses two unknown quantities of the same name and unit', () => {
