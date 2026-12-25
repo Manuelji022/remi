@@ -11,11 +11,9 @@ node e2e/harness.runner.js e2e/<name>.browser.js <session> e2e/artifacts/<result
 agent-browser --session <session> close
 ```
 
-| Harness `<name>`      | Port | Path                                  | Session              | Results                       |
-| --------------------- | ---- | ------------------------------------- | -------------------- | ----------------------------- |
-| `planner-board`       | 3102 | `/weekly-menu-planner?scenario=ready` | `remi-planner-board` | `planner-board-results.json`  |
-| `ai-weekly-menu`      | 3101 | `/weekly-menu-planner?scenario=ready` | `remi-ai-menu`       | `ai-weekly-menu-results.json` |
-| `planner-reliability` | 3101 | `/weekly-menu-planner`                | `remi-reliability`   | `results.json`                |
+| Harness `<name>` | Port | Path                                  | Session              | Results                      |
+| ---------------- | ---- | ------------------------------------- | -------------------- | ---------------------------- |
+| `planner-board`  | 3102 | `/weekly-menu-planner?scenario=ready` | `remi-planner-board` | `planner-board-results.json` |
 
 The `planner-board` harness requires a [local authenticated session](PLANNER-BOARD.md).
 

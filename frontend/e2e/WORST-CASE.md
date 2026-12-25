@@ -27,4 +27,4 @@ Wednesday 4 November 2026, so the board shows past days, today and upcoming
 days. The fixture is read-only: generating or saving a menu fails on purpose.
 
 Server-function ids are those of the current build; refresh them as described
-in the comment in `planner-reliability.init.js` when they change.
+in the comment in `worst-case.init.js` when they change.
