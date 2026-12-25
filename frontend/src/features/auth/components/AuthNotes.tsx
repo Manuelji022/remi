@@ -11,10 +11,10 @@ export function AuthNotes() {
         <div className="auth-note auth-note-today">
           <div className="auth-note-head">
             <span className="auth-note-date">{t('auth.noteThursday')}</span>
-            <span className="auth-note-when">{t('auth.noteToday')}</span>
+            <span className="auth-note-when">{t('planner.dayToday')}</span>
           </div>
           <div className="auth-note-meal">
-            <span className="auth-note-slot">{t('auth.noteTonight')}</span>
+            <span className="auth-note-slot">{t('planner.tonight')}</span>
             <span className="auth-note-name">{t('auth.noteCarbonara')}</span>
           </div>
           <span className="auth-note-tape" />

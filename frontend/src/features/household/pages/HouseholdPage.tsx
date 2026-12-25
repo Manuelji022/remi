@@ -66,7 +66,7 @@ export function HouseholdPage({ userId }: { userId: string }) {
         </Banner>
       )}
       {/* Mounted before it has text, so the text is announced. */}
-      <p className="household-hidden-text" role="status">
+      <p className="visually-hidden" role="status">
         {createdName ? t('household.created', { name: createdName }) : ''}
       </p>
       {household.kind === 'household' ? (

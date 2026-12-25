@@ -27,16 +27,7 @@
 
   .onboarding-wordmark {
     justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--size-hit);
-    border-radius: var(--radius-mark);
-    color: var(--color-pop);
-    font-family: var(--font-display);
     font-size: 26px;
-    font-weight: var(--font-weight-extrabold);
-    letter-spacing: var(--tracking-display);
-    text-decoration: none;
   }
 
   .onboarding-back {
@@ -104,7 +95,6 @@
     background: var(--color-ink);
   }
 
-  .onboarding-hidden-text,
   .onboarding-step-label {
     position: absolute;
     inline-size: 1px;

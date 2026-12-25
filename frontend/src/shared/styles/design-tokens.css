@@ -9,6 +9,15 @@
 
 @layer tokens {
   :root {
+    /* Side padding of the page, its header and its footer. */
+    --page-gutter-start: max(
+      clamp(var(--spacing-4), 4vw, var(--spacing-6)),
+      env(safe-area-inset-left, 0px)
+    );
+    --page-gutter-end: max(
+      clamp(var(--spacing-4), 4vw, var(--spacing-6)),
+      env(safe-area-inset-right, 0px)
+    );
     color-scheme: light;
 
     /* --- Color primitives --- */

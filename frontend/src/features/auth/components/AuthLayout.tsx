@@ -43,7 +43,7 @@ export function AuthLayout({
         <div className="auth-header-inner">
           <LocalizedLink
             aria-label={t('nav.home')}
-            className="auth-wordmark"
+            className="auth-wordmark wordmark"
             to="/"
             translate="no"
           >

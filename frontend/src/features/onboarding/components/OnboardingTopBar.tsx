@@ -30,7 +30,7 @@ export function OnboardingTopBar({ onBack, step }: OnboardingTopBarProps) {
       )}
       <LocalizedLink
         aria-label={t('nav.home')}
-        className="onboarding-wordmark"
+        className="onboarding-wordmark wordmark"
         to="/"
         translate="no"
       >
@@ -50,7 +50,7 @@ export function OnboardingTopBar({ onBack, step }: OnboardingTopBarProps) {
             <span className="onboarding-step-label">
               {t(`onboarding.step.${name}`)}
               {index < current && (
-                <span className="onboarding-hidden-text">
+                <span className="visually-hidden">
                   {` (${t('onboarding.stepDone')})`}
                 </span>
               )}

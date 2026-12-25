@@ -11,7 +11,7 @@ export function PlannerLoadingStatus({ isLoading }: { isLoading: boolean }) {
   const { t } = useI18n()
 
   return (
-    <p className="planner-loading-status" role="status">
+    <p className="visually-hidden" role="status">
       {isLoading ? t('planner.loadingWeek') : ''}
     </p>
   )

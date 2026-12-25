@@ -23,7 +23,7 @@ export function Footer() {
         <div className="footer-bar">
           <LocalizedLink
             aria-label={t('nav.home')}
-            className="footer-logo"
+            className="footer-logo wordmark"
             locale={locale}
             to="/"
             translate="no"
@@ -35,7 +35,7 @@ export function Footer() {
               isLanding ? (
                 // A bare hash would resolve against the pending address.
                 <a
-                  className="footer-section-link"
+                  className="section-link"
                   href={`${pathname}${searchStr}#${hash}`}
                   key={hash}
                 >
@@ -43,7 +43,7 @@ export function Footer() {
                 </a>
               ) : (
                 <LocalizedLink
-                  className="footer-section-link"
+                  className="section-link"
                   hash={hash}
                   key={hash}
                   locale={locale}
