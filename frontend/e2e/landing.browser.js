@@ -507,7 +507,8 @@ const sections = [
         ['eval', `scrollTo(0, window.__flow[2] - window.__tops[2] + 20); true`],
         wait(`${style(2)}.scale === '0.96' && ${style(3)}.rotate === '1deg'`),
         // Back up: it follows the scroll both ways.
-        ['eval', `scrollTo(0, window.__flow[1] - innerHeight); true`],
+        // A little past where step 2 enters, so no rounding leaves it part way.
+        ['eval', `scrollTo(0, window.__flow[1] - innerHeight - 8); true`],
         wait(`${style(1)}.scale === '1' && ${style(2)}.rotate === '2deg'`),
       ]
     },
@@ -789,6 +790,9 @@ const sections = [
           `${text('.landing-cta-login')} === '${cta.login}' && ${href('.landing-cta-login')} === '${prefixOf(locale)}/login'`,
           'the text link goes to /login in this locale',
         ),
+        // Measured once the note is pinned: it swings in as it scrolls into view.
+        ['eval', `${$('.landing-cta-note')}.scrollIntoView(); true`],
+        wait(`${$('.landing-cta-note')}.hasAttribute('data-inview') && ${$('.landing-cta-note')}.getAnimations({ subtree: true }).length === 0`),
         check(
           `[...document.querySelectorAll('.landing-cta .day-note-tape')].length === 2 && [...document.querySelectorAll('.landing-cta .day-note-tape')].every(tape => tape.getAttribute('aria-hidden') === 'true' && tape.getBoundingClientRect().bottom < ${rect('.landing-cta-start')}.top)`,
           'two decorative tapes, clear of the links',
