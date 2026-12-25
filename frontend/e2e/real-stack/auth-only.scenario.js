@@ -22,8 +22,10 @@ export default async function scenario({
   const setSession = (value) => browser([
     'cookies', 'set', sessionCookie.name, value, '--url', base, '--httpOnly',
   ])
+  // The loading placeholders share these classes but hold an inert frame.
+  const privateContent = '.planner-shell:not(:has(> [inert])), .onboarding-main:not([inert] ~ .onboarding-main)'
   const assertPrivateHidden = async () => {
-    assert.equal(await evaluate("!!document.querySelector('.planner-shell, .onboarding-main')"), false)
+    assert.equal(await evaluate(`!!document.querySelector('${privateContent}')`), false)
   }
   const clientNavigate = async (path) => {
     // TanStack wraps pushState and notifies its mounted history subscribers.
@@ -34,7 +36,7 @@ export default async function scenario({
     window.privateRendered = false;
     window.authOnlyObserver?.disconnect();
     window.authOnlyObserver = new MutationObserver(() => {
-      if (document.querySelector('.planner-shell, .onboarding-main')) window.privateRendered = true;
+      if (document.querySelector('${privateContent}')) window.privateRendered = true;
     });
     window.authOnlyObserver.observe(document.body, { childList: true, subtree: true });
     return true;
@@ -84,7 +86,7 @@ export default async function scenario({
   // server guard and mounted boundary recover without changing auth routing.
   await setSession(sessionCookie.value)
   await clientNavigate('/weekly-menu-planner')
-  await wait("document.querySelector('.planner-shell') && !document.querySelector('.planner-shell [role=status]')")
+  await wait("document.querySelector('.planner-generate:not(:disabled)')")
   await wait("!JSON.parse(localStorage.getItem('remi:weekly-menu-planner:state')).savedPreferences.customRecipes")
   await browser(['open', `${base}/onboarding?step=recipes`])
   await wait("document.querySelector('.onboarding-main')?.innerText.includes('Legacy auth-only lentils')")

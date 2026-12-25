@@ -1,7 +1,7 @@
 export default async function scenario({ assert, browser, click, evaluate, open, saved, wait, emit, artifact }) {
   const readyButton = (label) =>
     `[...document.querySelectorAll('button')].some(button => button.textContent.trim() === ${JSON.stringify(label)} && !button.disabled)`
-  const recipeList = `document.querySelector('aside')?.innerText ?? ''`
+  const recipeList = `(document.querySelector('aside')?.innerText ?? '')`
   await open('ok', 'Plan week')
   // Recipes are managed on the onboarding recipe step, opened from the header.
   await click('Add recipes')
