@@ -43,13 +43,13 @@ export function ResetPasswordPage() {
       })
 
       if (result.error) {
-        setError(t(authErrorKey(result.error, 'auth.resetPasswordError')))
+        setError(t(authErrorKey(result.error, 'auth.resetPasswordSaveError')))
         return
       }
 
       setDone(true)
     } catch {
-      setError(t('auth.resetPasswordError'))
+      setError(t('auth.resetPasswordSaveError'))
     } finally {
       setIsSubmitting(false)
     }

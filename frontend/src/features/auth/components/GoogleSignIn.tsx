@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Banner, Button, Divider } from '#/components/primitives'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
 import { authClient } from '#/features/auth/auth-client'
@@ -16,6 +16,15 @@ export function GoogleSignIn({
   const { locale, t } = useI18n()
   const [isStarting, setIsStarting] = useState(false)
   const [startFailed, setStartFailed] = useState(false)
+
+  // Back from Google can restore this page as it was left: still connecting.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setIsStarting(false)
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => window.removeEventListener('pageshow', onPageShow)
+  }, [])
 
   async function handleClick() {
     setStartFailed(false)

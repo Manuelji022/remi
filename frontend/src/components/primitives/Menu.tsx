@@ -119,6 +119,8 @@ export function Menu({
     items(menu)
       .at(start.current === 'last' ? -1 : 0)
       ?.focus()
+    // ArrowUp asks for the last row once: a click opens on the first.
+    start.current = 'first'
     window.addEventListener('resize', place)
     window.addEventListener('scroll', place, true)
     return () => {
