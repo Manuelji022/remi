@@ -27,6 +27,16 @@ export async function startMailbox() {
   return mailbox
 }
 
+/** Runs `run` with a mail capture that is closed however it ends. */
+export async function withMailbox(run) {
+  const mailbox = await startMailbox()
+  try {
+    await run(mailbox)
+  } finally {
+    mailbox.close()
+  }
+}
+
 export async function householdClient({ assert, browser, evaluate, useSession }) {
   const origin = new URL(process.env.BETTER_AUTH_URL).origin
   await browser(['open', `${origin}/api/auth/get-session`])
