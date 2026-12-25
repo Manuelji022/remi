@@ -7,34 +7,28 @@ import type { Recipe } from '#/features/recipes/recipe'
 import { GhostWeek } from './GhostWeek'
 import { PastDaysToggle } from './PastDaysToggle'
 import { EmptyState } from '#/components/primitives'
-import { DAYS, isWeekend } from '#/features/weekly-menu/constants'
+import { DAYS } from '#/features/weekly-menu/constants'
 import { dayTiming, showMenuDay } from '#/features/weekly-menu/week'
 import type { CalendarWeekMenu, MealEdit } from '#/features/weekly-menu/week'
 import { useI18n } from '#/shared/i18n'
 
 interface MenuTabProps {
-  isGenerating: boolean
+  /** The week on the board, for the outline of an empty one. */
+  weekStart: string
   menu: CalendarWeekMenu | null
-  /** What the empty week needs: its dates and the way to set its schedule. */
-  emptyWeek?: {
-    weekStart: string
-  }
   recipeNames: Record<string, string>
   recipes: readonly Recipe[]
   isWriting: boolean
   onEditMeal: (edit: MealEdit) => Promise<boolean>
-  stackPastDays?: boolean
 }
 
 export function MenuTab({
-  isGenerating,
+  weekStart,
   menu,
-  emptyWeek,
   recipeNames,
   recipes,
   isWriting,
   onEditMeal,
-  stackPastDays = false,
 }: MenuTabProps) {
   const { t } = useI18n()
   const dayId = useId()
@@ -42,23 +36,10 @@ export function MenuTab({
   // The week whose past days are open, so other weeks start stacked.
   const [openPastWeek, setOpenPastWeek] = useState<string | null>(null)
   const latestTransition = useRef<ViewTransition>(undefined)
-  if (isGenerating) {
-    return (
-      <EmptyState
-        icon="let-remi-choose"
-        title={t('planner.buildingTitle')}
-        role="status"
-        aria-live="polite"
-      >
-        <p>{t('planner.buildingBody')}</p>
-      </EmptyState>
-    )
-  }
-
   if (!menu) {
     return (
       <>
-        {emptyWeek && <GhostWeek weekStart={emptyWeek.weekStart} />}
+        <GhostWeek weekStart={weekStart} />
         <EmptyState icon="let-remi-choose" title={t('planner.emptyTitle')}>
           <p>{t('planner.emptyBody')}</p>
         </EmptyState>
@@ -70,7 +51,7 @@ export function MenuTab({
   const timings = DAYS.map((_, index) => dayTiming(menu.weekStart, index, now))
   const pastCount = timings.filter((timing) => timing === 'past').length
   // A week that is all past stays open: stacking it would empty the board.
-  const canStack = stackPastDays && pastCount > 0 && pastCount < DAYS.length
+  const canStack = pastCount > 0 && pastCount < DAYS.length
   const isPastOpen = openPastWeek === menu.weekStart
   const isStacked = canStack && !isPastOpen
 
@@ -124,7 +105,6 @@ export function MenuTab({
           return (
             <Fragment key={day}>
               <div
-                className={`delay-${index + 1}`}
                 hidden={isStacked && timings[index] === 'past'}
                 id={`${dayId}-${index}`}
                 // Named so each note moves to its new place when the stack
@@ -144,7 +124,6 @@ export function MenuTab({
                   dayContext={shown.context}
                   dayIndex={index}
                   dinner={shown.dinner}
-                  isWeekend={isWeekend(day)}
                   lunch={shown.lunch}
                   onEdit={
                     pastCount === DAYS.length

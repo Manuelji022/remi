@@ -37,14 +37,12 @@ interface PlannerContentProps {
   previewSaveError: string | null
   canAcceptPreview: boolean
   canGenerateAnother: boolean
-  isGenerating: boolean
   visibleMenu: MenuProps['menu']
   onGenerateAnother: PreviewProps['onGenerateAnother']
   onEditSchedule: () => void
   onDiscard: () => void
   onAccept: () => void
   viewedWeek: string
-  canWrite: boolean
   onUpdateRecipe: PreviewProps['onUpdateRecipe']
   onEditMeal: MenuProps['onEditMeal']
 }
@@ -132,19 +130,13 @@ function PlannerBoard(props: PlannerContentProps) {
     )
   }
   return (
-    <>
-      <MenuTab
-        isGenerating={props.isGenerating}
-        menu={props.visibleMenu}
-        emptyWeek={{
-          weekStart: props.viewedWeek,
-        }}
-        recipeNames={props.readyData?.week.recipeNames ?? {}}
-        recipes={props.readyData?.recipes ?? []}
-        isWriting={props.isWriting}
-        onEditMeal={props.onEditMeal}
-        stackPastDays
-      />
-    </>
+    <MenuTab
+      weekStart={props.viewedWeek}
+      menu={props.visibleMenu}
+      recipeNames={props.readyData?.week.recipeNames ?? {}}
+      recipes={props.readyData?.recipes ?? []}
+      isWriting={props.isWriting}
+      onEditMeal={props.onEditMeal}
+    />
   )
 }

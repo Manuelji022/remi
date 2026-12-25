@@ -12,7 +12,7 @@ import { DAYS } from './constants'
 import type { Day } from './constants'
 import { menuForTargetSchedule } from './ai-schedule'
 import type { TargetWeekSchedule } from './ai-schedule'
-import { scopeIncludes } from './week'
+import { homePlannedSlotTypes, scopeIncludes } from './week'
 import type { CalendarWeekMenu } from './week'
 
 export type MenuPlanContext = {
@@ -97,10 +97,8 @@ export function planWeeklyMenu(
   return {
     menu,
     recipeNames: Object.fromEntries(catalog.map((r) => [r.id, r.name])),
-    unavailableSlots: MEAL_SLOTS.filter(
-      (slot) =>
-        pools[slot].length === 0 &&
-        DAYS.some((day) => scopeIncludes(menu.days[day].scope, slot)),
+    unavailableSlots: homePlannedSlotTypes(menu).filter(
+      (slot) => pools[slot].length === 0,
     ),
   }
 }

@@ -1,9 +1,7 @@
 import { calendarWeekOffset } from '#/features/weekly-menu/hooks/usePlannerWeekNavigation'
 import {
-  selectCanAcceptPreview,
   selectGenerationState,
   selectLoadState,
-  selectTourUserId,
   selectVisibleMenu,
   selectWeekDate,
   selectWriteState,
@@ -54,12 +52,7 @@ export function usePlannerStatus({
   )
   const previewSaveError =
     currentGeneration?.reason === 'save' ? t('planner.previewSaveError') : null
-  const canAcceptPreview = selectCanAcceptPreview({
-    userId,
-    hasPreview: Boolean(currentPreview),
-    previewCatalogReady,
-    isWriting,
-  })
+  const canAcceptPreview = Boolean(userId && previewCatalogReady && !isWriting)
   const canGenerateAnother = canAcceptPreview && aiGeneration.canRegenerate
 
   return {
@@ -71,12 +64,11 @@ export function usePlannerStatus({
     isGenerating: aiGeneration.isGenerating,
     isAcceptingPreview,
     isSavingPreview: aiGeneration.isSaving || isAcceptingPreview,
-    tourUserId: selectTourUserId(
-      userId,
-      Boolean(
-        scheduleDialog || currentPreview || aiGeneration.hasUnsavedPreview,
-      ),
-    ),
+    // Set only while the AI flow is open (see useFirstRunTour).
+    tourUserId:
+      scheduleDialog || currentPreview || aiGeneration.hasUnsavedPreview
+        ? userId
+        : undefined,
     isWriting,
     isLoading,
     loadFailed,

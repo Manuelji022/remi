@@ -182,15 +182,6 @@ function Planner({
           generationReason={currentGeneration?.reason}
           canWrite={canWrite}
           isWriting={isWriting}
-          onRetrySchedule={() => {
-            void generation.openGenerationSchedule(
-              undefined,
-              'new',
-              currentGeneration?.targetWeekStart,
-              undefined,
-              generation.scheduleHeaderButtonRef.current,
-            )
-          }}
           onRetryGeneration={generation.handleRetryGeneration}
         />
 
@@ -208,14 +199,12 @@ function Planner({
           previewSaveError={previewSaveError}
           canAcceptPreview={canAcceptPreview}
           canGenerateAnother={canGenerateAnother}
-          isGenerating={isGenerating}
           visibleMenu={visibleMenu}
           onGenerateAnother={generation.handleGenerateAnother}
           onEditSchedule={generation.editSchedule}
           onDiscard={openDiscardConfirmation}
           onAccept={() => void acceptPreview()}
           viewedWeek={viewedWeek}
-          canWrite={canWrite}
           onUpdateRecipe={handlePreviewRecipeChange}
           onEditMeal={plannerWeek.editMeal}
         />

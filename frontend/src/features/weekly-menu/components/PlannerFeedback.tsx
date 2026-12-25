@@ -3,16 +3,10 @@ import { useI18n } from '#/shared/i18n'
 
 type GenerationReason = 'prepare' | 'save' | 'stale-week' | 'generate'
 
-const GENERATION_ERROR_KEYS = {
-  'stale-week': 'planner.aiStaleWeekError',
-  generate: 'planner.aiGenerateError',
-} as const
-
 interface PlannerFeedbackProps {
   generationReason: GenerationReason | undefined
   canWrite: boolean
   isWriting: boolean
-  onRetrySchedule: () => void
   onRetryGeneration: () => void
 }
 
@@ -20,17 +14,15 @@ export function PlannerFeedback({
   generationReason,
   canWrite,
   isWriting,
-  onRetrySchedule,
   onRetryGeneration,
 }: PlannerFeedbackProps) {
   const { t } = useI18n()
-  const errorMessageKey =
-    generationReason && generationReason in GENERATION_ERROR_KEYS
-      ? GENERATION_ERROR_KEYS[
-          generationReason as keyof typeof GENERATION_ERROR_KEYS
-        ]
-      : null
-  const generationErrorMessage = errorMessageKey ? t(errorMessageKey) : null
+  const errorKey =
+    generationReason === 'stale-week'
+      ? 'planner.aiStaleWeekError'
+      : generationReason === 'generate'
+        ? 'planner.aiGenerateError'
+        : null
 
   return (
     <>
@@ -40,7 +32,7 @@ export function PlannerFeedback({
           announce
           className="planner-banner"
           action={
-            <TextLink onClick={onRetrySchedule}>
+            <TextLink onClick={onRetryGeneration}>
               {t('planner.aiRetryScheduleLoad')}
             </TextLink>
           }
@@ -49,7 +41,7 @@ export function PlannerFeedback({
         </Banner>
       )}
 
-      {generationErrorMessage && (
+      {errorKey && (
         <Banner
           tone="error"
           announce
@@ -67,7 +59,7 @@ export function PlannerFeedback({
             </TextLink>
           }
         >
-          {generationErrorMessage}
+          {t(errorKey)}
         </Banner>
       )}
     </>

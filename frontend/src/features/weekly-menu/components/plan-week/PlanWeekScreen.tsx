@@ -196,7 +196,6 @@ export function PlanWeekScreen({
               step={1}
               title={t('planner.tourScheduleTitle')}
               body={t('planner.tourScheduleBody')}
-              isLast={false}
               onNext={tour.next}
               onSkip={tour.skip}
             />

@@ -9,7 +9,6 @@ import type { DayTiming, ShownMeal } from '#/features/weekly-menu/week'
 
 interface DayCardProps {
   day: Day
-  isWeekend: boolean
   lunch: ShownMeal
   dinner: ShownMeal
   dayContext: DayContext | null
@@ -21,7 +20,6 @@ interface DayCardProps {
 
 export function DayCard({
   day,
-  isWeekend,
   lunch,
   dinner,
   dayContext,
@@ -39,7 +37,7 @@ export function DayCard({
     // The article is the straight hit area; only the paper inside tilts.
     <article
       aria-current={isToday ? 'date' : undefined}
-      className={`day-card day-card-${timing} ${isWeekend ? 'weekend' : ''}`}
+      className={`day-card day-card-${timing}`}
       data-day={dayIndex}
       data-tone={noteTone(dayIndex)}
     >
