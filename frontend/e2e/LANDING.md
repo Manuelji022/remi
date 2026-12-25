@@ -27,7 +27,7 @@ own section to this list and to `landing.browser.js`.
   the account menu.
 - The landing header change leaks to other pages: the planner gets "Start for
   free" instead of its usual header.
-- The section links (How it works, What you get, Questions) are missing on
+- The section links (How it works, What you get, Install the app, Questions) are missing on
   desktop, show on phone where they crowd the two buttons, are untranslated,
   or are not a named `nav` landmark.
 - A section link points to an id that does not exist, or drops the current

@@ -34,7 +34,7 @@ const copy = {
     nav: {
       login: 'Log in',
       sectionsLabel: 'Sections',
-      sections: ['How it works', 'What you get', 'Questions'],
+      sections: ['How it works', 'What you get', 'Install the app', 'Questions'],
     },
     hero: {
       title: 'What’s for dinner? Already sorted.',
@@ -60,7 +60,7 @@ const copy = {
       rows: [
         ['Weekly menu', 'tries not to repeat the week before'],
         ['Shopping list', 'the amounts add up'],
-        ['Swap a dish', 'Before you save the week'],
+        ['Swap a dish', 'even after saving your menu'],
         ['Your quirks, respected', 'only fills the meals you need'],
         ['On your phone and computer', 'With your account'],
       ],
@@ -79,19 +79,16 @@ const copy = {
     statement: {
       line: 'The cooking is still yours. Deciding what to cook isn’t.',
       pop: 'Deciding what to cook isn’t.',
-      copy: 'Remi doesn’t tell you what to eat',
     },
     faq: {
       eyebrow: 'Questions',
       title: 'What people usually ask',
       questions: [
         'How much does it cost?',
-        'What if I’m eating out or have leftovers?',
         'Do I have to find new recipes?',
       ],
       answers: [
         'Nothing. Remi is free',
-        'Mark that day as “Eat out”',
         'No. Remi works with the dishes you already cook. One lunch and one dinner',
       ],
     },
@@ -106,7 +103,7 @@ const copy = {
     nav: {
       login: 'Entrar',
       sectionsLabel: 'Secciones',
-      sections: ['Cómo funciona', 'Qué incluye', 'Preguntas'],
+      sections: ['Cómo funciona', 'Qué incluye', 'Instala la app', 'Preguntas'],
     },
     hero: {
       title: '¿Qué comemos hoy? Ya está pensado.',
@@ -132,7 +129,7 @@ const copy = {
       rows: [
         ['Menú semanal', 'procura no repetir lo de la semana anterior'],
         ['Lista de la compra', 'las cantidades se suman'],
-        ['Cambia un plato', 'Antes de guardar la semana'],
+        ['Cambia un plato', 'incluso después de guardar el menú'],
         ['Tus manías, respetadas', 'solo rellena las comidas que necesitas'],
         ['En el móvil y en el ordenador', 'Con tu cuenta'],
       ],
@@ -151,19 +148,16 @@ const copy = {
     statement: {
       line: 'Cocinar sigue siendo cosa tuya. Pensar qué, ya no.',
       pop: 'Pensar qué, ya no.',
-      copy: 'Remi no te dice qué comer',
     },
     faq: {
       eyebrow: 'Preguntas',
       title: 'Lo que suele preguntarse',
       questions: [
         '¿Cuánto cuesta?',
-        '¿Y si un día como fuera o tengo sobras?',
         '¿Tengo que buscar recetas nuevas?',
       ],
       answers: [
         'Nada. Remi es gratis',
-        'Marca ese día como «Comer fuera»',
         'No. Remi trabaja con los platos que ya cocinas. Para empezar basta con uno de comida',
       ],
     },
@@ -258,7 +252,7 @@ const sections = [
           'Log in fits alongside the logo and language link',
         ),
         check(
-          `(nav => nav?.getAttribute('aria-label') === ${JSON.stringify(nav.sectionsLabel)} && [...document.querySelectorAll('.site-header nav.header-sections a')].map(link => link.textContent.trim() + '>' + (link.pathname === location.pathname ? link.hash : link.getAttribute('href'))).join('|') === ${JSON.stringify(nav.sections.map((label, i) => `${label}>#${['how-it-works', 'what-you-get', 'faq'][i]}`).join('|'))})(${$('.site-header nav.header-sections')})`,
+          `(nav => nav?.getAttribute('aria-label') === ${JSON.stringify(nav.sectionsLabel)} && [...document.querySelectorAll('.site-header nav.header-sections a')].map(link => link.textContent.trim() + '>' + (link.pathname === location.pathname ? link.hash : link.getAttribute('href'))).join('|') === ${JSON.stringify(nav.sections.map((label, i) => `${label}>#${['how-it-works', 'what-you-get', 'install', 'faq'][i]}`).join('|'))})(${$('.site-header nav.header-sections')})`,
           'section links: named nav, translated, in-page hrefs',
         ),
         check(
@@ -268,7 +262,7 @@ const sections = [
         phone
           ? check(`!${shown('.header-sections')}`, 'phone: no section links')
           : check(
-              `${shown('.header-sections')} && (() => { const header = ${rect('.site-header')}.bottom, results = ['how-it-works', 'what-you-get', 'faq'].map(id => { const target = document.getElementById(id); target.scrollIntoView(); return target.getBoundingClientRect().top >= header }); scrollTo(0, 0); return results.every(Boolean) })()`,
+              `${shown('.header-sections')} && (() => { const header = ${rect('.site-header')}.bottom, results = ['how-it-works', 'what-you-get', 'install', 'faq'].map(id => { const target = document.getElementById(id); target.scrollIntoView(); return target.getBoundingClientRect().top >= header }); scrollTo(0, 0); return results.every(Boolean) })()`,
               'desktop: links show and each jump clears the sticky header',
             ),
       ]
@@ -513,7 +507,8 @@ const sections = [
         ['eval', `scrollTo(0, window.__flow[2] - window.__tops[2] + 20); true`],
         wait(`${style(2)}.scale === '0.96' && ${style(3)}.rotate === '1deg'`),
         // Back up: it follows the scroll both ways.
-        ['eval', `scrollTo(0, window.__flow[1] - innerHeight); true`],
+        // A little past where step 2 enters, so no rounding leaves it part way.
+        ['eval', `scrollTo(0, window.__flow[1] - innerHeight - 8); true`],
         wait(`${style(1)}.scale === '1' && ${style(2)}.rotate === '2deg'`),
       ]
     },
@@ -683,8 +678,8 @@ const sections = [
       const style = (selector) => `getComputedStyle(${$(selector)})`
       return [
         check(
-          `${text(line)}.replace(/\\s+/g, ' ') === ${JSON.stringify(statement.line)} && ${text('.landing-statement-copy')}.startsWith(${JSON.stringify(statement.copy)})`,
-          'both sentences, spaced, and the paragraph',
+          `${text(line)}.replace(/\\s+/g, ' ') === ${JSON.stringify(statement.line)}`,
+          'both sentences, spaced',
         ),
         check(
           `${$(line)}.tagName === 'P' && !${$('.landing-statement')}.querySelector('h1, h2, h3')`,
@@ -695,7 +690,7 @@ const sections = [
           'second sentence in the accent colour',
         ),
         check(
-          `${style(line)}.fontSize === '${phone ? '40px' : '72px'}' && Math.round(parseFloat(${style(line)}.lineHeight)) === ${phone ? 44 : 76} && ${style('.landing-statement')}.textAlign === 'center' && ${phone ? `${rect(line)}.width === 342` : `${rect('.landing-statement-copy')}.width <= 520`}`,
+          `${style(line)}.fontSize === '${phone ? '40px' : '72px'}' && Math.round(parseFloat(${style(line)}.lineHeight)) === ${phone ? 44 : 76} && ${style('.landing-statement')}.textAlign === 'center' && ${phone ? `${rect(line)}.width === 342` : 'true'}`,
           'centred, at the drawn sizes',
         ),
       ]
@@ -712,7 +707,7 @@ const sections = [
         ),
         check(
           `JSON.stringify(${faqItems}.map(item => item.querySelector('summary').textContent.trim())) === ${JSON.stringify(JSON.stringify(faq.questions))} && ${faqItems}.every((item, i) => item.querySelector('.landing-faq-answer').textContent.startsWith(${JSON.stringify(faq.answers)}[i]))`,
-          'three questions with their answers',
+          'two questions with their answers',
         ),
         check(
           `${faqItems}.every(item => getComputedStyle(item.querySelector('summary')).listStyleType === 'none' && [...item.querySelectorAll('summary .icon')].every(icon => icon.getAttribute('aria-hidden') === 'true'))`,
@@ -795,6 +790,9 @@ const sections = [
           `${text('.landing-cta-login')} === '${cta.login}' && ${href('.landing-cta-login')} === '${prefixOf(locale)}/login'`,
           'the text link goes to /login in this locale',
         ),
+        // Measured once the note is pinned: it swings in as it scrolls into view.
+        ['eval', `${$('.landing-cta-note')}.scrollIntoView(); true`],
+        wait(`${$('.landing-cta-note')}.hasAttribute('data-inview') && ${$('.landing-cta-note')}.getAnimations({ subtree: true }).length === 0`),
         check(
           `[...document.querySelectorAll('.landing-cta .day-note-tape')].length === 2 && [...document.querySelectorAll('.landing-cta .day-note-tape')].every(tape => tape.getAttribute('aria-hidden') === 'true' && tape.getBoundingClientRect().bottom < ${rect('.landing-cta-start')}.top)`,
           'two decorative tapes, clear of the links',

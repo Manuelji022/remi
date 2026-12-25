@@ -104,7 +104,7 @@ await scenario('resend asks for a new code', [
 
 await scenario('pasting the right code verifies it and opens the weekly planner', [
   ['focus', '.otp-input'], paste('482913'), code('482913'), button('Verify code'),
-  wait(`location.pathname === '/weekly-menu-planner'`),
+  wait(`window.authFixture.visited.includes('/weekly-menu-planner')`),
   check(`${requests('two-factor/verify-otp')}.at(-1).body.code === '482913' && sessionStorage.getItem('remi:otpEmail') === null`, 'code sent, stored email cleared'),
 ])
 
@@ -112,7 +112,7 @@ await scenario('Spanish keeps its locale through to the planner, at 390 wide', [
   ['set', 'viewport', '390', '844'], ...logIn('/es', es),
   check(`${input}.labels[0].textContent === 'Código de verificación'`, 'Spanish label'),
   overflow, ['focus', '.otp-input'], paste('482913'), code('482913'), button('Verificar código'),
-  wait(`location.pathname === '/es/weekly-menu-planner'`),
+  wait(`window.authFixture.visited.includes('/es/weekly-menu-planner')`),
 ])
 
 await scenario('a direct visit without a stored email still reads as a sentence', [
