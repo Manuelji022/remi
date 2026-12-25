@@ -9,7 +9,7 @@ import {
   emptyMenu,
   parseCalendarWeek,
   parseWeekStart,
-  readStoredDay,
+  parseDay,
 } from '#/features/weekly-menu/week'
 import type {
   CalendarWeekMenu,
@@ -152,7 +152,7 @@ async function readMenu(
   for (const day of DAYS) {
     const stored = storedDays.get(day)
     if (!stored) throw new Error('Invalid menu day')
-    days[day] = storedDay(stored)
+    days[day] = parseDay(stored)
   }
 
   return { menu: { weekStart, days }, hasSavedMenu: true }
@@ -162,7 +162,7 @@ async function recipeNamesFor(
   householdId: string,
   menu: CalendarWeekMenu,
 ): Promise<Record<string, string>> {
-  const ids = recipeIds(menu)
+  const ids = placements(menu).map((placement) => placement.id)
   if (ids.length === 0) return {}
 
   const rows = await db
@@ -216,18 +216,6 @@ function placements(
   return placed
 }
 
-function recipeIds(menu: CalendarWeekMenu): string[] {
-  const ids = new Set<string>()
-
-  for (const day of DAYS) {
-    const plan = menu.days[day]
-    if (plan.lunchRecipeId) ids.add(plan.lunchRecipeId)
-    if (plan.dinnerRecipeId) ids.add(plan.dinnerRecipeId)
-  }
-
-  return [...ids]
-}
-
 function dayRow(
   weeklyMenuId: string,
   householdId: string,
@@ -244,13 +232,4 @@ function dayRow(
     lunchRecipeId: plan.lunchRecipeId,
     dinnerRecipeId: plan.dinnerRecipeId,
   }
-}
-
-function storedDay(row: {
-  context: string | null
-  scope: string
-  lunchRecipeId: string | null
-  dinnerRecipeId: string | null
-}): DayPlan {
-  return readStoredDay(row)
 }

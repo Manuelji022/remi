@@ -7,10 +7,7 @@ import {
   mockEmptyMenu,
 } from '#/features/weekly-menu/ai-mock'
 import { planWeeklyMenu } from './menu-planner'
-import {
-  AiGenerationStaleWeekError,
-  loadAiMenuContextForHousehold,
-} from '#/features/weekly-menu/ai-generation-store'
+import { loadAiMenuContextForHousehold } from '#/features/weekly-menu/ai-generation-store'
 import {
   calendarTimeZoneSchema,
   getStaleTargetWeekStart,
@@ -43,34 +40,23 @@ async function mockShortCircuit(scenario: MockScenario, timeZone: string) {
     throw new Error('AI Weekly Menu generation failed')
   }
   if (scenario === 'stale') {
-    return {
-      ok: false as const,
-      reason: 'stale-week' as const,
-      expectedTargetWeekStart: nextCalendarWeekStart(new Date(), timeZone),
-    }
+    return staleWeek(nextCalendarWeekStart(new Date(), timeZone))
   }
   return undefined
 }
 
-function assertCurrentTarget(targetWeekStart: string, timeZone: string) {
-  const expectedTargetWeekStart = getStaleTargetWeekStart(
-    targetWeekStart,
-    timeZone,
-  )
-  if (expectedTargetWeekStart) {
-    throw new AiGenerationStaleWeekError(expectedTargetWeekStart)
+function staleWeek(expectedTargetWeekStart: string) {
+  return {
+    ok: false as const,
+    reason: 'stale-week' as const,
+    expectedTargetWeekStart,
   }
 }
 
-function toGenerationFailure(error: unknown) {
-  if (error instanceof AiGenerationStaleWeekError) {
-    return {
-      ok: false as const,
-      reason: 'stale-week' as const,
-      expectedTargetWeekStart: error.expectedTargetWeekStart,
-    }
-  }
-  throw error
+/** The answer for a target that is no longer next week. */
+function staleTarget(targetWeekStart: string, timeZone: string) {
+  const expected = getStaleTargetWeekStart(targetWeekStart, timeZone)
+  return expected ? staleWeek(expected) : undefined
 }
 
 export async function generateNextWeeklyMenuForHousehold(
@@ -81,28 +67,30 @@ export async function generateNextWeeklyMenuForHousehold(
   const shortCircuit = await mockShortCircuit(scenario, input.timeZone)
   if (shortCircuit) return shortCircuit
 
-  try {
-    assertCurrentTarget(input.targetWeekStart, input.timeZone)
+  // Checked again after planning: the week can turn while it runs.
+  const staleBefore = staleTarget(input.targetWeekStart, input.timeZone)
+  if (staleBefore) return staleBefore
 
-    const context = await loadAiMenuContextForHousehold(
-      householdId,
-      input.targetWeekStart,
-      input.schedule,
-    )
-    if (input.previousMenu?.weekStart === input.targetWeekStart) {
-      context.previousProposal = input.previousMenu
-    }
-
-    const generated =
-      scenario === 'empty'
-        ? mockEmptyMenu(context)
-        : planWeeklyMenu(
-            context,
-            `${householdId}:${input.targetWeekStart}:${input.variant ?? 0}`,
-          )
-    assertCurrentTarget(input.targetWeekStart, input.timeZone)
-    return { ok: true as const, ...generated }
-  } catch (error) {
-    return toGenerationFailure(error)
+  const context = await loadAiMenuContextForHousehold(
+    householdId,
+    input.targetWeekStart,
+    input.schedule,
+  )
+  if (input.previousMenu?.weekStart === input.targetWeekStart) {
+    context.previousProposal = input.previousMenu
   }
+
+  const generated =
+    scenario === 'empty'
+      ? mockEmptyMenu(context)
+      : planWeeklyMenu(
+          context,
+          `${householdId}:${input.targetWeekStart}:${input.variant ?? 0}`,
+        )
+  return (
+    staleTarget(input.targetWeekStart, input.timeZone) ?? {
+      ok: true as const,
+      ...generated,
+    }
+  )
 }

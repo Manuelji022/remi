@@ -285,74 +285,7 @@ export const weeklyMenuDay = pgTable(
   ],
 )
 
-export const userRelations = relations(user, ({ many, one }) => ({
-  sessions: many(session),
-  accounts: many(account),
-  twoFactors: many(twoFactor),
-  member: one(member),
-  invitations: many(invitation),
-  createdRecipes: many(recipe),
-}))
-
-export const sessionRelations = relations(session, ({ one }) => ({
-  user: one(user, {
-    fields: [session.userId],
-    references: [user.id],
-  }),
-}))
-
-export const accountRelations = relations(account, ({ one }) => ({
-  user: one(user, {
-    fields: [account.userId],
-    references: [user.id],
-  }),
-}))
-
-export const twoFactorRelations = relations(twoFactor, ({ one }) => ({
-  user: one(user, {
-    fields: [twoFactor.userId],
-    references: [user.id],
-  }),
-}))
-
-export const organizationRelations = relations(organization, ({ many }) => ({
-  members: many(member),
-  invitations: many(invitation),
-  recipes: many(recipe),
-  weeklyMenus: many(weeklyMenu),
-}))
-
-export const memberRelations = relations(member, ({ one }) => ({
-  organization: one(organization, {
-    fields: [member.organizationId],
-    references: [organization.id],
-  }),
-  user: one(user, {
-    fields: [member.userId],
-    references: [user.id],
-  }),
-}))
-
-export const invitationRelations = relations(invitation, ({ one }) => ({
-  organization: one(organization, {
-    fields: [invitation.organizationId],
-    references: [organization.id],
-  }),
-  inviter: one(user, {
-    fields: [invitation.inviterId],
-    references: [user.id],
-  }),
-}))
-
-export const recipeRelations = relations(recipe, ({ one, many }) => ({
-  organization: one(organization, {
-    fields: [recipe.organizationId],
-    references: [organization.id],
-  }),
-  createdBy: one(user, {
-    fields: [recipe.createdByUserId],
-    references: [user.id],
-  }),
+export const recipeRelations = relations(recipe, ({ many }) => ({
   ingredients: many(recipeIngredient),
 }))
 
@@ -366,11 +299,7 @@ export const recipeIngredientRelations = relations(
   }),
 )
 
-export const weeklyMenuRelations = relations(weeklyMenu, ({ one, many }) => ({
-  organization: one(organization, {
-    fields: [weeklyMenu.organizationId],
-    references: [organization.id],
-  }),
+export const weeklyMenuRelations = relations(weeklyMenu, ({ many }) => ({
   days: many(weeklyMenuDay),
 }))
 

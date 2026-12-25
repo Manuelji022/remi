@@ -1,4 +1,4 @@
-import { Outlet, createFileRoute, notFound } from '@tanstack/react-router'
+import { createFileRoute, notFound } from '@tanstack/react-router'
 import { isLocale } from '#/shared/i18n'
 import { messages } from '#/shared/i18n/messages'
 
@@ -22,9 +22,4 @@ export const Route = createFileRoute('/{-$locale}')({
       ],
     }
   },
-  component: LocaleLayout,
 })
-
-function LocaleLayout() {
-  return <Outlet />
-}
