@@ -7,6 +7,7 @@ export default async function scenario({ assert, browser, click, evaluate, open,
   await click('Add recipes')
   await browser(['wait', '--text', 'What do you cook at home?'])
   const nameInput = 'input[name=recipeName]'
+  const settled = `document.querySelector('dialog[open]') !== null && document.getAnimations().every(a => a.playState === 'finished')`
   const mealInput = (meal) => `input[type="checkbox"][value="${meal}"]`
   await wait(`document.querySelector('${mealInput('dinner')}')?.checked && !document.querySelector('${mealInput('lunch')}')?.checked`)
   await browser(['fill', nameInput, 'Shared recipe'])
@@ -20,9 +21,10 @@ export default async function scenario({ assert, browser, click, evaluate, open,
   emit('Saving one new recipe keeps both meal choices')
   for (const meal of ['lunch', 'dinner']) {
     await click(`Edit Synthetic ${meal}`)
+    // A click aimed while the sheet is still sliding in misses its button.
+    await wait(settled)
     await click('Delete recipe')
-    // The confirmation opens over the sheet a moment after the click.
-    await wait(`[...document.querySelectorAll('dialog[open] button')].some(b => b.textContent.trim() === 'Delete')`)
+    await wait(settled)
     await click('Delete')
     await wait(`!document.querySelector('dialog[open]') && !${recipeList}.includes('Synthetic ${meal}')`)
   }
