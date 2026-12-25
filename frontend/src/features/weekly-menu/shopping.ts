@@ -13,7 +13,6 @@ export function shoppingList(
   catalog: readonly Recipe[],
 ): ShoppingLine[] {
   const recipesById = new Map(catalog.map((recipe) => [recipe.id, recipe]))
-  const seenRecipeIds = new Set<string>()
   const lines: ShoppingLine[] = []
   const lineIndexByKey = new Map<string, number>()
 
@@ -21,8 +20,7 @@ export function shoppingList(
     const plan = menu.days[day]
 
     for (const recipeId of [plan.lunchRecipeId, plan.dinnerRecipeId]) {
-      if (recipeId === null || seenRecipeIds.has(recipeId)) continue
-      seenRecipeIds.add(recipeId)
+      if (recipeId === null) continue
 
       const recipe = recipesById.get(recipeId)
       if (!recipe) continue
