@@ -2,7 +2,7 @@ import '@tanstack/react-start/server-only'
 
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { betterAuth } from 'better-auth'
-import { createAuthMiddleware } from 'better-auth/api'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { organization } from 'better-auth/plugins/organization'
 import { twoFactor } from 'better-auth/plugins/two-factor'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
@@ -33,6 +33,9 @@ const trustedOrigins = [
   'http://127.0.0.1:3001',
   ...additionalTrustedOrigins,
 ].filter((origin): origin is string => Boolean(origin))
+
+// Better Auth only logs a `sendOTP` error and answers success.
+const undeliveredOtpRequests = new WeakSet<Request>()
 
 export const auth = betterAuth({
   appName,
@@ -109,6 +112,9 @@ export const auth = betterAuth({
   },
   hooks: {
     after: createAuthMiddleware(async (ctx) => {
+      if (ctx.request && undeliveredOtpRequests.has(ctx.request)) {
+        throw new APIError('BAD_GATEWAY', { message: 'Code not delivered' })
+      }
       if (ctx.path !== '/two-factor/verify-otp') return
       // Only a successful email challenge establishes a verified local email
       // for Better Auth's same-email OAuth account linking.
@@ -124,15 +130,20 @@ export const auth = betterAuth({
     twoFactor({
       otpOptions: {
         async sendOTP({ user, otp }, ctx) {
-          await sendOtpEmail({
-            appName,
-            otp,
-            to: user.email,
-            locale: resolveEmailLocale(
-              user,
-              ctx?.headers ?? ctx?.request?.headers,
-            ),
-          })
+          try {
+            await sendOtpEmail({
+              appName,
+              otp,
+              to: user.email,
+              locale: resolveEmailLocale(
+                user,
+                ctx?.headers ?? ctx?.request?.headers,
+              ),
+            })
+          } catch (error) {
+            if (ctx?.request) undeliveredOtpRequests.add(ctx.request)
+            throw error
+          }
         },
       },
     }),
