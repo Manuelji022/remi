@@ -1,7 +1,7 @@
 import './past-days.css'
 import { Icon } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
-import { parseWeekStart } from '#/features/weekly-menu/week'
+import { dayHeading } from './day-note'
 
 interface PastDaysToggleProps {
   weekStart: string
@@ -21,15 +21,8 @@ export function PastDaysToggle({
   onToggle,
 }: PastDaysToggleProps) {
   const { t, locale } = useI18n()
-  const [year, month, day] = parseWeekStart(weekStart).split('-').map(Number)
-  const weekday = new Intl.DateTimeFormat(locale, {
-    weekday: 'short',
-    timeZone: 'UTC',
-  })
   const dayName = (index: number) => {
-    const name = weekday.format(
-      new Date(Date.UTC(year, month - 1, day + index)),
-    )
+    const name = dayHeading(weekStart, index, locale).shortName
     return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1)
   }
   const plural = count === 1 ? 'one' : 'other'

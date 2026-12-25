@@ -17,28 +17,6 @@ export function dateFromWeekStart(weekStart: string): Date {
   return new Date(year, month - 1, day, 12)
 }
 
-// Supply an account only while its AI flow is open (see useFirstRunTour).
-export function selectTourUserId(
-  userId: string | undefined,
-  isAiFlowOpen: boolean,
-) {
-  return isAiFlowOpen ? userId : undefined
-}
-
-export function selectCanAcceptPreview(flags: {
-  userId: string | undefined
-  hasPreview: boolean
-  previewCatalogReady: boolean
-  isWriting: boolean
-}) {
-  return Boolean(
-    flags.userId &&
-    flags.hasPreview &&
-    flags.previewCatalogReady &&
-    !flags.isWriting,
-  )
-}
-
 export function selectGenerationState(
   state: AiGeneration['state'],
   userId: string | undefined,

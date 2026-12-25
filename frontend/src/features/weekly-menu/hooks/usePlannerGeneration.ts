@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { listRecipes } from '#/features/recipes/functions'
 import type { MealSlot, Recipe } from '#/features/recipes/recipe'
 import type { Day } from '#/features/weekly-menu/constants'
-import type { Preferences } from '#/features/weekly-menu/types'
 import type { DayMeals } from '#/features/weekly-menu/schedule-domain'
 import type { useAiMenuGeneration } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
 import { hasManualEdits } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
@@ -87,30 +86,14 @@ export function usePlannerGeneration({
       fallback ?? (activeElement instanceof HTMLElement ? activeElement : null)
   }
 
-  async function openGenerationSchedule(
-    initialPreferences?: Preferences,
-    mode: 'new' | 'edit' = 'new',
-    targetOverride?: string,
-    previewValue?: CurrentPreview,
-    focusReturnFallback?: HTMLElement | null,
-  ) {
-    rememberScheduleOpener(focusReturnFallback)
-    await aiGeneration.openSchedule({
-      targetWeekStart: targetOverride,
-      mode,
-      preferences: initialPreferences,
-      preview: previewValue,
-    })
-  }
-
   function editSchedule() {
     if (!currentPreview) return
-    void openGenerationSchedule(
-      undefined,
-      'edit',
-      currentPreview.menu.weekStart,
-      currentPreview,
-    )
+    rememberScheduleOpener()
+    void aiGeneration.openSchedule({
+      targetWeekStart: currentPreview.menu.weekStart,
+      mode: 'edit',
+      preview: currentPreview,
+    })
   }
 
   function handleGenerateMenu() {
@@ -136,10 +119,6 @@ export function usePlannerGeneration({
   function updateScheduleMeals(day: Day, meals: DayMeals) {
     setMissingRecipeSlots([])
     aiGeneration.updateMeals(day, meals)
-  }
-
-  function cancelScheduleConfirmation() {
-    aiGeneration.dismiss()
   }
 
   async function confirmGenerationSchedule() {
@@ -201,11 +180,10 @@ export function usePlannerGeneration({
     scheduleOpenerRef,
     scheduleHeaderButtonRef,
     openRecipes,
-    openGenerationSchedule,
     editSchedule,
     handleGenerateMenu,
     updateScheduleMeals,
-    cancelScheduleConfirmation,
+    cancelScheduleConfirmation: aiGeneration.dismiss,
     confirmGenerationSchedule,
     startGenerateAnother,
     handleGenerateAnother,

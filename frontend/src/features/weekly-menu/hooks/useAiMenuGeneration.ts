@@ -256,14 +256,7 @@ export function useAiMenuGeneration({
     }
   }, [userId])
 
-  const preview =
-    state.phase === 'preview' || state.phase === 'saving'
-      ? state.preview
-      : state.phase === 'error' || state.phase === 'generating'
-        ? state.preview
-        : state.phase === 'confirming'
-          ? state.preview
-          : null
+  const preview = ('preview' in state ? state.preview : null) ?? null
   const hasUnsavedPreview = Boolean(
     userId &&
     (preview?.userId === userId ||

@@ -87,7 +87,6 @@ export function AiMenuPreview({
               step={2}
               title={t('planner.tourReviewTitle')}
               body={t('planner.tourReviewBody')}
-              isLast={false}
               onNext={tour.next}
               onSkip={tour.skip}
             />
@@ -171,7 +170,6 @@ export function AiMenuPreview({
                 step={3}
                 title={t('planner.tourAcceptTitle')}
                 body={t('planner.tourAcceptBody')}
-                isLast
                 onNext={tour.next}
                 onSkip={tour.skip}
               />

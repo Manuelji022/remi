@@ -6,14 +6,12 @@ export function TourCallout({
   step,
   title,
   body,
-  isLast,
   onNext,
   onSkip,
 }: {
   step: 1 | 2 | 3
   title: string
   body: string
-  isLast: boolean
   onNext: () => void
   onSkip: () => void
 }) {
@@ -26,7 +24,7 @@ export function TourCallout({
       <p>{body}</p>
       <div className="planner-tour-actions">
         <Button variant="brand" onClick={onNext}>
-          {t(isLast ? 'planner.tourDone' : 'planner.tourNext')}
+          {t(step === 3 ? 'planner.tourDone' : 'planner.tourNext')}
         </Button>
         <Button variant="secondary" onClick={onSkip}>
           {t('planner.tourSkip')}
