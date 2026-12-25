@@ -259,3 +259,6 @@ Se pueden reorganizar libremente; lo que manda es la experiencia del usuario.
 - La lista de la compra sigue saliendo automáticamente del menú, como ahora.
 - El modo invitado sigue existiendo y puede usarse como CTA secundario en la landing.
 - El tono es español neutro y cercano (tuteo). El inglés seguirá el mismo registro.
+
+
+Canvas from the first design session (mood board, mobile landing, planner, shopping list): https://claude.ai/artifact/1Ls6zHgee9GhHiw7Ym9HLM
