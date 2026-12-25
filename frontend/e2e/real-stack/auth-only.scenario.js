@@ -60,13 +60,6 @@ export default async function scenario({
   await browser(['cookies', 'clear'])
   await browser(['open', `${base}/login`])
   await wait("document.querySelector('input[name=email]') && Object.keys(document.querySelector('form')).some(key => key.startsWith('__react'))")
-  const legacyState = {
-    savedPreferences: {
-      dayContexts: {}, planningScopes: {},
-      customRecipes: [{ name: 'Legacy auth-only lentils', slot: 'lunch', ingredients: [] }],
-    },
-  }
-  await evaluate(`localStorage.setItem('remi:weekly-menu-planner:state', ${JSON.stringify(JSON.stringify(legacyState))}); true`)
   for (const prefix of ['', '/es']) {
     for (const page of ['/weekly-menu-planner', '/onboarding']) {
       await browser(['open', `${base}${prefix}${page}`])
@@ -79,22 +72,14 @@ export default async function scenario({
       await assertPrivateHidden()
     }
   }
-  assert.deepEqual(await evaluate("JSON.parse(localStorage.getItem('remi:weekly-menu-planner:state'))"), legacyState)
-  emit('anonymous direct visits and client navigation land on localized login without rendering private content or consuming browser recipes')
+  emit('anonymous direct visits and client navigation land on localized login without rendering private content')
 
   // The client has seen null; installing a valid post-OTP cookie must let the
   // server guard and mounted boundary recover without changing auth routing.
   await setSession(sessionCookie.value)
   await clientNavigate('/weekly-menu-planner')
   await wait("document.querySelector('.planner-generate:not(:disabled)')")
-  await wait("!JSON.parse(localStorage.getItem('remi:weekly-menu-planner:state')).savedPreferences.customRecipes")
-  await browser(['open', `${base}/onboarding?step=recipes`])
-  await wait("document.querySelector('.onboarding-main')?.innerText.includes('Legacy auth-only lentils')")
-  assert.equal(await evaluate("document.querySelector('.onboarding-main').innerText.split('Legacy auth-only lentils').length - 1"), 1)
-  await browser(['reload'])
-  await wait("document.querySelector('.onboarding-main')?.innerText.includes('Legacy auth-only lentils')")
-  assert.equal(await evaluate("document.querySelector('.onboarding-main').innerText.split('Legacy auth-only lentils').length - 1"), 1)
-  emit('valid session recovers from stale anonymous client state and imports the legacy browser recipe exactly once into the account')
+  emit('valid session recovers from stale anonymous client state')
 
   for (const prefix of ['', '/es']) {
     try {
@@ -102,10 +87,10 @@ export default async function scenario({
       await wait("document.querySelector('.planner-shell')")
       emit(`authenticated ${prefix || 'en'} planner direct visit`)
       await clientNavigate(`${prefix}/onboarding?step=recipes`)
-      await wait("document.querySelector('.onboarding-main')?.innerText.includes('Legacy auth-only lentils')")
+      await wait("document.querySelector('.onboarding-main')?.innerText.includes('Synthetic lunch')")
       emit(`authenticated ${prefix || 'en'} onboarding client navigation`)
       await browser(['open', `${base}${prefix}/onboarding?step=recipes`])
-      await wait("document.querySelector('.onboarding-main')?.innerText.includes('Legacy auth-only lentils')")
+      await wait("document.querySelector('.onboarding-main')?.innerText.includes('Synthetic lunch')")
       emit(`authenticated ${prefix || 'en'} onboarding direct visit`)
       await clientNavigate(`${prefix}/weekly-menu-planner`)
       await wait("document.querySelector('.planner-shell')")

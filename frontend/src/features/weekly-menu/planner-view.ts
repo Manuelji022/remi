@@ -29,16 +29,12 @@ export function selectCanAcceptPreview(flags: {
   userId: string | undefined
   hasPreview: boolean
   previewCatalogReady: boolean
-  isSessionPending: boolean
-  isHydrated: boolean
   isWriting: boolean
 }) {
   return Boolean(
     flags.userId &&
     flags.hasPreview &&
     flags.previewCatalogReady &&
-    !flags.isSessionPending &&
-    flags.isHydrated &&
     !flags.isWriting,
   )
 }
@@ -80,18 +76,11 @@ export function selectWriteState(
 export function selectLoadState({
   userId,
   data,
-  isHydrated,
-  isSessionPending,
 }: {
   userId: string | undefined
   data: PlannerWeek['data']
-  isHydrated: boolean
-  isSessionPending: boolean
 }) {
-  const isLoading =
-    !isHydrated ||
-    isSessionPending ||
-    Boolean(userId && (!data || data.status === 'loading'))
+  const isLoading = Boolean(userId && (!data || data.status === 'loading'))
   const loadFailed = Boolean(userId && data?.status === 'error')
   return {
     isLoading,

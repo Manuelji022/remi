@@ -15,8 +15,6 @@ import { useHouseholdWatch } from '#/features/household/hooks/useHouseholdWatch'
 import { useAiMenuGeneration } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
 import { useFirstRunTour } from '#/features/weekly-menu/hooks/useFirstRunTour'
 import { useGenerateOnArrival } from '#/features/weekly-menu/hooks/useGenerateOnArrival'
-import { useLegacyPlannerStorage } from '#/features/weekly-menu/hooks/useLegacyPlannerStorage'
-import { useLegacyRecipeMigration } from '#/features/weekly-menu/hooks/useLegacyRecipeMigration'
 import {
   usePlannerWeekNavigation,
   usePreviewDiscardGuard,
@@ -51,8 +49,6 @@ function Planner({
   const { checkedIngredients, toggleIngredient } = useCheckedIngredients()
   const { weekOffset, setWeekOffset, onPreviewWeek } =
     usePlannerWeekNavigation()
-  const { isHydrated, legacyCustomRecipes, clearLegacyCustomRecipes } =
-    useLegacyPlannerStorage()
   const navigate = useNavigate()
   const { locale } = useI18n()
   const onboardingPath = getLocalizedPath('/onboarding', locale)
@@ -68,7 +64,7 @@ function Planner({
   const plannerWeek = usePlannerWeek({
     userId,
     weekStart: viewedWeek,
-    enabled: isHydrated,
+    enabled: true,
     canStillSave: isSameHousehold,
   })
   const {
@@ -90,8 +86,6 @@ function Planner({
     canGenerateAnother,
   } = usePlannerStatus({
     userId,
-    isSessionPending: false,
-    isHydrated,
     viewedWeek,
     aiGeneration,
     currentPreview,
@@ -143,12 +137,6 @@ function Planner({
     canWrite && !isWriting && !currentPreview,
     generation.handleGenerateMenu,
   )
-
-  useLegacyRecipeMigration({
-    userId,
-    legacyCustomRecipes,
-    onMigrated: clearLegacyCustomRecipes,
-  })
 
   useEffect(() => {
     setIsShoppingOpen(false)
