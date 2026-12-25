@@ -6,13 +6,6 @@ import { listRecipesForHousehold } from '#/features/recipes/store'
 import { loadMenuWeekForHousehold } from '#/features/weekly-menu/store'
 import type { TargetWeekSchedule } from '#/features/weekly-menu/ai-schedule'
 
-export class AiGenerationStaleWeekError extends Error {
-  constructor(readonly expectedTargetWeekStart: string) {
-    super('AI generation target Calendar Week is stale')
-    this.name = 'AiGenerationStaleWeekError'
-  }
-}
-
 export async function loadAiMenuContextForHousehold(
   householdId: string,
   targetWeekStart: string,

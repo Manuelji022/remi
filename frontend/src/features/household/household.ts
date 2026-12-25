@@ -67,52 +67,18 @@ export type HouseholdErrorCode =
 // At least one character that draws something: trim() keeps zero-width ones.
 const VISIBLE_CHARACTER = /[^\s\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u
 
-const householdNameSchema = z.object({
+export const householdNameSchema = z.object({
   name: z.string().trim().max(HOUSEHOLD_NAME_MAX).regex(VISIBLE_CHARACTER),
 })
 
-export function parseHouseholdName(input: unknown): { name: string } {
-  return householdNameSchema.parse(input)
-}
-
-const inviteSchema = z.object({
+export const inviteSchema = z.object({
   email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
 })
 const idSchema = z.string().min(1).max(128)
-const invitationIdSchema = z.object({ id: idSchema })
-const memberIdSchema = z.object({ userId: idSchema })
-const householdIdSchema = z.object({ householdId: idSchema })
-const householdRenameSchema = householdNameSchema.extend(
-  householdIdSchema.shape,
+export const invitationRefSchema = z.object({ id: idSchema })
+export const memberRefSchema = z.object({ userId: idSchema })
+export const householdRefSchema = z.object({ householdId: idSchema })
+export const householdRenameSchema = householdNameSchema.extend(
+  householdRefSchema.shape,
 )
-const inviteRequestSchema = inviteSchema.extend(householdIdSchema.shape)
-
-export function parseInvite(input: unknown): { email: string } {
-  return inviteSchema.parse(input)
-}
-
-export function parseInviteRequest(input: unknown): {
-  householdId: string
-  email: string
-} {
-  return inviteRequestSchema.parse(input)
-}
-
-export function parseInvitationId(input: unknown): { id: string } {
-  return invitationIdSchema.parse(input)
-}
-
-export function parseHouseholdId(input: unknown): { householdId: string } {
-  return householdIdSchema.parse(input)
-}
-
-export function parseHouseholdRename(input: unknown): {
-  householdId: string
-  name: string
-} {
-  return householdRenameSchema.parse(input)
-}
-
-export function parseMemberId(input: unknown): { userId: string } {
-  return memberIdSchema.parse(input)
-}
+export const inviteRequestSchema = inviteSchema.extend(householdRefSchema.shape)

@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Button, Field, Input } from '#/components/primitives'
 import {
   HOUSEHOLD_NAME_MAX,
-  parseHouseholdName,
+  householdNameSchema,
 } from '#/features/household/household'
 import { useI18n } from '#/shared/i18n'
 
@@ -33,17 +33,15 @@ export function HouseholdNameForm({
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (isSaving) return
-    let parsed: string
-    try {
-      parsed = parseHouseholdName({ name }).name
-    } catch {
+    const parsed = householdNameSchema.safeParse({ name })
+    if (!parsed.success) {
       setIsMissing(true)
       inputRef.current?.focus()
       return
     }
     setIsSaving(true)
     try {
-      await onSubmit(parsed)
+      await onSubmit(parsed.data.name)
     } finally {
       setIsSaving(false)
     }

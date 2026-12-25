@@ -11,7 +11,7 @@ import {
 } from '#/components/primitives'
 import {
   HOUSEHOLD_INVITATION_DAYS,
-  parseInvite,
+  inviteSchema,
 } from '#/features/household/household'
 import type { HouseholdInvitation } from '#/features/household/household'
 import { useI18n } from '#/shared/i18n'
@@ -45,17 +45,15 @@ export function HouseholdInvites({
     event.preventDefault()
     if (isSending) return
     setError(null)
-    let parsed: string
-    try {
-      parsed = parseInvite({ email }).email
-    } catch {
+    const parsed = inviteSchema.safeParse({ email })
+    if (!parsed.success) {
       setIsInvalid(true)
       inputRef.current?.focus()
       return
     }
     setIsSending(true)
     try {
-      const failure = await invite(parsed)
+      const failure = await invite(parsed.data.email)
       if (failure === 'household.invite.householdChanged') {
         // A toast, so it outlives this view when the page changes household.
         toast({ message: t(failure), tone: 'error' })

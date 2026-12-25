@@ -11,8 +11,7 @@ const rawPoolMax = process.env.PGMAX
 const poolMax = rawPoolMax === undefined ? 10 : Number(rawPoolMax)
 if (
   (rawPoolMax !== undefined && !/^[1-9]\d*$/.test(rawPoolMax)) ||
-  !Number.isSafeInteger(poolMax) ||
-  poolMax < 1
+  !Number.isSafeInteger(poolMax)
 ) {
   throw new Error('PGMAX must be a positive integer')
 }

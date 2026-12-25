@@ -195,32 +195,9 @@ export function parseWeekStart(value: unknown): string {
   return parsed.data
 }
 
-export function readStoredDay(value: unknown): DayPlan {
-  try {
-    return parseDay(value)
-  } catch (error) {
-    if (error instanceof MenuInputError) throw new Error('Invalid menu day')
-    throw error
-  }
-}
-
 export function parseCalendarWeek(value: unknown): CalendarWeekMenu {
   const parsedWeek = calendarWeekSchema.safeParse(value)
-  if (!parsedWeek.success) {
-    if (
-      parsedWeek.error.issues.some((issue) => issue.path[0] === 'weekStart')
-    ) {
-      throw new MenuInputError('Week start must be a Monday')
-    }
-    if (
-      parsedWeek.error.issues.some(
-        (issue) => issue.path[0] === 'days' && issue.path.length === 1,
-      )
-    ) {
-      throw new MenuInputError('Week days are required')
-    }
-    throw new MenuInputError('Invalid menu day')
-  }
+  if (!parsedWeek.success) throw new MenuInputError('Invalid calendar week')
 
   const days = {} as Record<Day, DayPlan>
   for (const day of DAYS) days[day] = parseDay(parsedWeek.data.days[day])
@@ -232,48 +209,28 @@ function planDay(
   context: DayContext | null,
   scope: PlanningScope,
 ): DayPlan {
-  if (context === 'office') {
-    return {
-      context: 'office',
-      scope: scope === 'none' ? 'none' : 'dinner',
-      lunchRecipeId: null,
-      dinnerRecipeId: scope === 'none' ? null : current.dinnerRecipeId,
-    }
-  }
-
-  if (context === 'eatOut') {
-    if (scope === 'none') {
-      return {
-        context: 'eatOut',
-        scope: 'none',
-        lunchRecipeId: null,
-        dinnerRecipeId: null,
-      }
-    }
-    const eatOutScope = scope === 'lunch' ? 'lunch' : 'dinner'
-    return eatOutScope === 'lunch'
-      ? {
-          context: 'eatOut',
-          scope: 'lunch',
-          lunchRecipeId: current.lunchRecipeId,
-          dinnerRecipeId: null,
-        }
-      : {
-          context: 'eatOut',
-          scope: 'dinner',
-          lunchRecipeId: null,
-          dinnerRecipeId: current.dinnerRecipeId,
-        }
-  }
-
-  // Nothing to cook needs a reason: with no context the day stays open.
-  const homeScope = scope === 'none' ? 'both' : scope
+  const planned = plannedScope(context, scope)
   return {
-    context: null,
-    scope: homeScope,
-    lunchRecipeId: homeScope === 'dinner' ? null : current.lunchRecipeId,
-    dinnerRecipeId: homeScope === 'lunch' ? null : current.dinnerRecipeId,
+    context,
+    scope: planned,
+    lunchRecipeId: scopeIncludes(planned, 'lunch')
+      ? current.lunchRecipeId
+      : null,
+    dinnerRecipeId: scopeIncludes(planned, 'dinner')
+      ? current.dinnerRecipeId
+      : null,
   }
+}
+
+function plannedScope(
+  context: DayContext | null,
+  scope: PlanningScope,
+): PlanningScope {
+  // The office covers lunch, and eating out leaves one meal at most.
+  if (context === 'office') return scope === 'none' ? 'none' : 'dinner'
+  if (context === 'eatOut') return scope === 'both' ? 'dinner' : scope
+  // Nothing to cook needs a reason: with no context the day stays open.
+  return scope === 'none' ? 'both' : scope
 }
 
 function showSlot(
@@ -299,7 +256,7 @@ export function scopeIncludes(scope: PlanningScope, slot: MealSlot): boolean {
   return scope === 'both' || scope === slot
 }
 
-function parseDay(value: unknown): DayPlan {
+export function parseDay(value: unknown): DayPlan {
   const parsed = dayPlanSchema.safeParse(value)
   if (!parsed.success) throw new MenuInputError('Day plan is required')
 

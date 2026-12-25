@@ -3,14 +3,13 @@ import { getRequest, setResponseStatus } from '@tanstack/react-start/server'
 import { authMiddleware } from '#/features/auth/middleware'
 import {
   HOUSEHOLD_ERROR,
-  parseHouseholdId,
-  parseHouseholdName,
-  parseHouseholdRename,
-  parseInvitationId,
-  parseInviteRequest,
-  parseMemberId,
+  householdNameSchema,
+  householdRefSchema,
+  householdRenameSchema,
+  invitationRefSchema,
+  inviteRequestSchema,
+  memberRefSchema,
 } from '#/features/household/household'
-import type { HouseholdKind } from '#/features/household/household'
 import {
   acceptInvitation,
   cancelInvitation,
@@ -36,18 +35,18 @@ export const getHousehold = createServerFn({ method: 'GET' })
 
 export const createHousehold = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
-  .validator(parseHouseholdName)
+  .validator(householdNameSchema)
   .handler(async ({ data, context }) => {
-    await nameOrConflict(context.householdId, data.name, 'personal')
+    await withStatus(nameHousehold(context.householdId, data.name, 'personal'))
     return readHousehold(context.householdId, context.userId)
   })
 
 export const renameHousehold = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
-  .validator(parseHouseholdRename)
+  .validator(householdRenameSchema)
   .handler(async ({ data, context }) => {
     assertStillIn(data.householdId, context.householdId)
-    await nameOrConflict(context.householdId, data.name, 'household')
+    await withStatus(nameHousehold(context.householdId, data.name, 'household'))
     return readHousehold(context.householdId, context.userId)
   })
 
@@ -59,7 +58,7 @@ export const listHouseholdInvitations = createServerFn({ method: 'GET' })
 
 export const inviteToHousehold = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
-  .validator(parseInviteRequest)
+  .validator(inviteRequestSchema)
   .handler(async ({ data, context }) => {
     assertStillIn(data.householdId, context.householdId)
     return withStatus(
@@ -74,7 +73,7 @@ export const inviteToHousehold = createServerFn({ method: 'POST' })
 
 export const cancelHouseholdInvitation = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
-  .validator(parseInvitationId)
+  .validator(invitationRefSchema)
   .handler(async ({ data, context }) => {
     await withStatus(cancelInvitation(context.householdId, data.id))
   })
@@ -87,14 +86,14 @@ export const listReceivedInvitations = createServerFn({ method: 'GET' })
 
 export const getReceivedInvitation = createServerFn({ method: 'GET' })
   .middleware([authMiddleware])
-  .validator(parseInvitationId)
+  .validator(invitationRefSchema)
   .handler(async ({ data, context }) => {
     return withStatus(readInvitationFor(context.userId, data.id))
   })
 
 export const acceptHouseholdInvitation = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
-  .validator(parseInvitationId)
+  .validator(invitationRefSchema)
   .handler(async ({ data, context }) => {
     const householdId = await withStatus(
       acceptInvitation(context.userId, data.id),
@@ -104,14 +103,14 @@ export const acceptHouseholdInvitation = createServerFn({ method: 'POST' })
 
 export const declineHouseholdInvitation = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
-  .validator(parseInvitationId)
+  .validator(invitationRefSchema)
   .handler(async ({ data, context }) => {
     await withStatus(declineInvitation(context.userId, data.id))
   })
 
 export const leaveHousehold = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
-  .validator(parseHouseholdId)
+  .validator(householdRefSchema)
   .handler(async ({ data, context }) => {
     // The one the page shows, not the session's: a stale tab must not leave
     // another. The store refuses a household the caller is not in.
@@ -123,7 +122,7 @@ export const leaveHousehold = createServerFn({ method: 'POST' })
 
 export const removeHouseholdMember = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
-  .validator(parseMemberId)
+  .validator(memberRefSchema)
   .handler(async ({ data, context }) => {
     await withStatus(
       removeMember(context.householdId, context.userId, data.userId),
@@ -146,18 +145,4 @@ async function withStatus<T>(result: Promise<T>) {
     if (error instanceof HouseholdError) setResponseStatus(error.status)
     throw error
   }
-}
-
-async function nameOrConflict(
-  householdId: string,
-  name: string,
-  expectedKind: HouseholdKind,
-) {
-  if (await nameHousehold(householdId, name, expectedKind)) return
-  setResponseStatus(409)
-  throw new Error(
-    expectedKind === 'personal'
-      ? HOUSEHOLD_ERROR.exists
-      : HOUSEHOLD_ERROR.notCreated,
-  )
 }

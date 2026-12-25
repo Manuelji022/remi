@@ -14,11 +14,6 @@ const mock = vi.hoisted(() => ({
 }))
 vi.mock('./ai-generation-store', () => ({
   loadAiMenuContextForHousehold: mock.load,
-  AiGenerationStaleWeekError: class extends Error {
-    constructor(readonly expectedTargetWeekStart: string) {
-      super('stale')
-    }
-  },
 }))
 vi.mock('./menu-planner', () => ({ planWeeklyMenu: mock.plan }))
 vi.mock('./ai-schedule', async (original) => ({

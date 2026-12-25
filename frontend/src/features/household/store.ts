@@ -242,5 +242,10 @@ export async function nameHousehold(
       ),
     )
     .returning({ id: schema.organization.id })
-  return updated.length > 0
+  if (updated.length > 0) return
+  throw new HouseholdError(
+    expectedKind === 'personal'
+      ? HOUSEHOLD_ERROR.exists
+      : HOUSEHOLD_ERROR.notCreated,
+  )
 }
