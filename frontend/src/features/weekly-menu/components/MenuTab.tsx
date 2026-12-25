@@ -1,4 +1,4 @@
-import { Fragment, useId, useState } from 'react'
+import { Fragment, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { DayCard } from './DayCard'
 import { MealEditor } from './MealEditor'
@@ -41,6 +41,7 @@ export function MenuTab({
   const [selection, setSelection] = useState<MealSelection | null>(null)
   // The week whose past days are open, so other weeks start stacked.
   const [openPastWeek, setOpenPastWeek] = useState<string | null>(null)
+  const latestTransition = useRef<ViewTransition>(undefined)
   if (isGenerating) {
     return (
       <EmptyState
@@ -83,9 +84,16 @@ export function MenuTab({
     }
     const root = document.documentElement
     root.dataset.pastDaysTransition = ''
-    document
-      .startViewTransition(() => flushSync(() => setOpenPastWeek(next)))
-      .finished.finally(() => delete root.dataset.pastDaysTransition)
+    const transition = document.startViewTransition(() =>
+      flushSync(() => setOpenPastWeek(next)),
+    )
+    latestTransition.current = transition
+    // A second toggle skips the first one, which then finishes early: only
+    // the latest may take the attribute away.
+    void transition.finished.finally(() => {
+      if (latestTransition.current === transition)
+        delete root.dataset.pastDaysTransition
+    })
   }
 
   return (
