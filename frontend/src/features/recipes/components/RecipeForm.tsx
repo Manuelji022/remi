@@ -92,6 +92,7 @@ export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
 
       <RecipeIngredientFields
         hasInvalidQuantity={form.hasInvalidQuantity}
+        hasNamelessIngredient={form.hasNamelessIngredient}
         ingredients={form.ingredients}
         ingredientsTooLong={form.ingredientsTooLong}
         isOpen={form.ingredientsOpen}

@@ -451,7 +451,9 @@ export const messages = {
     'recipeForm.removeIngredient': 'Remove ingredient {number}',
     'recipeForm.anotherIngredient': 'Another ingredient',
     'recipeForm.invalidQuantity':
-      'Ingredient quantities must be zero or greater.',
+      'Use a number like 2 or 0.5, with up to three decimals.',
+    'recipeForm.ingredientNameMissing':
+      'Name each ingredient that has a quantity or unit.',
     'recipeForm.nameTooLong': 'Keep the name to {max} characters or fewer.',
     'recipeForm.ingredientTooLong': 'Keep it to {max} characters or fewer.',
     'recipeForm.save': 'Save recipe',
@@ -1154,7 +1156,10 @@ export const messages = {
     'recipeForm.unitPlaceholder': 'Unidad',
     'recipeForm.removeIngredient': 'Quitar el ingrediente {number}',
     'recipeForm.anotherIngredient': 'Otro ingrediente',
-    'recipeForm.invalidQuantity': 'Las cantidades deben ser cero o mayores.',
+    'recipeForm.invalidQuantity':
+      'Usa un número como 2 o 0,5, con un máximo de tres decimales.',
+    'recipeForm.ingredientNameMissing':
+      'Pon nombre a cada ingrediente que tenga cantidad o unidad.',
     'recipeForm.nameTooLong':
       'Usa como máximo {max} caracteres para el nombre.',
     'recipeForm.ingredientTooLong': 'Usa como máximo {max} caracteres.',

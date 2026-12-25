@@ -11,6 +11,7 @@ import { useI18n } from '#/shared/i18n'
 import {
   buildRecipeIngredients,
   getEmptyRecipeIngredient,
+  isNamelessIngredient,
   parseRecipeQuantity,
   toRecipeIngredientDrafts,
 } from '../components/recipe-form-utils'
@@ -42,6 +43,7 @@ export function useRecipeForm(
   const hasInvalidQuantity = ingredients.some((row) =>
     Number.isNaN(parseRecipeQuantity(row, locale)),
   )
+  const hasNamelessIngredient = ingredients.some(isNamelessIngredient)
   // maxLength only limits typing: an older name can arrive over the limit.
   const nameTooLong = name.trim().length > RECIPE_NAME_MAX_LENGTH
   const ingredientsTooLong = ingredients.map(
@@ -50,7 +52,12 @@ export function useRecipeForm(
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (submissionInFlight.current || hasInvalidQuantity) return
+    if (
+      submissionInFlight.current ||
+      hasInvalidQuantity ||
+      hasNamelessIngredient
+    )
+      return
     const input = recipeInputSchema.safeParse({
       name,
       slots,
@@ -92,12 +99,14 @@ export function useRecipeForm(
     saved,
     saveFailed,
     hasInvalidQuantity,
+    hasNamelessIngredient,
     nameTooLong,
     ingredientsTooLong,
     canSave:
       name.trim() !== '' &&
       slots.length > 0 &&
       !hasInvalidQuantity &&
+      !hasNamelessIngredient &&
       !nameTooLong &&
       !ingredientsTooLong.includes(true),
     isEditing: recipe !== undefined,

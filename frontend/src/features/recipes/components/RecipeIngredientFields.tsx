@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import type { ReactNode } from 'react'
 import { Button, Icon, Input, Select } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
 import {
@@ -7,12 +8,14 @@ import {
 } from '#/features/recipes/recipe'
 import {
   getEmptyRecipeIngredient,
+  isNamelessIngredient,
   parseRecipeQuantity,
 } from './recipe-form-utils'
 import type { RecipeIngredientDraft } from './recipe-form-utils'
 
 interface RecipeIngredientFieldsProps {
   hasInvalidQuantity: boolean
+  hasNamelessIngredient: boolean
   ingredients: RecipeIngredientDraft[]
   ingredientsTooLong: boolean[]
   /** Only the phone layout collapses; wider screens always show the rows. */
@@ -23,6 +26,7 @@ interface RecipeIngredientFieldsProps {
 
 export function RecipeIngredientFields({
   hasInvalidQuantity,
+  hasNamelessIngredient,
   ingredients,
   ingredientsTooLong,
   isOpen,
@@ -96,7 +100,9 @@ export function RecipeIngredientFields({
             <div className="recipe-ingredient-row" key={index}>
               <Input
                 ref={index === 0 ? firstRowRef : undefined}
-                aria-invalid={ingredientsTooLong[index]}
+                aria-invalid={
+                  ingredientsTooLong[index] || isNamelessIngredient(ingredient)
+                }
                 aria-label={t('recipeForm.ingredientName', row)}
                 autoComplete="off"
                 className="recipe-ingredient-name"
@@ -154,17 +160,18 @@ export function RecipeIngredientFields({
             </div>
           )
         })}
+        {hasNamelessIngredient && (
+          <RowError>{t('recipeForm.ingredientNameMissing')}</RowError>
+        )}
         {hasInvalidQuantity && (
-          <p className="panel-field-error" role="alert">
-            {t('recipeForm.invalidQuantity')}
-          </p>
+          <RowError>{t('recipeForm.invalidQuantity')}</RowError>
         )}
         {ingredientsTooLong.includes(true) && (
-          <p className="panel-field-error" role="alert">
+          <RowError>
             {t('recipeForm.ingredientTooLong', {
               max: INGREDIENT_NAME_MAX_LENGTH,
             })}
-          </p>
+          </RowError>
         )}
         <Button
           className="recipe-ingredients-add"
@@ -176,5 +183,15 @@ export function RecipeIngredientFields({
         </Button>
       </fieldset>
     </div>
+  )
+}
+
+/** An error about the rows as a whole, drawn like a `Field` error. */
+function RowError({ children }: { children: ReactNode }) {
+  return (
+    <p className="field-message field-error" role="alert">
+      <Icon name="error" size="sm" />
+      {children}
+    </p>
   )
 }

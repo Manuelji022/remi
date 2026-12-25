@@ -50,6 +50,15 @@ export function parseRecipeQuantity(
     : Number.NaN
 }
 
+/** A quantity or unit with no name: saving would drop it unnoticed. */
+export function isNamelessIngredient({
+  name,
+  quantity,
+  unit,
+}: RecipeIngredientDraft) {
+  return !name.trim() && Boolean(quantity.trim() || unit)
+}
+
 /** Saved ingredients as form rows; one empty row when there are none. */
 export function toRecipeIngredientDrafts(
   ingredients: readonly RecipeIngredientInput[],
