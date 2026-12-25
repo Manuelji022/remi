@@ -27,7 +27,6 @@ const PRELOADED_FONTS = [
 export const Route = createRootRoute({
   // Read once, for the server-drawn page; the client session takes over after.
   loader: () => getSessionHint(),
-  staleTime: Infinity,
   shouldReload: false,
   head: () => ({
     meta: [

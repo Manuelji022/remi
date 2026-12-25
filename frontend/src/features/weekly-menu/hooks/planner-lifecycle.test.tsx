@@ -91,7 +91,6 @@ describe('usePlannerWeek write ownership', () => {
         else held.resolve(week)
         await saved
       })
-      expect(view.current.action?.status).not.toBe('pending')
       expect(view.current.action).toBeNull()
       expect(await saved).toBe(!reject)
     },

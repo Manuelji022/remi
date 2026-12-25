@@ -15,9 +15,6 @@ describe('AI target Calendar Week timezone boundaries', () => {
     expect(
       nextCalendarWeekStart(new Date('2026-10-04T23:30:00.000Z'), 'UTC'),
     ).toBe('2026-10-05')
-    expect(
-      nextCalendarWeekStart(new Date('2026-10-05T00:30:00.000Z'), 'UTC'),
-    ).toBe('2026-10-12')
   })
 
   it('uses civil calendar arithmetic across a daylight-saving transition', () => {

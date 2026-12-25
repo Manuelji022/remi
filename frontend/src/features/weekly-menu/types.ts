@@ -24,6 +24,3 @@ export function getDefaultPreferences(): Preferences {
     planningScopes: {},
   }
 }
-
-export type SavedPrefs = Preferences
-export const DEFAULT_PREFS = getDefaultPreferences()

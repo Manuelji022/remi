@@ -21,10 +21,6 @@
     font-size: var(--text-body);
   }
 
-  .otp-input:focus-visible {
-    outline: 0;
-  }
-
   .otp-input::selection {
     background: transparent;
   }

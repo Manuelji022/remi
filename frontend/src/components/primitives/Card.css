@@ -1,7 +1,6 @@
 /* Card primitive. Semantic tokens only. Paper: Design System / Card. */
 @layer components {
   .card {
-    --card-ground: var(--color-bg-page);
     --card-edge: var(--color-border-subtle);
 
     display: grid;

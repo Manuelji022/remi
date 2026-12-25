@@ -69,7 +69,6 @@ export async function updateRecipeForHousehold(
       .set({
         name: input.name,
         slots: input.slots,
-        updatedAt: new Date(),
       })
       .where(
         and(eq(recipe.id, input.id), eq(recipe.organizationId, householdId)),

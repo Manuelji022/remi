@@ -179,13 +179,11 @@ export function showMenuDay(
   recipeNames: Readonly<Record<string, string>>,
 ): {
   context: DayContext | null
-  scope: PlanningScope
   lunch: ShownMeal
   dinner: ShownMeal
 } {
   return {
     context: plan.context,
-    scope: plan.scope,
     lunch: showSlot('lunch', plan, recipeNames),
     dinner: showSlot('dinner', plan, recipeNames),
   }

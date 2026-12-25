@@ -111,7 +111,6 @@ type Action =
       preview?: AiPreview
       originalPreview?: AiPreview
     }
-  | { type: 'draft'; draft: Preferences; invalidatePreview?: boolean }
   | { type: 'update-meals'; day: Day; meals: DayMeals }
   | {
       type: 'update-recipe'
@@ -149,19 +148,6 @@ function reducer(state: AiGenerationState, action: Action): AiGenerationState {
       return { phase: 'preparing', ...action }
     case 'confirm':
       return { phase: 'confirming', ...action }
-    case 'draft':
-      return state.phase === 'confirming'
-        ? {
-            ...state,
-            draft: action.draft,
-            ...(action.invalidatePreview
-              ? {
-                  preview: undefined,
-                  originalPreview: state.originalPreview ?? state.preview,
-                }
-              : {}),
-          }
-        : state
     case 'update-meals': {
       if (state.phase !== 'confirming') return state
       // Choosing what is already chosen keeps an edited preview.

@@ -117,14 +117,8 @@
     place-items: center;
     inline-size: var(--size-control);
     block-size: var(--size-control);
-    padding: 0;
-    border: 0;
     border-radius: var(--radius-pill);
-    background: none;
     color: var(--color-text-primary);
-    font: inherit;
-    cursor: var(--cursor-pointer, pointer);
-    touch-action: manipulation;
   }
 
   /* The face shrinks, not the button: Menu measures the button to anchor. */

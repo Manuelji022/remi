@@ -73,11 +73,6 @@ export function LoginPage({
         return
       }
 
-      if (!data.token) {
-        setError({ message: t('auth.loginError') })
-        return
-      }
-
       window.sessionStorage.removeItem(OTP_EMAIL_STORAGE_KEY)
       await navigate({ to: getLocalizedPath(await pathAfterSignIn(), locale) })
     } catch {
