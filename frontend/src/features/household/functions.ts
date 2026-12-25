@@ -3,6 +3,7 @@ import { getRequest, setResponseStatus } from '@tanstack/react-start/server'
 import { authMiddleware } from '#/features/auth/middleware'
 import {
   HOUSEHOLD_ERROR,
+  parseHouseholdId,
   parseHouseholdName,
   parseInvitationId,
   parseInvite,
@@ -107,9 +108,12 @@ export const declineHouseholdInvitation = createServerFn({ method: 'POST' })
 
 export const leaveHousehold = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
-  .handler(async ({ context }) => {
+  .validator(parseHouseholdId)
+  .handler(async ({ data, context }) => {
+    // The one the page shows, not the session's: a stale tab must not leave
+    // another. The store refuses a household the caller is not in.
     const householdId = await withStatus(
-      leaveForPersonalHousehold(context.householdId, context.userId),
+      leaveForPersonalHousehold(data.householdId, context.userId),
     )
     return readHousehold(householdId, context.userId)
   })

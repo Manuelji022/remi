@@ -86,11 +86,11 @@ export function useHousehold({ userId }: { userId: string }) {
     reload,
     create: (name: string) => save(() => createHousehold({ data: { name } })),
     rename: (name: string) => save(() => renameHousehold({ data: { name } })),
-    leave: () =>
+    leave: (householdId: string) =>
       changeMembers(
-        () => leaveHousehold(),
-        // Removed meanwhile: already in a personal household.
-        (_code, current) => current.kind === 'personal',
+        () => leaveHousehold({ data: { householdId } }),
+        // Already out of it: removed, or moved to another from elsewhere.
+        (_code, current) => current.id !== householdId,
       ),
     removeMember: (memberId: string) =>
       changeMembers(

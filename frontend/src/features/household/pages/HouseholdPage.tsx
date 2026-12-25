@@ -13,6 +13,7 @@ import { HouseholdNameForm } from '../components/HouseholdNameForm'
 import { HouseholdPending } from '../components/HouseholdPending'
 import { useHousehold } from '../hooks/useHousehold'
 import '../components/household.css'
+import type { Household } from '#/features/household/household'
 
 export function HouseholdPage({ userId }: { userId: string }) {
   const { t } = useI18n()
@@ -44,8 +45,8 @@ export function HouseholdPage({ userId }: { userId: string }) {
     if (hasLeft) mainRef.current?.focus()
   }, [hasLeft])
 
-  async function handleLeave(name: string) {
-    const failure = await leave()
+  async function handleLeave({ id, name }: Household) {
+    const failure = await leave(id)
     if (failure === null) {
       setHasLeft(true)
       toast({ message: t('household.left', { name }), tone: 'success' })
@@ -99,7 +100,7 @@ export function HouseholdPage({ userId }: { userId: string }) {
           takeFocus={createAttempt !== 'none'}
           onRename={rename}
           onCancelRename={clearSaveError}
-          onLeave={() => handleLeave(household.name)}
+          onLeave={() => handleLeave(household)}
           onRemove={removeMember}
         />
       ) : (
