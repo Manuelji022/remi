@@ -1,6 +1,3 @@
-import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
-
 // Real server/session/DB; network aborts and temporary session-table outages
 // exercise errors without fabricating a successful authentication response.
 export default async function scenario({
@@ -8,20 +5,6 @@ export default async function scenario({
   withSessionTableHidden, withSessionExpiry, withSessionUserChanged,
 }) {
   const wait = condition => waitFor(`Boolean(${condition})`)
-  const sourceFiles = [
-    'src/features/auth/components/AuthenticatedSession.tsx',
-    'src/features/auth/require-authenticated-user.ts',
-    'src/routes/{-$locale}.weekly-menu-planner.tsx',
-    'src/routes/{-$locale}.onboarding.tsx',
-    'e2e/real-stack/helper.ts',
-    'e2e/real-stack/selected.scenario.js',
-  ]
-  emit('source fingerprints for this run', {
-    startedAt: new Date().toISOString(),
-    sha256: Object.fromEntries(await Promise.all(sourceFiles.map(async path => [
-      path, createHash('sha256').update(await readFile(path)).digest('hex'),
-    ]))),
-  })
   await browser(['network', 'route', '**/__tsd/console-pipe/sse', '--abort'])
   await open('ok', 'Plan week')
   const base = await evaluate('location.origin')

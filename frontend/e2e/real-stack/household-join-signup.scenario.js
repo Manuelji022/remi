@@ -1,15 +1,10 @@
-import { householdClient, startMailbox } from './household-client.js'
+import { householdClient, withMailbox } from './household-client.js'
 
 export default async function scenario(helpers) {
   const { assert, browser, evaluate, wait, click, sql, userId, householdsForUser, emit } = helpers
-  const mailbox = await startMailbox()
-  try {
-    await run()
-  } finally {
-    mailbox.close()
-  }
+  await withMailbox(run)
 
-  async function run() {
+  async function run(mailbox) {
     const { mail } = mailbox
     const { origin, ok, selectUser } = await householdClient(helpers)
     const json = JSON.stringify

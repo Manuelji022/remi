@@ -82,28 +82,18 @@ export default async function scenario({
   emit('valid session recovers from stale anonymous client state')
 
   for (const prefix of ['', '/es']) {
-    try {
-      await browser(['open', `${base}${prefix}/weekly-menu-planner`])
-      await wait("document.querySelector('.planner-shell')")
-      emit(`authenticated ${prefix || 'en'} planner direct visit`)
-      await clientNavigate(`${prefix}/onboarding?step=recipes`)
-      await wait("document.querySelector('.onboarding-main')?.innerText.includes('Synthetic lunch')")
-      emit(`authenticated ${prefix || 'en'} onboarding client navigation`)
-      await browser(['open', `${base}${prefix}/onboarding?step=recipes`])
-      await wait("document.querySelector('.onboarding-main')?.innerText.includes('Synthetic lunch')")
-      emit(`authenticated ${prefix || 'en'} onboarding direct visit`)
-      await clientNavigate(`${prefix}/weekly-menu-planner`)
-      await wait("document.querySelector('.planner-shell')")
-      emit(`authenticated ${prefix || 'en'} planner client navigation`)
-    } catch (error) {
-      emit('navigation failure diagnostic', {
-        state: await evaluate("({path:location.pathname, ready:document.readyState, busy:document.querySelector('.header-auth')?.getAttribute('aria-busy')})"),
-        errors: await browser(['errors']),
-        session: await evaluate("fetch('/api/auth/get-session').then(r=>r.json()).then(s=>s?.user.id??null)"),
-        clientStore: await evaluate("(async()=>{const {authClient}=await import('/src/features/auth/auth-client.ts');const s=authClient.$store.atoms.session.get();return {pending:s.isPending,refetching:s.isRefetching,error:s.error?.message,user:s.data?.user.id};})()"),
-      })
-      throw error
-    }
+    await browser(['open', `${base}${prefix}/weekly-menu-planner`])
+    await wait("document.querySelector('.planner-shell')")
+    emit(`authenticated ${prefix || 'en'} planner direct visit`)
+    await clientNavigate(`${prefix}/onboarding?step=recipes`)
+    await wait("document.querySelector('.onboarding-main')?.innerText.includes('Synthetic lunch')")
+    emit(`authenticated ${prefix || 'en'} onboarding client navigation`)
+    await browser(['open', `${base}${prefix}/onboarding?step=recipes`])
+    await wait("document.querySelector('.onboarding-main')?.innerText.includes('Synthetic lunch')")
+    emit(`authenticated ${prefix || 'en'} onboarding direct visit`)
+    await clientNavigate(`${prefix}/weekly-menu-planner`)
+    await wait("document.querySelector('.planner-shell')")
+    emit(`authenticated ${prefix || 'en'} planner client navigation`)
   }
   emit('authenticated direct visits and client navigation render both private routes in EN/ES')
 
