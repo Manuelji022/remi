@@ -23,16 +23,25 @@ export function getEmptyRecipeIngredient(): RecipeIngredientDraft {
 /** Digits with up to three decimals after one separator, "," or ".". */
 const DECIMAL_QUANTITY = /^(\d+([.,]\d{0,3})?|[.,]\d{1,3})$/
 
+/** Whole thousands as each language writes them: "1.000,5", "1,000.5". */
+const THOUSANDS = {
+  en: { separator: ',', pattern: /^[1-9]\d{0,2}(,\d{3})+(\.\d{0,3})?$/ },
+  es: { separator: '.', pattern: /^[1-9]\d{0,2}(\.\d{3})+(,\d{0,3})?$/ },
+}
+
 /** What a row's quantity means: null when empty, NaN when invalid. An untouched
  *  saved quantity stays valid, however many decimals it already has. */
-export function parseRecipeQuantity({
-  quantity,
-  savedQuantity,
-}: RecipeIngredientDraft): number | null {
-  const value = quantity.trim()
+export function parseRecipeQuantity(
+  { quantity, savedQuantity }: RecipeIngredientDraft,
+  locale: Locale,
+): number | null {
+  let value = quantity.trim()
   if (value === '') return null
-  if (value !== savedQuantity && !DECIMAL_QUANTITY.test(value)) {
-    return Number.NaN
+  // A saved quantity is shown without grouping, so it is read as it stands.
+  if (value !== savedQuantity) {
+    const { separator, pattern } = THOUSANDS[locale]
+    if (pattern.test(value)) value = value.replaceAll(separator, '')
+    if (!DECIMAL_QUANTITY.test(value)) return Number.NaN
   }
 
   const decimal = value.replace(',', '.')
@@ -64,6 +73,7 @@ export function toRecipeIngredientDrafts(
 
 export function buildRecipeIngredients(
   recipeIngredients: RecipeIngredientDraft[],
+  locale: Locale,
 ): RecipeIngredientInput[] {
   return recipeIngredients.flatMap((ingredient) => {
     const name = ingredient.name.trim()
@@ -73,7 +83,7 @@ export function buildRecipeIngredients(
     return [
       {
         name,
-        quantity: parseRecipeQuantity(ingredient),
+        quantity: parseRecipeQuantity(ingredient, locale),
         unit: ingredient.unit === '' ? null : ingredient.unit,
       },
     ]
