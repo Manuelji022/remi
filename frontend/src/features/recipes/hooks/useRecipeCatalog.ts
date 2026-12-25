@@ -7,19 +7,13 @@ import {
 } from '#/features/recipes/functions'
 import type { Recipe, RecipeInput } from '#/features/recipes/recipe'
 
-export function useRecipeCatalog({ userId }: { userId: string | undefined }) {
+export function useRecipeCatalog({ userId }: { userId: string }) {
   const [recipes, setRecipes] = useState<Recipe[] | null>(null)
   const [actionFailed, setActionFailed] = useState(false)
   const [isAddingRecipe, setIsAddingRecipe] = useState(false)
   const addingRecipe = useRef(false)
 
   useEffect(() => {
-    if (!userId) {
-      setRecipes(null)
-      setActionFailed(false)
-      return
-    }
-
     let cancelled = false
 
     void listRecipes()

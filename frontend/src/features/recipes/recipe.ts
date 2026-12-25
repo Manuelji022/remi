@@ -45,13 +45,6 @@ export const recipeInputSchema = z.object({
   slots: recipeSlotsSchema,
   ingredients: z.array(recipeIngredientInputSchema),
 })
-export const recipeQuantityDraftSchema = z
-  .string()
-  .trim()
-  .refine((value) => {
-    if (value === '') return true
-    return z.number().finite().min(0).safeParse(Number(value)).success
-  })
 export const recipeIdSchema = z.object({
   id: z.string().trim().min(1, 'Recipe id is required'),
 })

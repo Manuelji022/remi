@@ -100,21 +100,15 @@ interface IconProps {
   name: IconName
   /** 16, 20, 24 or 48 px. Pick it from the size of the label next to it. */
   size?: IconSize
-  /**
-   * Only for an icon that stands alone and carries meaning. Leave it out when
-   * a visible label (or the control's aria-label) already names the action:
-   * the icon is then hidden from assistive tech.
-   */
-  label?: string
   className?: string
 }
 
-export function Icon({ name, size = 'md', label, className }: IconProps) {
+export function Icon({ name, size = 'md', className }: IconProps) {
   const Glyph = ICONS[name]
-  const accessibility = label
-    ? { role: 'img', 'aria-label': label }
-    : { 'aria-hidden': true, focusable: false }
   const classes = className ? `icon ${className}` : 'icon'
 
-  return <Glyph className={classes} data-size={size} {...accessibility} />
+  // Always decorative: a label or the control's aria-label names the action.
+  return (
+    <Glyph aria-hidden focusable={false} className={classes} data-size={size} />
+  )
 }

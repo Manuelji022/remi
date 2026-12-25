@@ -40,10 +40,6 @@
   /* Level with the pending frame's title: the action adds no height to the
      row, it is centred on the title's line instead. */
   @media (max-width: 63.999rem) {
-    .household-page .page-header-has-actions .page-header-title {
-      padding-block: 0;
-    }
-
     .household-page .page-header-actions {
       align-self: center;
       margin-block: calc((var(--leading-title) - var(--size-control)) / 2);

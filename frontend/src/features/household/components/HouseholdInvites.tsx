@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import {
   Banner,
   Button,
@@ -41,7 +41,7 @@ export function HouseholdInvites({
   const [error, setError] = useState<MessageKey | null>(null)
   const [isSending, setIsSending] = useState(false)
 
-  async function submit(event: FormEvent) {
+  async function submit(event: SubmitEvent) {
     event.preventDefault()
     if (isSending) return
     setError(null)
@@ -52,23 +52,20 @@ export function HouseholdInvites({
       return
     }
     setIsSending(true)
-    try {
-      const failure = await invite(parsed.data.email)
-      if (failure === 'household.invite.householdChanged') {
-        // A toast, so it outlives this view when the page changes household.
-        toast({ message: t(failure), tone: 'error' })
-        onHouseholdChanged()
-        return
-      }
-      if (failure) {
-        setError(failure)
-        return
-      }
-      setEmail('')
-      toast({ message: t('household.invite.sent'), tone: 'success' })
-    } finally {
-      setIsSending(false)
+    const failure = await invite(parsed.data.email)
+    setIsSending(false)
+    if (failure === 'household.invite.householdChanged') {
+      // A toast, so it outlives this view when the page changes household.
+      toast({ message: t(failure), tone: 'error' })
+      onHouseholdChanged()
+      return
     }
+    if (failure) {
+      setError(failure)
+      return
+    }
+    setEmail('')
+    toast({ message: t('household.invite.sent'), tone: 'success' })
   }
 
   async function handleCancel(id: string) {
@@ -193,11 +190,8 @@ function PendingInvitation({
         })}
         onClick={async () => {
           setIsCancelling(true)
-          try {
-            await onCancel(invitation.id)
-          } finally {
-            setIsCancelling(false)
-          }
+          await onCancel(invitation.id)
+          setIsCancelling(false)
         }}
         pending={isCancelling}
         size="sm"

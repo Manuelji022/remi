@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import { Button, Field, Input } from '#/components/primitives'
 import {
   HOUSEHOLD_NAME_MAX,
@@ -30,7 +30,7 @@ export function HouseholdNameForm({
     if (isRename) inputRef.current?.focus()
   }, [isRename])
 
-  async function submit(event: FormEvent) {
+  async function submit(event: SubmitEvent) {
     event.preventDefault()
     if (isSaving) return
     const parsed = householdNameSchema.safeParse({ name })
@@ -40,11 +40,8 @@ export function HouseholdNameForm({
       return
     }
     setIsSaving(true)
-    try {
-      await onSubmit(parsed.data.name)
-    } finally {
-      setIsSaving(false)
-    }
+    await onSubmit(parsed.data.name)
+    setIsSaving(false)
   }
 
   return (

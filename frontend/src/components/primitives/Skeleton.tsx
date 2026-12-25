@@ -1,7 +1,7 @@
 import './Skeleton.css'
 import type { CSSProperties } from 'react'
 
-type SkeletonShape = 'line' | 'block' | 'circle'
+type SkeletonShape = 'line' | 'block'
 /** `surface` sits on white; `page` sits straight on the sand page. */
 type SkeletonTone = 'surface' | 'page'
 
@@ -12,7 +12,6 @@ interface SkeletonProps {
   /** Match the size of what is coming so nothing moves when it lands. */
   width?: CSSProperties['inlineSize']
   height?: CSSProperties['blockSize']
-  className?: string
 }
 
 /**
@@ -25,15 +24,11 @@ export function Skeleton({
   tone = 'surface',
   width,
   height,
-  className,
 }: SkeletonProps) {
-  const classes = ['skeleton', `skeleton-${shape}`, `skeleton-${tone}`]
-  if (className) classes.push(className)
-
   return (
     <span
       aria-hidden="true"
-      className={classes.join(' ')}
+      className={`skeleton skeleton-${shape} skeleton-${tone}`}
       style={{ inlineSize: width, blockSize: height }}
     />
   )

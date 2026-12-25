@@ -11,7 +11,6 @@ interface TextLinkBaseProps {
   variant?: TextLinkVariant
   /** Standalone only. Pass an `<Icon />`, e.g. `<Icon name="add" />`. */
   icon?: ReactNode
-  iconPosition?: 'start' | 'end'
   disabled?: boolean
   className?: string
 }
@@ -27,6 +26,7 @@ type TextLinkAnchorProps = TextLinkBaseProps &
   Omit<ComponentProps<'a'>, keyof TextLinkBaseProps> & {
     href: string
     to?: never
+    disabled?: never
   }
 
 /** Button element, for in-page actions that must read as a link. Prefer a
@@ -45,7 +45,6 @@ export function TextLink(props: TextLinkProps) {
     children,
     variant = 'standalone',
     icon,
-    iconPosition = 'start',
     disabled = false,
     className,
     ...rest
@@ -56,9 +55,8 @@ export function TextLink(props: TextLinkProps) {
   const content =
     variant === 'standalone' && icon ? (
       <>
-        {iconPosition === 'start' && icon}
+        {icon}
         {children}
-        {iconPosition === 'end' && icon}
       </>
     ) : (
       children
@@ -77,18 +75,8 @@ export function TextLink(props: TextLinkProps) {
   }
 
   if ('href' in rest && rest.href !== undefined) {
-    const { href, ...anchorRest } = rest as TextLinkAnchorProps
     return (
-      <a
-        {...anchorRest}
-        className={classes}
-        href={disabled ? undefined : href}
-        role={disabled ? 'link' : undefined}
-        aria-disabled={disabled || undefined}
-        onClick={
-          disabled ? (event) => event.preventDefault() : anchorRest.onClick
-        }
-      >
+      <a {...rest} className={classes}>
         {content}
       </a>
     )

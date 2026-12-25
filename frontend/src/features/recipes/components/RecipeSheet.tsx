@@ -13,16 +13,14 @@ import { RecipeForm } from './RecipeForm'
 
 interface RecipeSheetProps {
   isSaving: boolean
-  /** The recipe to edit. Leave it out to add new ones. */
-  recipe?: Recipe
+  recipe: Recipe
   onSave: (recipe: RecipeInput) => Promise<void>
-  /** Offered when editing. Resolves false when the recipe was not deleted. */
-  onDelete?: () => Promise<boolean>
+  /** Resolves false when the recipe was not deleted. */
+  onDelete: () => Promise<boolean>
   onClose: () => void
 }
 
-/** The recipe form in a sheet. After adding it stays open for the next one;
- *  after editing it closes. */
+/** Edits a recipe in a sheet, which closes once saved. */
 export function RecipeSheet({
   isSaving,
   recipe,
@@ -33,7 +31,7 @@ export function RecipeSheet({
   const { t } = useI18n()
   const form = useRecipeForm(async (input) => {
     await onSave(input)
-    if (recipe) onClose()
+    onClose()
   }, recipe)
   const [confirmingDiscard, setConfirmingDiscard] = useState(false)
   const [deleteState, setDeleteState] = useState<
@@ -42,7 +40,7 @@ export function RecipeSheet({
   const isDeleting = deleteState === 'deleting'
 
   async function confirmDelete() {
-    if (!onDelete || isDeleting) return
+    if (isDeleting) return
     setDeleteState('deleting')
     if (await onDelete()) onClose()
     else setDeleteState('failed')
@@ -57,21 +55,19 @@ export function RecipeSheet({
   return (
     <>
       <Sheet
-        title={t(recipe ? 'recipeForm.editTitle' : 'preferences.newRecipe')}
+        title={t('recipeForm.editTitle')}
         dismissDisabled={isSaving || isDeleting}
         onDismiss={requestClose}
         actions={
           <>
-            {recipe && onDelete && (
-              <Button
-                disabled={isSaving || isDeleting}
-                leadingIcon="remove"
-                onClick={() => setDeleteState('confirming')}
-                variant="ghost"
-              >
-                {t('recipeForm.delete')}
-              </Button>
-            )}
+            <Button
+              disabled={isSaving || isDeleting}
+              leadingIcon="remove"
+              onClick={() => setDeleteState('confirming')}
+              variant="ghost"
+            >
+              {t('recipeForm.delete')}
+            </Button>
             <DismissButton disabled={isSaving || isDeleting} variant="ghost">
               {t(form.isDirty ? 'common.cancel' : 'common.close')}
             </DismissButton>
@@ -80,7 +76,7 @@ export function RecipeSheet({
       >
         <RecipeForm form={form} isSaving={isSaving} />
       </Sheet>
-      {recipe && deleteState !== 'closed' && (
+      {deleteState !== 'closed' && (
         <Dialog
           tone="destructive"
           title={t('recipeForm.deleteTitle', { name: recipe.name })}

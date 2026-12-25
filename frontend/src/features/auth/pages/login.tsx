@@ -1,5 +1,5 @@
+import type { SubmitEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import type { ComponentProps } from 'react'
 import { useState } from 'react'
 import {
   Banner,
@@ -21,10 +21,6 @@ import { GoogleSignIn } from '#/features/auth/components/GoogleSignIn'
 import { PasswordInput } from '#/features/auth/components/PasswordInput'
 import { pathAfterSignIn } from '#/features/onboarding/path-after-sign-in'
 
-type FormSubmitEvent = Parameters<
-  NonNullable<ComponentProps<'form'>['onSubmit']>
->[0]
-
 export function LoginPage({
   googleEnabled,
   googleError,
@@ -42,7 +38,7 @@ export function LoginPage({
   } | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  async function handleSubmit(event: FormSubmitEvent) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault()
     setError(null)
     setIsSubmitting(true)

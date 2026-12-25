@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  Banner,
-  Button,
-  Card,
-  EmptyState,
-  PageHeader,
-  useToast,
-} from '#/components/primitives'
+import { Banner, Card, PageHeader, useToast } from '#/components/primitives'
+import { PageError } from '#/app/layout/PageError'
 import { useI18n } from '#/shared/i18n'
 import { HouseholdDetails } from '../components/HouseholdDetails'
 import { HouseholdNameForm } from '../components/HouseholdNameForm'
@@ -56,23 +50,7 @@ export function HouseholdPage({ userId }: { userId: string }) {
 
   if (!household) {
     if (!loadFailed) return <HouseholdPending />
-    return (
-      <main id="main">
-        <EmptyState
-          variant="page"
-          headingLevel={1}
-          title={t('error.title')}
-          role="alert"
-          action={
-            <Button variant="brand" size="lg" onClick={reload}>
-              {t('error.retry')}
-            </Button>
-          }
-        >
-          <p>{t('error.body')}</p>
-        </EmptyState>
-      </main>
-    )
+    return <PageError onRetry={reload} />
   }
 
   return (

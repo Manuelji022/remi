@@ -26,8 +26,7 @@
     block-size: var(--size-icon-xl);
   }
 
-  h1,
-  .panel-header h2 {
+  h1 {
     font-size: var(--text-large-title);
     line-height: var(--leading-large-title);
     letter-spacing: var(--tracking-title);
@@ -39,13 +38,6 @@
     font-size: var(--text-title);
     line-height: var(--leading-title);
     letter-spacing: var(--tracking-title);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  h4,
-  .day-name {
-    font-size: var(--text-headline);
-    line-height: var(--leading-headline);
     font-weight: var(--font-weight-semibold);
   }
 
@@ -74,9 +66,7 @@
     transform: none;
   }
 
-  .recipe-ingredient-row input[inputmode='decimal'],
-  .planner-week-pill,
-  .panel-ingredient-chip {
+  .planner-week-pill {
     font-variant-numeric: tabular-nums;
   }
 }

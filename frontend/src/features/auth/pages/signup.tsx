@@ -1,5 +1,5 @@
+import type { SubmitEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import type { ComponentProps } from 'react'
 import { useState } from 'react'
 import { Banner, Button, Field, Input } from '#/components/primitives'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
@@ -13,9 +13,6 @@ import { AuthLayout } from '#/features/auth/components/AuthLayout'
 import { GoogleSignIn } from '#/features/auth/components/GoogleSignIn'
 import { PasswordInput } from '#/features/auth/components/PasswordInput'
 
-type FormSubmitEvent = Parameters<
-  NonNullable<ComponentProps<'form'>['onSubmit']>
->[0]
 const MIN_PASSWORD_LENGTH = 8
 
 export function SignupPage({
@@ -41,7 +38,7 @@ export function SignupPage({
       ? t('auth.passwordTooShort', { count: missing })
       : undefined
 
-  async function handleSubmit(event: FormSubmitEvent) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault()
     setError(null)
     setIsSubmitting(true)
