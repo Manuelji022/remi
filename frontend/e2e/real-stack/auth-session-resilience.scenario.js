@@ -30,7 +30,9 @@ export default async function scenario({
   assert(sessionCookie)
   const sessionPattern = '**/api/auth/get-session*'
   const refresh = () => evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); true")
-  const hidden = async () => assert.equal(await evaluate("!!document.querySelector('.planner-shell, .onboarding-main')"), false)
+  // The loading placeholders share these classes but hold an inert frame.
+  const privateContent = '.planner-shell:not(:has(> [inert])), .onboarding-main:not([inert] ~ .onboarding-main)'
+  const hidden = async () => assert.equal(await evaluate(`!!document.querySelector('${privateContent}')`), false)
   const settleRender = () => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))')
   const observeSession = () => evaluate(`(async () => {
     const {authClient} = await import('/src/features/auth/auth-client.ts');
@@ -101,7 +103,7 @@ export default async function scenario({
     await evaluate(`(() => {
       window.resiliencePrivateRendered = false;
       window.resiliencePrivateObserver = new MutationObserver(() => {
-        if (document.querySelector('.planner-shell, .onboarding-main')) window.resiliencePrivateRendered = true;
+        if (document.querySelector('${privateContent}')) window.resiliencePrivateRendered = true;
       });
       window.resiliencePrivateObserver.observe(document.body, {childList:true, subtree:true});
       return true;

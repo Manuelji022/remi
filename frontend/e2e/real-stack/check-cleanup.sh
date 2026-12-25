@@ -9,8 +9,8 @@ test_dir="$(mktemp -d)"
 runner=''
 trap 'if [[ -n "$runner" ]]; then kill -TERM "$runner" 2>/dev/null || true; fi; rm -rf "$test_dir"' EXIT
 cat > "$test_dir/check.scenario.js" <<SCENARIO
-export default async ({ accounting, emit }) => {
-  await accounting(); emit('cleanup-check ready')
+export default async ({ emit }) => {
+  emit('cleanup-check ready')
   if ('$mode' === 'failure') throw new Error('intentional cleanup assertion failure')
   await new Promise(() => setInterval(() => {}, 1000))
 }
@@ -40,10 +40,11 @@ metadata="$(grep '^RUNNER ' "$test_dir/log")"
 container="$(sed -E 's/.*container=([^ ]+).*/\1/' <<< "$metadata")"
 port="$(sed -E 's/.*serverPort=([^ ]+).*/\1/' <<< "$metadata")"
 app_temp="$(sed -E 's/.*temp=([^ ]+).*/\1/' <<< "$metadata")"
-! docker ps -a --format '{{.Names}}' | grep -Fxq -- "$container"
-! curl --silent --max-time 2 "http://127.0.0.1:$port" >/dev/null
-[[ ! -d "$app_temp" ]]
-! pgrep -f "$app_temp"
+# `!` commands never trip `set -e`, so each check exits by itself.
+if docker ps -a --format '{{.Names}}' | grep -Fxq -- "$container"; then echo 'FAIL container left'; exit 1; fi
+if curl --silent --max-time 2 "http://127.0.0.1:$port" >/dev/null; then echo 'FAIL server port open'; exit 1; fi
+if [[ -d "$app_temp" ]]; then echo 'FAIL temp directory left'; exit 1; fi
+if pgrep -f "$app_temp"; then echo 'FAIL processes left'; exit 1; fi
 mkdir -p "$(dirname "$artifact")"
 printf '{"mode":"%s","exit":%s,"seconds":%s,"containerRemoved":true,"serverPortClosed":true,"tempRemoved":true,"descendantsStopped":true}\n' "$mode" "$result" "$((SECONDS-started))" > "$artifact"
 printf 'PASS %s cleanup: exit %s, container removed, port %s closed, temp/descendants gone (%ss); %s\n' "$mode" "$result" "$port" "$((SECONDS-started))" "$artifact"

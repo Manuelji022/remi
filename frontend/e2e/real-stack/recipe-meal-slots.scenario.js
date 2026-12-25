@@ -1,12 +1,13 @@
 export default async function scenario({ assert, browser, click, evaluate, open, saved, wait, emit, artifact }) {
   const readyButton = (label) =>
     `[...document.querySelectorAll('button')].some(button => button.textContent.trim() === ${JSON.stringify(label)} && !button.disabled)`
-  const recipeList = `document.querySelector('aside')?.innerText ?? ''`
+  const recipeList = `(document.querySelector('aside')?.innerText ?? '')`
   await open('ok', 'Plan week')
   // Recipes are managed on the onboarding recipe step, opened from the header.
   await click('Add recipes')
   await browser(['wait', '--text', 'What do you cook at home?'])
   const nameInput = 'input[name=recipeName]'
+  const settled = `document.querySelector('dialog[open]') !== null && document.getAnimations().every(a => a.playState === 'finished')`
   const mealInput = (meal) => `input[type="checkbox"][value="${meal}"]`
   await wait(`document.querySelector('${mealInput('dinner')}')?.checked && !document.querySelector('${mealInput('lunch')}')?.checked`)
   await browser(['fill', nameInput, 'Shared recipe'])
@@ -20,7 +21,10 @@ export default async function scenario({ assert, browser, click, evaluate, open,
   emit('Saving one new recipe keeps both meal choices')
   for (const meal of ['lunch', 'dinner']) {
     await click(`Edit Synthetic ${meal}`)
+    // A click aimed while the sheet is still sliding in misses its button.
+    await wait(settled)
     await click('Delete recipe')
+    await wait(settled)
     await click('Delete')
     await wait(`!document.querySelector('dialog[open]') && !${recipeList}.includes('Synthetic ${meal}')`)
   }
