@@ -47,7 +47,6 @@ export default async function scenario({ assert, browser, click, evaluate, wait,
       return true
     })()`)
     await press('.planner-ai-preview-actions', 'Generate another')
-    await press('dialog[open]', 'Generate another')
     await wait(`!!${textButton('.planner-page', 'Review schedule and retry')}`)
     await evaluate('window.fetch = window.realFetch; true')
     await press('.planner-page', 'Review schedule and retry')
