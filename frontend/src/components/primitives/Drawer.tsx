@@ -5,7 +5,6 @@ import {
   useEffect,
   useId,
   useRef,
-  useState,
   useSyncExternalStore,
 } from 'react'
 import { useI18n } from '#/shared/i18n'
@@ -45,15 +44,6 @@ function useIsDrawerWidth() {
  *  holds (inputs, ticks) stays, scroll position and focus start over. */
 export function Drawer(props: DrawerProps) {
   const { closeLabel, ...sheetProps } = props
-  // Read once, as it opens: a surface mounted by a resize would find the focus
-  // inside the one it replaces.
-  const [opener] = useState(() =>
-    typeof document !== 'undefined' &&
-    document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null,
-  )
-  sheetProps.returnFocusTo ??= opener
   return useIsDrawerWidth() ? (
     <DrawerSurface {...sheetProps} closeLabel={closeLabel} />
   ) : (

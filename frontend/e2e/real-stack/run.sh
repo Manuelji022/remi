@@ -90,7 +90,7 @@ export BETTER_AUTH_URL="$app_origin"
 if [[ "${REAL_STACK_AUTH_URL_WITH_PATH:-0}" == 1 ]]; then
   export BETTER_AUTH_URL="$app_origin/api/auth/"
 fi
-if [[ "$(basename "$scenario")" == @(auth-sign-in|household-join-ui).scenario.js ]]; then
+if [[ "$(basename "$scenario")" == @(auth-sign-in|household-join-ui|ui-recovery).scenario.js ]]; then
   # Exercise OAuth initiation and cancellation without contacting Google.
   export GOOGLE_CLIENT_ID=synthetic-client.apps.googleusercontent.com GOOGLE_CLIENT_SECRET=synthetic-client-secret
 fi
