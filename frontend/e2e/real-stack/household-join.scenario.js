@@ -141,7 +141,8 @@ export default async function scenario(helpers) {
     await sql`delete from "user" where id like 'filler-%'`
     emit('a full household refuses an accept and nothing changes')
 
-    // Accept
+    // Accept, with a second invitation to the same address still open
+    await sql`insert into invitation select (jsonb_populate_record(i, '{"id":"twin"}')).* from invitation i where id = ${atLimit.id}`
     await selectUser(b)
     const race = await evaluate(`(async () => {
       const { acceptHouseholdInvitation } = await import('/src/features/household/functions.ts')
@@ -150,6 +151,7 @@ export default async function scenario(helpers) {
     })()`)
     assert.deepEqual(race.map((r) => r.error).filter(Boolean), ['invitation_closed'])
     const joined = race.find((r) => r.value).value
+    assert.equal(await statusOf('twin'), 'canceled')
     assert.equal(joined.id, householdA.id)
     assert.equal(joined.role, 'member')
     assert.deepEqual(joined.members.map((m) => [m.userId, m.role]), [[userId, 'owner'], [b, 'member']])

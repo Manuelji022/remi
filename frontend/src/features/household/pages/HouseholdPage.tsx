@@ -31,13 +31,13 @@ export function HouseholdPage({ userId }: { userId: string }) {
   const toast = useToast()
   const mainRef = useRef<HTMLElement>(null)
   const [hasLeft, setHasLeft] = useState(false)
-  const [createAttempt, setCreateAttempt] = useState<
-    'none' | 'sent' | 'created'
-  >('none')
+  const [triedCreate, setTriedCreate] = useState(false)
+  // The name it was created with: renaming it later creates nothing.
+  const [createdName, setCreatedName] = useState<string>()
 
   async function handleCreate(name: string) {
-    setCreateAttempt('sent')
-    if (await create(name)) setCreateAttempt('created')
+    setTriedCreate(true)
+    if (await create(name)) setCreatedName(name.trim())
   }
 
   // The leave button had the focus and is gone, with the whole household view.
@@ -89,9 +89,7 @@ export function HouseholdPage({ userId }: { userId: string }) {
       )}
       {/* Mounted before it has text, so the text is announced. */}
       <p className="household-hidden-text" role="status">
-        {createAttempt === 'created'
-          ? t('household.created', { name: household.name })
-          : ''}
+        {createdName ? t('household.created', { name: createdName }) : ''}
       </p>
       {household.kind === 'household' ? (
         <HouseholdDetails
@@ -99,7 +97,7 @@ export function HouseholdPage({ userId }: { userId: string }) {
           key={household.id}
           household={household}
           userId={userId}
-          takeFocus={createAttempt !== 'none'}
+          takeFocus={triedCreate}
           onRename={(name) => rename(household.id, name)}
           onCancelRename={clearSaveError}
           onLeave={() => handleLeave(household)}

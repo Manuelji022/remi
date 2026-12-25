@@ -257,6 +257,10 @@ export default async function scenario({
     await click('Save name')
     await heading('Casa Nueva')
     assert.equal(await focused(), 'Rename household')
+    assert.equal(
+      await evaluate("document.querySelector('main [role=status]').textContent"),
+      'Casa Martínez was created.',
+    )
     emit('rename keeps focus, reports a failed save without losing the input, then saves')
 
     await browser(['reload'])
