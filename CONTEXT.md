@@ -5,7 +5,7 @@ This context covers the language used to describe the weekly meal-planning produ
 ## Language
 
 **Household**:
-The membership group for a Remi user, represented by a Better Auth organization. A Household can be personal or shared and can have up to eight members.
+The membership group for a Remi user, stored in the `organization` and `member` tables. A Household can be personal or shared and can have up to eight members.
 
 **Personal Household**:
 The Household Remi provides by default, named for its sole member, who owns it.
