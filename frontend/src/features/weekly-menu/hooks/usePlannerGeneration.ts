@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { listRecipes } from '#/features/recipes/functions'
 import type { MealSlot, Recipe } from '#/features/recipes/recipe'
 import type { Day } from '#/features/weekly-menu/constants'
@@ -49,6 +49,10 @@ export function usePlannerGeneration({
   const [missingRecipeSlots, setMissingRecipeSlots] = useState<MealSlot[]>([])
   const [showGenerateAnother, setShowGenerateAnother] = useState(false)
   const precheckPendingRef = useRef(false)
+  const aiStateRef = useRef(aiGeneration.state)
+  useLayoutEffect(() => {
+    aiStateRef.current = aiGeneration.state
+  }, [aiGeneration.state])
   const generateAnotherOpenerRef = useRef<HTMLElement | null>(null)
   const scheduleOpenerRef = useRef<HTMLElement | null>(null)
   const scheduleHeaderButtonRef = useRef<HTMLButtonElement | null>(null)
@@ -141,10 +145,13 @@ export function usePlannerGeneration({
   async function confirmGenerationSchedule() {
     if (aiGeneration.state.phase !== 'confirming' || precheckPendingRef.current)
       return
-    const { targetWeekStart, draft } = aiGeneration.state
+    const confirmation = aiGeneration.state
+    const { targetWeekStart, draft } = confirmation
     precheckPendingRef.current = true
     try {
       const catalog = await loadCatalog()
+      // Cancelled or changed while the recipes were being read.
+      if (aiStateRef.current !== confirmation) return
       if (catalog) {
         const needed = homePlannedSlotTypes(
           applySchedule(emptyMenu(targetWeekStart), draft),
