@@ -30,7 +30,8 @@ export default async function scenario({
   }
   const get = () => read(invoke('household', 'getHousehold'))
   const create = (name) => invoke('household', 'createHousehold', { name })
-  const rename = (name) => invoke('household', 'renameHousehold', { name })
+  const rename = async (name) =>
+    invoke('household', 'renameHousehold', { name, householdId: (await get()).id })
   const recipeNames = async () =>
     (await read(invoke('recipes', 'listRecipes'))).map((recipe) => recipe.name).sort()
   // The rejection must be about the name, not any other failure.

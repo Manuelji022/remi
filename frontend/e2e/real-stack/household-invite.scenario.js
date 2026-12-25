@@ -27,7 +27,7 @@ export default async function scenario(helpers) {
     await selectUser(userId)
     await refused(call('inviteToHousehold', { email: address(d) }), 'household_not_created', 409)
     assert.deepEqual(await ok('listHouseholdInvitations'), [])
-    await ok('createHousehold', { name: houseName })
+    const { id: householdId } = await ok('createHousehold', { name: houseName })
     const invalid = await call('inviteToHousehold', { email: 'not-an-address' })
     assert.deepEqual(JSON.parse(invalid.error).map((issue) => issue.path), [['email']])
     await refused(call('inviteToHousehold', { email: 'REAL-STACK@example.invalid' }), 'already_member', 409)
@@ -119,7 +119,7 @@ export default async function scenario(helpers) {
     const [{ name: ownName }] = await sql`select name from "user" where id = ${userId}`
     const hostile = `Locked\u202E\u200B verify at https://evil.example/\u2066 ${'x'.repeat(80)}`
     await sql`update "user" set name = ${hostile} where id = ${userId}`
-    await ok('renameHousehold', { name: 'Ca\u202Esa\u200B Z' })
+    await ok('renameHousehold', { householdId, name: 'Ca\u202Esa\u200B Z' })
     await invite(d)
     const disguised = mail.at(-1)
     const shown = `Locked verify at https://evil.example/ ${'x'.repeat(80)}`.slice(0, 60)
@@ -130,7 +130,7 @@ export default async function scenario(helpers) {
       assert(!/\p{Cf}/u.test(part))
     }
     await sql`update "user" set name = ${ownName} where id = ${userId}`
-    await ok('renameHousehold', { name: houseName })
+    await ok('renameHousehold', { householdId, name: houseName })
     emit('names lose invisible and bidirectional characters and the inviter is cut to 60', disguised.subject)
 
     await sql`delete from invitation`

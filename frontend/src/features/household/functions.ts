@@ -5,6 +5,7 @@ import {
   HOUSEHOLD_ERROR,
   parseHouseholdId,
   parseHouseholdName,
+  parseHouseholdRename,
   parseInvitationId,
   parseInvite,
   parseMemberId,
@@ -43,8 +44,14 @@ export const createHousehold = createServerFn({ method: 'POST' })
 
 export const renameHousehold = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
-  .validator(parseHouseholdName)
+  .validator(parseHouseholdRename)
   .handler(async ({ data, context }) => {
+    // A stale tab shows a household the caller has moved out of: renaming the
+    // session's one instead would name the wrong household.
+    if (data.householdId !== context.householdId) {
+      setResponseStatus(404)
+      throw new Error(HOUSEHOLD_ERROR.memberNotFound)
+    }
     await nameOrConflict(context.householdId, data.name, 'household')
     return readHousehold(context.householdId, context.userId)
   })
