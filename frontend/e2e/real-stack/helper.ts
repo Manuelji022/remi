@@ -90,6 +90,12 @@ try {
             process.env.REAL_STACK_BROWSER!,
             '--init-script',
             new URL('./observe-generation.init.js', import.meta.url).pathname,
+            ...(process.env.REMI_ANALYTICS_TEST_LOG
+              ? [
+                  '--init-script',
+                  new URL('./analytics.init.js', import.meta.url).pathname,
+                ]
+              : []),
             '--json',
             ...args,
           ],

@@ -4,6 +4,7 @@ import { RecipeSheet } from '#/features/recipes/components/RecipeSheet'
 import { useRecipeForm } from '#/features/recipes/hooks/useRecipeForm'
 import type { Recipe, RecipeInput } from '#/features/recipes/recipe'
 import { useI18n } from '#/shared/i18n'
+import { captureBrowserEvent } from '#/shared/analytics/browser'
 import { RecipePanel } from './RecipePanel'
 
 interface AddRecipesStepProps {
@@ -49,7 +50,10 @@ export function AddRecipesStep({
       <RecipePanel
         justAddedId={newest?.name === form.saved?.name ? newest?.id : undefined}
         onContinue={onContinue}
-        onEdit={setEditing}
+        onEdit={(recipe) => {
+          setEditing(recipe)
+          captureBrowserEvent('recipe_viewed')
+        }}
         recipes={recipes}
       />
       {editing && (

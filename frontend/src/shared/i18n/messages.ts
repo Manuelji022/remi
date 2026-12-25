@@ -130,6 +130,13 @@ export const messages = {
       'Your password has been reset. You can now log in with your new password.',
     'auth.alreadyHaveAccount': 'Already have an account?',
     'footer.navLabel': 'Footer',
+    'analytics.settings': 'Analytics settings',
+    'analytics.title': 'Optional analytics',
+    'analytics.description':
+      'Help us improve Remi by sharing how you use it with PostHog in the EU. If you sign in, we link this activity to your account ID. Remi works the same if you decline. You can change your choice here anytime.',
+    'analytics.privacy': 'Privacy and cookies',
+    'analytics.allow': 'Allow analytics',
+    'analytics.decline': 'Decline analytics',
     'footer.legal': '© {year} Remi · One less thing to think about.',
     'footer.legalCompact':
       '© {year} Remi · Good food, one less thing to think about.',
@@ -822,6 +829,13 @@ export const messages = {
       'Tu contraseña se ha restablecido. Ya puedes iniciar sesión con tu nueva contraseña.',
     'auth.alreadyHaveAccount': '¿Ya tienes cuenta?',
     'footer.navLabel': 'Pie de página',
+    'analytics.settings': 'Preferencias de analítica',
+    'analytics.title': 'Analítica opcional',
+    'analytics.description':
+      'Ayúdanos a mejorar Remi compartiendo cómo lo usas con PostHog en la UE. Si inicias sesión, vinculamos esta actividad con el identificador de tu cuenta. Remi funciona igual si no aceptas. Puedes cambiar tu elección aquí en cualquier momento.',
+    'analytics.privacy': 'Privacidad y cookies',
+    'analytics.allow': 'Aceptar analítica',
+    'analytics.decline': 'Rechazar analítica',
     'footer.legal': '© {year} Remi · Una cosa menos en la que pensar.',
     'footer.legalCompact':
       '© {year} Remi · Buena comida, una cosa menos en la que pensar.',

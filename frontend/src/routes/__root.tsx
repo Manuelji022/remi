@@ -10,6 +10,7 @@ import { NotFound } from '#/app/layout/NotFound'
 import { RouteError } from '#/app/layout/RouteError'
 import { ToastProvider } from '#/components/primitives'
 import { getSessionHint } from '#/features/auth/session-hint'
+import { AnalyticsControls } from '#/shared/analytics/AnalyticsControls'
 import { I18nProvider, getLocaleFromPathname, useI18n } from '#/shared/i18n'
 
 import appCss from '../app/styles.css?url'
@@ -36,6 +37,10 @@ export const Route = createRootRoute({
         name: 'viewport',
         content:
           'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content',
+      },
+      {
+        name: 'referrer',
+        content: 'same-origin',
       },
       {
         name: 'color-scheme',
@@ -94,6 +99,7 @@ function SkipLink() {
 function RootDocument({ children }: { children: React.ReactNode }) {
   const location = useLocation()
   const locale = getLocaleFromPathname(location.pathname)
+  const { analytics } = Route.useLoaderData()
 
   return (
     <html lang={locale} suppressHydrationWarning>
@@ -106,7 +112,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <SkipLink />
             <Header />
             {children}
-            <Footer />
+            <Footer>{analytics && <AnalyticsControls {...analytics} />}</Footer>
           </ToastProvider>
         </I18nProvider>
         <Scripts />

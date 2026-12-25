@@ -35,15 +35,17 @@ export async function loadMenuWeekForHousehold(
 export async function saveMenuWeekForHousehold(
   householdId: string,
   input: CalendarWeekMenu,
-): Promise<LoadedMenuWeek> {
+  checkForUpdate = false,
+): Promise<LoadedMenuWeek & { changedExistingMenu: boolean }> {
   const menu = parseCalendarWeek(input)
   await assertPlacedRecipes(householdId, menu)
 
-  await db.transaction(async (tx) => {
+  const changedExistingMenu = await db.transaction(async (tx) => {
+    const candidateId = crypto.randomUUID()
     const saved = await tx
       .insert(weeklyMenu)
       .values({
-        id: crypto.randomUUID(),
+        id: candidateId,
         organizationId: householdId,
         weekStart: menu.weekStart,
       })
@@ -56,14 +58,21 @@ export async function saveMenuWeekForHousehold(
     const weeklyMenuId = saved[0]?.id
     if (!weeklyMenuId) throw new Error('Week did not save')
 
-    await tx
-      .delete(weeklyMenuDay)
-      .where(
-        and(
-          eq(weeklyMenuDay.weeklyMenuId, weeklyMenuId),
-          eq(weeklyMenuDay.organizationId, householdId),
-        ),
-      )
+    const weekDays = and(
+      eq(weeklyMenuDay.weeklyMenuId, weeklyMenuId),
+      eq(weeklyMenuDay.organizationId, householdId),
+    )
+    const deleteDays = tx.delete(weeklyMenuDay).where(weekDays)
+    const previous =
+      checkForUpdate && weeklyMenuId !== candidateId
+        ? await deleteDays.returning({
+            day: weeklyMenuDay.day,
+            context: weeklyMenuDay.context,
+            scope: weeklyMenuDay.scope,
+            lunchRecipeId: weeklyMenuDay.lunchRecipeId,
+            dinnerRecipeId: weeklyMenuDay.dinnerRecipeId,
+          })
+        : (await deleteDays, null)
 
     await tx
       .insert(weeklyMenuDay)
@@ -72,9 +81,28 @@ export async function saveMenuWeekForHousehold(
           dayRow(weeklyMenuId, householdId, day, menu.days[day]),
         ),
       )
+
+    return Boolean(
+      previous &&
+      (previous.length !== DAYS.length ||
+        previous.some((row) => {
+          const day = DAYS.find((entry) => entry === row.day)
+          if (!day) return true
+          const after = menu.days[day]
+          return (
+            row.context !== after.context ||
+            row.scope !== after.scope ||
+            row.lunchRecipeId !== after.lunchRecipeId ||
+            row.dinnerRecipeId !== after.dinnerRecipeId
+          )
+        })),
+    )
   })
 
-  return loadMenuWeekForHousehold(householdId, menu.weekStart)
+  return {
+    ...(await loadMenuWeekForHousehold(householdId, menu.weekStart)),
+    changedExistingMenu,
+  }
 }
 
 async function readMenu(

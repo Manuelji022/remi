@@ -127,6 +127,7 @@ export function usePlannerWeek({
       menu: CalendarWeekMenu,
       kind: PlannerAction['kind'],
       recipes?: Recipe[],
+      generationId?: string,
     ) => {
       const identity = identityRef.current
       if (!identity.userId || !identity.enabled) return false
@@ -164,7 +165,9 @@ export function usePlannerWeek({
       })
       try {
         if (canStillSave && !(await canStillSave())) return false
-        const week = await saveWeeklyMenu({ data: menu })
+        const week = await saveWeeklyMenu({
+          data: generationId ? { ...menu, generationId } : menu,
+        })
         // A completed write remains successful even if its view was invalidated.
         if (!matches()) return true
         setData((current) => {
@@ -200,8 +203,8 @@ export function usePlannerWeek({
     [canStillSave],
   )
   const acceptPreview = useCallback(
-    (menu: CalendarWeekMenu, recipes: Recipe[]) =>
-      persist(menu, 'accept', recipes),
+    (menu: CalendarWeekMenu, recipes: Recipe[], generationId?: string) =>
+      persist(menu, 'accept', recipes, generationId),
     [persist],
   )
   const dataForView =

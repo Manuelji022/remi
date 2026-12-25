@@ -12,7 +12,10 @@ const config = defineConfig({
   },
   plugins: [
     devtools(),
-    nitro({ rollupConfig: { external: [/^@sentry\//] } }),
+    nitro({
+      plugins: ['./src/shared/analytics/nitro-plugin.ts'],
+      rollupConfig: { external: [/^@sentry\//] },
+    }),
     tanstackStart(),
     viteReact(),
   ],

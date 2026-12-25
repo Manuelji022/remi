@@ -94,6 +94,13 @@ if [[ "$(basename "$scenario")" == @(auth-sign-in|household-join-ui).scenario.js
   # Exercise OAuth initiation and cancellation without contacting Google.
   export GOOGLE_CLIENT_ID=synthetic-client.apps.googleusercontent.com GOOGLE_CLIENT_SECRET=synthetic-client-secret
 fi
+if [[ "$(basename "$scenario")" == analytics.scenario.js ]]; then
+  REAL_STACK_SERVER=build
+  export POSTHOG_PROJECT_TOKEN=phc_remi_synthetic POSTHOG_APP_ORIGIN="$app_origin"
+  export POSTHOG_PRIVACY_POLICY_URL=https://example.invalid/privacy
+  export REMI_ANALYTICS_TEST_LOG="$tmp/posthog.jsonl"
+  touch "$REMI_ANALYTICS_TEST_LOG"
+fi
 if [[ "$(basename "$scenario")" == household-@(invite|join)*.scenario.js ]]; then
   # The Resend SDK posts to a capture server that the scenario runs on this port.
   mail_port="$(node --input-type=module -e 'import net from "node:net"; const s=net.createServer(); s.listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')"

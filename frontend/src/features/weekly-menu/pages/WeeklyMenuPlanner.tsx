@@ -10,6 +10,7 @@ import {
   useCheckedIngredients,
 } from '../components/ShoppingDrawer'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
+import { captureBrowserEvent } from '#/shared/analytics/browser'
 import { InvitationBanner } from '#/features/household/components/InvitationBanner'
 import { useHouseholdWatch } from '#/features/household/hooks/useHouseholdWatch'
 import { useAiMenuGeneration } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
@@ -180,7 +181,11 @@ function Planner({
           isGenerating={isGenerating}
           isPreparingSchedule={aiGeneration.isPreparing}
           onNavigate={handleWeekNavigation}
-          onOpenShopping={() => setIsShoppingOpen(true)}
+          onOpenShopping={() => {
+            if (isShoppingOpen) return
+            setIsShoppingOpen(true)
+            captureBrowserEvent('shopping_list_viewed')
+          }}
           onAddRecipes={openOnboardingRecipes}
           onGenerateMenu={generation.handleGenerateMenu}
           onGenerateButtonRef={(button) => {

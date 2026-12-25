@@ -1,5 +1,6 @@
 import { useToast } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
+import { captureBrowserEvent } from '#/shared/analytics/browser'
 import type { MealSlot } from '#/features/recipes/recipe'
 import type { Day } from '#/features/weekly-menu/constants'
 import type { useAiMenuGeneration } from '#/features/weekly-menu/hooks/useAiMenuGeneration'
@@ -50,7 +51,7 @@ export function usePlannerActions({
     )
       return
     const accepted = await aiGeneration.accept((menu) =>
-      plannerWeek.acceptPreview(menu, catalog.recipes),
+      plannerWeek.acceptPreview(menu, catalog.recipes, current.generationId),
     )
     if (accepted) {
       toast({ message: t('planner.menuSaved'), tone: 'success' })
@@ -72,7 +73,12 @@ export function usePlannerActions({
       })
     )
       return
+    const plan = currentPreview?.menu.days[day]
+    const previous =
+      slot === 'lunch' ? plan?.lunchRecipeId : plan?.dinnerRecipeId
     aiGeneration.updateRecipe(day, slot, recipeId, readyData?.recipes ?? [])
+    if (previous && recipeId && previous !== recipeId)
+      captureBrowserEvent('recipe_replaced')
   }
 
   return {

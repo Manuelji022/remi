@@ -26,6 +26,7 @@ const MAX_VARIANT = 999
 
 export type AiPreview = {
   userId: string
+  generationId?: string
   weekStart: string
   /** The server result as generated; manual recipe edits never change it. */
   generatedMenu: CalendarWeekMenu
@@ -437,6 +438,7 @@ export function useAiMenuGeneration({
         }
         const generated: AiPreview = {
           userId: requester,
+          generationId: result.generationId,
           weekStart: target,
           menu: result.menu,
           generatedMenu: result.menu,

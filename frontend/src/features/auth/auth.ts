@@ -14,6 +14,7 @@ import {
 } from '#/features/auth/email-locale'
 import { ensurePersonalHousehold } from '#/features/household/store'
 import { localeSchema } from '#/shared/i18n/messages'
+import { analyticsEventId, captureServerEvent } from '#/shared/analytics/server'
 
 const baseURL = process.env.BETTER_AUTH_URL
 const appName = 'Remi'
@@ -100,9 +101,10 @@ export const auth = betterAuth({
             },
           }
         },
-        async after(user) {
+        async after(user, ctx) {
           // Better Auth calls this after commit, so interruption can leave a user without membership.
           await ensurePersonalHousehold(user.id, user.name)
+          captureServerEvent(ctx?.request, user.id, { event: 'user_signed_up' })
         },
       },
     },
@@ -136,6 +138,30 @@ export const auth = betterAuth({
         },
       },
     }),
+    {
+      id: 'remi-login-analytics',
+      hooks: {
+        after: [
+          {
+            // Run after the 2FA plugin, which clears the provisional password session.
+            matcher: ({ path }) =>
+              path === '/sign-in/email' ||
+              path === '/two-factor/verify-otp' ||
+              path === '/callback/:id',
+            handler: createAuthMiddleware(async (ctx) => {
+              const session = ctx.context.newSession
+              if (!session) return
+              captureServerEvent(
+                ctx.request,
+                session.user.id,
+                { event: 'user_logged_in' },
+                analyticsEventId('user_logged_in', session.session.id),
+              )
+            }),
+          },
+        ],
+      },
+    },
     organization({
       allowUserToCreateOrganization: false,
       disableOrganizationDeletion: true,
