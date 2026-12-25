@@ -9,7 +9,7 @@ import {
   readStoredMealSlots,
   RecipeInputError,
 } from './recipe'
-import type { Recipe, RecipeInput } from './recipe'
+import type { RecipeInput } from './recipe'
 
 const pasta: RecipeInput = {
   name: 'Lemon pasta',
