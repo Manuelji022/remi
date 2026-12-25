@@ -1,0 +1,5 @@
+PASS both files: expected local_db, migrated local_db, seeded local_db
+PASS quotes and a comment: expected local_db, migrated local_db, seeded local_db
+PASS shell over both files: expected shell_db, migrated shell_db, seeded shell_db
+PASS only .env: expected env_db, migrated env_db, seeded env_db
+PASS only .env.local: expected local_db, migrated local_db, seeded local_db

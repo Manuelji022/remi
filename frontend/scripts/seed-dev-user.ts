@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs'
 
 async function main() {
-  if (existsSync('.env')) process.loadEnvFile('.env')
+  // The first file to set a name wins, and the shell beats both.
   if (existsSync('.env.local')) process.loadEnvFile('.env.local')
+  if (existsSync('.env')) process.loadEnvFile('.env')
 
   if (process.env.NODE_ENV === 'production') {
     throw new Error('Refusing to seed a development user in production.')
