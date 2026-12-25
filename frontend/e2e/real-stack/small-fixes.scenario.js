@@ -46,6 +46,7 @@ export default async function scenario({ assert, browser, click, evaluate, wait,
     await sql`insert into member (id, user_id, organization_id, role, created_at) values ('m-dollar', ${userId}, 'casa-dollar', 'member', now())`
     await browser(['open', `${base}/household`])
     await hydrated('button[aria-haspopup="menu"]')
+    await wait(`[...document.querySelectorAll('main button')].some(b => b.textContent.trim() === 'Leave household')`)
     await click('Leave household')
     await wait(`!!document.querySelector('dialog[open]')`)
     const dialog = await evaluate(`document.querySelector('dialog[open]').textContent`)
