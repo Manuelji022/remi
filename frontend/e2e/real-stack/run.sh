@@ -42,7 +42,7 @@ cleanup() {
     [[ -z "$pid" ]] || { kill -KILL -- "-$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; }
   done
   timeout -k 1 5 "$browser_bin" --config "$tmp/browser.json" --session "$REAL_STACK_BROWSER" close >/dev/null 2>&1 || true
-  timeout -k 1 10 docker rm -f "$container" >/dev/null 2>&1 || true
+  timeout -k 1 10 docker rm -f -v "$container" >/dev/null 2>&1 || true
   unset NODE_OPTIONS
   cd "$root"
   rm -rf "$tmp"

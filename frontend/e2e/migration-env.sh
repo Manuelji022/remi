@@ -7,7 +7,7 @@ artifact="$root/e2e/artifacts/migration-env-results.txt"
 container="remi-migration-env-$$"
 tmp="$(mktemp -d)"
 cleanup() {
-  docker rm -f "$container" >/dev/null 2>&1 || true
+  docker rm -f -v "$container" >/dev/null 2>&1 || true
   cd "$root"
   rm -rf "$tmp"
 }
