@@ -95,10 +95,12 @@ export function HouseholdPage({ userId }: { userId: string }) {
       </p>
       {household.kind === 'household' ? (
         <HouseholdDetails
+          // Another household starts over: no form typed for the last one.
+          key={household.id}
           household={household}
           userId={userId}
           takeFocus={createAttempt !== 'none'}
-          onRename={rename}
+          onRename={(name) => rename(household.id, name)}
           onCancelRename={clearSaveError}
           onLeave={() => handleLeave(household)}
           onRemove={removeMember}

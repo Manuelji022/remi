@@ -85,7 +85,8 @@ export function useHousehold({ userId }: { userId: string }) {
     clearSaveError,
     reload,
     create: (name: string) => save(() => createHousehold({ data: { name } })),
-    rename: (name: string) => save(() => renameHousehold({ data: { name } })),
+    rename: (householdId: string, name: string) =>
+      save(() => renameHousehold({ data: { householdId, name } })),
     leave: (householdId: string) =>
       changeMembers(
         () => leaveHousehold({ data: { householdId } }),
