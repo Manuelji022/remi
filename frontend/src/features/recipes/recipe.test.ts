@@ -7,10 +7,9 @@ import {
   readRecipeUpdate,
   readStoredIngredientUnit,
   readStoredMealSlots,
-  recipesMissingFromCatalog,
   RecipeInputError,
 } from './recipe'
-import type { Recipe, RecipeInput } from './recipe'
+import type { RecipeInput } from './recipe'
 
 const pasta: RecipeInput = {
   name: 'Lemon pasta',
@@ -155,37 +154,5 @@ describe('recipe input', () => {
     expect(() => readStoredIngredientUnit('cup')).toThrow(
       'Invalid ingredient unit',
     )
-  })
-})
-
-describe('legacy recipe migration', () => {
-  it('returns legacy recipes that are not already in the catalog', () => {
-    const catalog: Recipe[] = [
-      {
-        id: 'saved',
-        name: 'Lemon pasta',
-        slots: ['dinner'],
-        ingredients: [
-          {
-            id: 'ingredient',
-            name: 'Pasta',
-            quantity: 200,
-            unit: 'g',
-            position: 0,
-          },
-        ],
-      },
-    ]
-    const soup: RecipeInput = {
-      name: 'Soup',
-      slots: ['lunch'],
-      ingredients: [],
-    }
-
-    expect(recipesMissingFromCatalog(catalog, [pasta, soup, pasta])).toEqual([
-      soup,
-      pasta,
-    ])
-    expect(recipesMissingFromCatalog(catalog, [pasta])).toEqual([])
   })
 })

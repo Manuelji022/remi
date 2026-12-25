@@ -150,59 +150,6 @@ export function readStoredIngredientUnit(
   throw new Error('Invalid ingredient unit')
 }
 
-export function recipeToInput(recipe: Recipe): RecipeInput {
-  return {
-    name: recipe.name,
-    slots: recipe.slots,
-    ingredients: recipe.ingredients
-      .slice()
-      .sort((left, right) => left.position - right.position)
-      .map(({ name, quantity, unit }) => ({ name, quantity, unit })),
-  }
-}
-
-export function recipesMissingFromCatalog(
-  catalog: readonly Recipe[],
-  legacy: readonly RecipeInput[],
-): RecipeInput[] {
-  const unused = catalog.map(recipeToInput)
-  const missing: RecipeInput[] = []
-
-  for (const recipe of legacy) {
-    const index = unused.findIndex((candidate) =>
-      recipeInputsEqual(candidate, recipe),
-    )
-
-    if (index >= 0) {
-      unused.splice(index, 1)
-      continue
-    }
-
-    missing.push(recipe)
-  }
-
-  return missing
-}
-
-function recipeInputsEqual(left: RecipeInput, right: RecipeInput): boolean {
-  if (
-    left.name !== right.name ||
-    left.slots.length !== right.slots.length ||
-    !left.slots.every((slot) => right.slots.includes(slot))
-  )
-    return false
-  if (left.ingredients.length !== right.ingredients.length) return false
-
-  return left.ingredients.every((ingredient, index) => {
-    const other = right.ingredients[index]
-    return (
-      ingredient.name === other.name &&
-      ingredient.quantity === other.quantity &&
-      ingredient.unit === other.unit
-    )
-  })
-}
-
 function fail(error: string): ReadResult<never> {
   return { ok: false, error }
 }

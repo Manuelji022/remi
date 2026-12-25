@@ -19,8 +19,6 @@ import { useI18n } from '#/shared/i18n'
 
 interface PlannerStatusOptions {
   userId: string | undefined
-  isSessionPending: boolean
-  isHydrated: boolean
   viewedWeek: string
   aiGeneration: AiGeneration
   currentPreview: CurrentPreview
@@ -31,8 +29,6 @@ interface PlannerStatusOptions {
 // Pure derivation: no state or effects of its own.
 export function usePlannerStatus({
   userId,
-  isSessionPending,
-  isHydrated,
   viewedWeek,
   aiGeneration,
   currentPreview,
@@ -52,8 +48,6 @@ export function usePlannerStatus({
   const { isLoading, loadFailed, canWrite } = selectLoadState({
     userId,
     data,
-    isHydrated,
-    isSessionPending,
   })
   const previewCatalogReady = Boolean(
     currentPreview && readyData?.weekStart === currentPreview.menu.weekStart,
@@ -64,8 +58,6 @@ export function usePlannerStatus({
     userId,
     hasPreview: Boolean(currentPreview),
     previewCatalogReady,
-    isSessionPending,
-    isHydrated,
     isWriting,
   })
   const canGenerateAnother = canAcceptPreview && aiGeneration.canRegenerate
