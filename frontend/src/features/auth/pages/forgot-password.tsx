@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react'
+import type { SubmitEvent } from 'react'
 import { useState } from 'react'
 import {
   Banner,
@@ -13,10 +13,6 @@ import { getLocalizedPath, useI18n } from '#/shared/i18n'
 import { authClient, localeFetchOptions } from '#/features/auth/auth-client'
 import { authErrorKey } from '#/features/auth/auth-error'
 import { AuthLayout } from '#/features/auth/components/AuthLayout'
-
-type FormSubmitEvent = Parameters<
-  NonNullable<ComponentProps<'form'>['onSubmit']>
->[0]
 
 export function ForgotPasswordPage() {
   const { locale, t } = useI18n()
@@ -54,7 +50,7 @@ export function ForgotPasswordPage() {
     }
   }
 
-  async function handleSubmit(event: FormSubmitEvent) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault()
     if (await requestLink()) setSent(true)
   }

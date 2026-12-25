@@ -1,4 +1,3 @@
-import { recipeQuantityDraftSchema } from '../recipe'
 import type { IngredientUnit, RecipeIngredientInput } from '../recipe'
 import type { Locale } from '#/shared/i18n'
 
@@ -44,10 +43,8 @@ export function parseRecipeQuantity(
     if (!DECIMAL_QUANTITY.test(value)) return Number.NaN
   }
 
-  const decimal = value.replace(',', '.')
-  return recipeQuantityDraftSchema.safeParse(decimal).success
-    ? Number(decimal)
-    : Number.NaN
+  const number = Number(value.replace(',', '.'))
+  return number >= 0 && Number.isFinite(number) ? number : Number.NaN
 }
 
 /** A quantity or unit with no name: saving would drop it unnoticed. */

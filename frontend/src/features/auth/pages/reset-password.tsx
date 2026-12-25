@@ -1,5 +1,5 @@
+import type { SubmitEvent } from 'react'
 import { useSearch } from '@tanstack/react-router'
-import type { ComponentProps } from 'react'
 import { useState } from 'react'
 import { Banner, Button, Field, Icon } from '#/components/primitives'
 import { useI18n } from '#/shared/i18n'
@@ -8,9 +8,6 @@ import { authErrorKey } from '#/features/auth/auth-error'
 import { AuthLayout } from '#/features/auth/components/AuthLayout'
 import { PasswordInput } from '#/features/auth/components/PasswordInput'
 
-type FormSubmitEvent = Parameters<
-  NonNullable<ComponentProps<'form'>['onSubmit']>
->[0]
 const MIN_PASSWORD_LENGTH = 8
 
 export function ResetPasswordPage() {
@@ -25,7 +22,7 @@ export function ResetPasswordPage() {
 
   const token = search.token
 
-  async function handleSubmit(event: FormSubmitEvent) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault()
     setError(null)
 

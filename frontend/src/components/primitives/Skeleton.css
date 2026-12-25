@@ -26,10 +26,6 @@
     border-radius: var(--radius-mark);
   }
 
-  .skeleton-circle {
-    border-radius: var(--radius-pill);
-  }
-
   @keyframes skeleton-pulse {
     0%,
     100% {

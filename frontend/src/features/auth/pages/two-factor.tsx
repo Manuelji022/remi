@@ -1,5 +1,5 @@
+import type { SubmitEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import type { ComponentProps } from 'react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   Banner,
@@ -19,10 +19,6 @@ import { authErrorKey } from '#/features/auth/auth-error'
 import { AuthLayout } from '#/features/auth/components/AuthLayout'
 import { OtpInput } from '#/features/auth/components/OtpInput'
 import { pathAfterSignIn } from '#/features/onboarding/path-after-sign-in'
-
-type FormSubmitEvent = Parameters<
-  NonNullable<ComponentProps<'form'>['onSubmit']>
->[0]
 
 export function TwoFactorPage() {
   const navigate = useNavigate()
@@ -69,7 +65,7 @@ export function TwoFactorPage() {
     void sendInitialOtp()
   }, [])
 
-  async function handleSubmit(event: FormSubmitEvent) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault()
     setError(null)
     setIsVerifying(true)

@@ -36,11 +36,6 @@
     letter-spacing: var(--tracking-title);
   }
 
-  /* A 44 tall action stays level with the first line of a title that wraps. */
-  .page-header-has-actions .page-header-title {
-    padding-block: var(--spacing-2);
-  }
-
   .page-header-description {
     grid-area: description;
     color: var(--color-text-secondary);
@@ -72,10 +67,6 @@
       font-size: var(--text-display);
       line-height: var(--leading-display);
       letter-spacing: var(--tracking-display);
-    }
-
-    .page-header-has-actions .page-header-title {
-      padding-block: 0;
     }
 
     .page-header-description {

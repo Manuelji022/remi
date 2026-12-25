@@ -1,9 +1,9 @@
 import { useMatch, useNavigate, useRouter } from '@tanstack/react-router'
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
-import { Button, EmptyState } from '#/components/primitives'
 import { authClient } from '#/features/auth/auth-client'
 import type { AuthenticatedUser } from '#/features/auth/require-authenticated-user'
+import { PageError } from '#/app/layout/PageError'
 import { getLocalizedPath, useI18n } from '#/shared/i18n'
 
 const getServerExpired = () => false
@@ -149,27 +149,9 @@ export function AuthenticatedSession({
   if (isExpired || hasLostSession) return null
   if (error && (!hasTransientError || !hasValidated)) {
     return (
-      <main id="main">
-        <EmptyState
-          variant="page"
-          headingLevel={1}
-          title={t('error.title')}
-          role="alert"
-          action={
-            <Button
-              variant="brand"
-              size="lg"
-              onClick={() =>
-                void refetch({ query: { disableCookieCache: true } })
-              }
-            >
-              {t('error.retry')}
-            </Button>
-          }
-        >
-          <p>{t('error.body')}</p>
-        </EmptyState>
-      </main>
+      <PageError
+        onRetry={() => void refetch({ query: { disableCookieCache: true } })}
+      />
     )
   }
   if (!hasChecked || isPending || !matchesUser || !hasValidated) return pending

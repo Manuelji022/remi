@@ -12,7 +12,6 @@ interface PageHeaderBaseProps {
   /** Two buttons at most on desktop, main action last. On phone pass one icon
    *  button: the rest go to More, and the main action to the floating pill. */
   actions?: ReactNode
-  className?: string
 }
 
 /** A section: "Settings" above the title. */
@@ -38,18 +37,9 @@ export function PageHeader({
   actions,
   eyebrow,
   back,
-  className,
 }: PageHeaderProps) {
-  const classes = [
-    'page-header',
-    actions && 'page-header-has-actions',
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ')
-
   return (
-    <header className={classes}>
+    <header className="page-header">
       {back ? (
         <TextLink
           className="page-header-lead page-header-back"

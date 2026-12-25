@@ -46,29 +46,26 @@ export function HouseholdMembers({
     if (!confirming || isPending) return
     setIsPending(true)
     setError(null)
-    try {
-      if (confirming === 'leave') {
-        const failure = await onLeave()
-        if (failure !== null) {
-          setError(
-            failure === HOUSEHOLD_ERROR.ownerCannotLeave
-              ? 'household.ownerCannotLeave'
-              : 'household.leaveFailed',
-          )
-        }
-      } else if ((await onRemove(confirming.userId)) === null) {
-        setRemovedCount((count) => count + 1)
-        toast({
-          message: t('household.removed', { name: confirming.name }),
-          tone: 'success',
-        })
-      } else {
-        setError('household.removeFailed')
+    if (confirming === 'leave') {
+      const failure = await onLeave()
+      if (failure !== null) {
+        setError(
+          failure === HOUSEHOLD_ERROR.ownerCannotLeave
+            ? 'household.ownerCannotLeave'
+            : 'household.leaveFailed',
+        )
       }
-    } finally {
-      setIsPending(false)
-      setConfirming(null)
+    } else if ((await onRemove(confirming.userId)) === null) {
+      setRemovedCount((count) => count + 1)
+      toast({
+        message: t('household.removed', { name: confirming.name }),
+        tone: 'success',
+      })
+    } else {
+      setError('household.removeFailed')
     }
+    setIsPending(false)
+    setConfirming(null)
   }
 
   return (
