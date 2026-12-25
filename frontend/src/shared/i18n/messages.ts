@@ -119,6 +119,7 @@ export const messages = {
     'auth.resetPasswordSent':
       "If there's an account for {email}, a reset link is on its way. It works for one hour.",
     'auth.resetPasswordError': 'Unable to send reset link.',
+    'auth.resetPasswordSaveError': 'Unable to save your new password.',
     'auth.resetPasswordTitle': 'New password',
     'auth.resetPasswordCopy': 'Enter a new password for your account.',
     'auth.newPassword': 'New password',
@@ -823,6 +824,7 @@ export const messages = {
     'auth.resetPasswordSent':
       'Si hay una cuenta con {email}, te llegará un enlace para restablecer la contraseña. Funciona durante una hora.',
     'auth.resetPasswordError': 'No se pudo enviar el enlace.',
+    'auth.resetPasswordSaveError': 'No se pudo guardar la nueva contraseña.',
     'auth.resetPasswordTitle': 'Nueva contraseña',
     'auth.resetPasswordCopy': 'Introduce una nueva contraseña para tu cuenta.',
     'auth.newPassword': 'Nueva contraseña',
