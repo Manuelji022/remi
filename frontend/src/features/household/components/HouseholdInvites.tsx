@@ -20,11 +20,20 @@ import { useHouseholdInvitations } from '../hooks/useHouseholdInvitations'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-export function HouseholdInvites({ memberCount }: { memberCount: number }) {
+export function HouseholdInvites({
+  householdId,
+  memberCount,
+  onHouseholdChanged,
+}: {
+  householdId: string
+  memberCount: number
+  /** The caller is no longer in the household on screen. */
+  onHouseholdChanged: () => void
+}) {
   const { t } = useI18n()
   const toast = useToast()
   const { invitations, loadFailed, reload, invite, cancel } =
-    useHouseholdInvitations(memberCount)
+    useHouseholdInvitations(householdId, memberCount)
   const inputRef = useRef<HTMLInputElement>(null)
   const pendingTitleRef = useRef<HTMLHeadingElement>(null)
   const [email, setEmail] = useState('')
@@ -47,6 +56,12 @@ export function HouseholdInvites({ memberCount }: { memberCount: number }) {
     setIsSending(true)
     try {
       const failure = await invite(parsed)
+      if (failure === 'household.invite.householdChanged') {
+        // A toast, so it outlives this view when the page changes household.
+        toast({ message: t(failure), tone: 'error' })
+        onHouseholdChanged()
+        return
+      }
       if (failure) {
         setError(failure)
         return

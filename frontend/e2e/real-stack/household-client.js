@@ -50,7 +50,14 @@ export async function householdClient({ assert, browser, evaluate, useSession })
     assert.equal(error, undefined)
     return value
   }
-  const call = (name, data, headers) => invoke('household', name, data, headers)
+  const call = async (name, data, headers) => {
+    // Invitations name the household they are for: the caller's, unless given.
+    if (name === 'inviteToHousehold') {
+      const { value } = await invoke('household', 'getHousehold')
+      data = { householdId: value.id, ...data }
+    }
+    return invoke('household', name, data, headers)
+  }
   return {
     origin,
     invoke,

@@ -234,6 +234,8 @@ export const messages = {
       'To invite people, sign in with email and password, or with a Gmail or Google Workspace account.',
     'household.invite.emailFailed':
       "We couldn't send the email. Please try again.",
+    'household.invite.householdChanged':
+      'Your household changed. Nothing sent.',
     'household.invite.failed':
       "We couldn't send the invitation. Please try again.",
     'common.loading': 'Loading',
@@ -934,6 +936,7 @@ export const messages = {
       'Para invitar, inicia sesión con correo y contraseña o con una cuenta de Gmail o Google Workspace.',
     'household.invite.emailFailed':
       'No pudimos enviar el correo. Inténtalo de nuevo.',
+    'household.invite.householdChanged': 'Tu hogar cambió. No se envió nada.',
     'household.invite.failed':
       'No pudimos enviar la invitación. Inténtalo de nuevo.',
     'common.loading': 'Cargando',

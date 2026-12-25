@@ -14,6 +14,7 @@ export function HouseholdDetails({
   onCancelRename,
   onLeave,
   onRemove,
+  onHouseholdChanged,
 }: {
   household: Household
   userId: string
@@ -23,6 +24,7 @@ export function HouseholdDetails({
   onCancelRename: () => void
   onLeave: () => Promise<string | null>
   onRemove: (userId: string) => Promise<string | null>
+  onHouseholdChanged: () => void
 }) {
   const { t } = useI18n()
   const editRef = useRef<HTMLButtonElement>(null)
@@ -72,7 +74,11 @@ export function HouseholdDetails({
         onLeave={onLeave}
         onRemove={onRemove}
       />
-      <HouseholdInvites memberCount={household.members.length} />
+      <HouseholdInvites
+        householdId={household.id}
+        memberCount={household.members.length}
+        onHouseholdChanged={onHouseholdChanged}
+      />
     </>
   )
 }

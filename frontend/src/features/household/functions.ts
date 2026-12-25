@@ -7,7 +7,7 @@ import {
   parseHouseholdName,
   parseHouseholdRename,
   parseInvitationId,
-  parseInvite,
+  parseInviteRequest,
   parseMemberId,
 } from '#/features/household/household'
 import type { HouseholdKind } from '#/features/household/household'
@@ -46,12 +46,7 @@ export const renameHousehold = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
   .validator(parseHouseholdRename)
   .handler(async ({ data, context }) => {
-    // A stale tab shows a household the caller has moved out of: renaming the
-    // session's one instead would name the wrong household.
-    if (data.householdId !== context.householdId) {
-      setResponseStatus(404)
-      throw new Error(HOUSEHOLD_ERROR.memberNotFound)
-    }
+    assertStillIn(data.householdId, context.householdId)
     await nameOrConflict(context.householdId, data.name, 'household')
     return readHousehold(context.householdId, context.userId)
   })
@@ -64,8 +59,9 @@ export const listHouseholdInvitations = createServerFn({ method: 'GET' })
 
 export const inviteToHousehold = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
-  .validator(parseInvite)
+  .validator(parseInviteRequest)
   .handler(async ({ data, context }) => {
+    assertStillIn(data.householdId, context.householdId)
     return withStatus(
       invite(
         context.householdId,
@@ -134,6 +130,14 @@ export const removeHouseholdMember = createServerFn({ method: 'POST' })
     )
     return readHousehold(context.householdId, context.userId)
   })
+
+/** A stale tab shows a household the caller has moved out of: acting on the
+ *  session's one instead would change the wrong household. */
+function assertStillIn(shownId: string, currentId: string) {
+  if (shownId === currentId) return
+  setResponseStatus(404)
+  throw new Error(HOUSEHOLD_ERROR.memberNotFound)
+}
 
 async function withStatus<T>(result: Promise<T>) {
   try {
