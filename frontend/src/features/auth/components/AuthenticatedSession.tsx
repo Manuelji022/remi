@@ -63,7 +63,7 @@ export function AuthenticatedSession({
     strict: false,
     select: (match) => match.pathname,
   })
-  const { locale, t } = useI18n()
+  const { locale } = useI18n()
   const loginPath = getLocalizedPath('/login', locale)
 
   useEffect(() => {

@@ -76,7 +76,7 @@ export function TextLink(props: TextLinkProps) {
 
   if ('href' in rest && rest.href !== undefined) {
     return (
-      <a {...(rest as ComponentProps<'a'>)} className={classes}>
+      <a {...rest} className={classes}>
         {content}
       </a>
     )
