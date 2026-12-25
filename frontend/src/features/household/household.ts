@@ -81,6 +81,7 @@ const inviteSchema = z.object({
 const idSchema = z.string().min(1).max(128)
 const invitationIdSchema = z.object({ id: idSchema })
 const memberIdSchema = z.object({ userId: idSchema })
+const householdIdSchema = z.object({ householdId: idSchema })
 
 export function parseInvite(input: unknown): { email: string } {
   return inviteSchema.parse(input)
@@ -88,6 +89,10 @@ export function parseInvite(input: unknown): { email: string } {
 
 export function parseInvitationId(input: unknown): { id: string } {
   return invitationIdSchema.parse(input)
+}
+
+export function parseHouseholdId(input: unknown): { householdId: string } {
+  return householdIdSchema.parse(input)
 }
 
 export function parseMemberId(input: unknown): { userId: string } {
