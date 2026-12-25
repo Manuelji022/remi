@@ -1,7 +1,7 @@
 name: CI
 on:
+  # Every base: a stacked pull request targets another branch.
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 permissions:
