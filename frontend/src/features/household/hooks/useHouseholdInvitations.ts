@@ -15,6 +15,7 @@ const INVITE_ERRORS: Partial<Record<string, MessageKey>> = {
   [HOUSEHOLD_ERROR.rateLimited]: 'household.invite.rateLimited',
   [HOUSEHOLD_ERROR.emailNotVerified]: 'household.invite.emailNotVerified',
   [HOUSEHOLD_ERROR.emailFailed]: 'household.invite.emailFailed',
+  [HOUSEHOLD_ERROR.memberNotFound]: 'household.invite.householdChanged',
 }
 
 const errorCode = (error: unknown) =>
@@ -23,7 +24,10 @@ const errorCode = (error: unknown) =>
 /** The household's pending invitations, and the actions on them. A departing
  *  member's invitations are cancelled, so they are read again when
  *  `memberCount` changes. */
-export function useHouseholdInvitations(memberCount: number) {
+export function useHouseholdInvitations(
+  householdId: string,
+  memberCount: number,
+) {
   const { locale } = useI18n()
   const [invitations, setInvitations] = useState<HouseholdInvitation[]>([])
   const [loadFailed, setLoadFailed] = useState(false)
@@ -51,7 +55,7 @@ export function useHouseholdInvitations(memberCount: number) {
   async function invite(email: string): Promise<MessageKey | null> {
     try {
       await inviteToHousehold({
-        data: { email },
+        data: { householdId, email },
         headers: { 'x-remi-locale': locale },
       })
       return null

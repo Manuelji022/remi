@@ -104,6 +104,7 @@ export function HouseholdPage({ userId }: { userId: string }) {
           onCancelRename={clearSaveError}
           onLeave={() => handleLeave(household)}
           onRemove={removeMember}
+          onHouseholdChanged={reload}
         />
       ) : (
         <>

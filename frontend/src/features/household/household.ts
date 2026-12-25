@@ -85,9 +85,17 @@ const householdIdSchema = z.object({ householdId: idSchema })
 const householdRenameSchema = householdNameSchema.extend(
   householdIdSchema.shape,
 )
+const inviteRequestSchema = inviteSchema.extend(householdIdSchema.shape)
 
 export function parseInvite(input: unknown): { email: string } {
   return inviteSchema.parse(input)
+}
+
+export function parseInviteRequest(input: unknown): {
+  householdId: string
+  email: string
+} {
+  return inviteRequestSchema.parse(input)
 }
 
 export function parseInvitationId(input: unknown): { id: string } {
