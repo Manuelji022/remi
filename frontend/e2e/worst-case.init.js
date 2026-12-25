@@ -190,7 +190,7 @@
     }
   }
 
-  // Built ids; refresh as described in PLANNER-RELIABILITY.md when they change.
+  // Built ids; refresh as the comment in planner-reliability.init.js describes.
   const serverFunctions = {
     authenticatedUser:
       '/_serverFn/cec29a391dbfcafeae4c90dab847bd81fcbf9754e077080779f41ec6a0711216',

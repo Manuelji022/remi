@@ -64,18 +64,9 @@ for the existing mock account `manueljialt@gmail.com`. It does not create a user
 or modify other accounts. `pnpm db:migrate` applies it automatically if that
 account already exists; otherwise it safely skips the data insert.
 
-If migrations ran before you created the development account, load the seed data
-from `frontend/` with `DATABASE_URL` exported. Convert the original fixture's
-meal column to the current array format as you load it:
-
-```bash
-sed -e 's/"name", "slot")/"name", "slots")/' \
-    -e 's/SELECT id, mock_user_id, name, slot/SELECT id, mock_user_id, name, ARRAY[slot]/' \
-    drizzle/0005_seed_mock_recipes.sql | psql "$DATABASE_URL" -v ON_ERROR_STOP=1
-```
-
-This file targets the email above, not `DEV_SEED_USER_EMAIL` dynamically. Reapplying
-it does not duplicate recipes or overwrite existing recipe/ingredient edits.
+The script targets the email above, not `DEV_SEED_USER_EMAIL`, and runs only
+once, as a migration. If it ran before the account existed, add recipes in the
+app instead.
 
 When accessing the dev server through Tailscale with `pnpm dev --host`, add the
 exact browser origin to `BETTER_AUTH_TRUSTED_ORIGINS` in `.env`, for example

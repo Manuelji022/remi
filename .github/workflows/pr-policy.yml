@@ -1,7 +1,7 @@
 name: PR Policy
 on:
+  # Every base: a stacked pull request targets another branch.
   pull_request:
-    branches: [main]
     types: [opened, edited, synchronize, reopened]
 permissions:
   pull-requests: read
