@@ -29,7 +29,7 @@ export function RecipeIngredientFields({
   onChange,
   onOpen,
 }: RecipeIngredientFieldsProps) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
   const firstRowRef = useRef<HTMLInputElement>(null)
   const wasOpen = useRef(isOpen)
 
@@ -109,7 +109,9 @@ export function RecipeIngredientFields({
                 value={ingredient.name}
               />
               <Input
-                aria-invalid={Number.isNaN(parseRecipeQuantity(ingredient))}
+                aria-invalid={Number.isNaN(
+                  parseRecipeQuantity(ingredient, locale),
+                )}
                 aria-label={t('recipeForm.ingredientQuantity', row)}
                 autoComplete="off"
                 enterKeyHint="done"

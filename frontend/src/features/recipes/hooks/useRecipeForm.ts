@@ -40,7 +40,7 @@ export function useRecipeForm(
   )
   const submissionInFlight = useRef(false)
   const hasInvalidQuantity = ingredients.some((row) =>
-    Number.isNaN(parseRecipeQuantity(row)),
+    Number.isNaN(parseRecipeQuantity(row, locale)),
   )
   // maxLength only limits typing: an older name can arrive over the limit.
   const nameTooLong = name.trim().length > RECIPE_NAME_MAX_LENGTH
@@ -54,7 +54,7 @@ export function useRecipeForm(
     const input = recipeInputSchema.safeParse({
       name,
       slots,
-      ingredients: buildRecipeIngredients(ingredients),
+      ingredients: buildRecipeIngredients(ingredients, locale),
     })
     if (!input.success) return
 
