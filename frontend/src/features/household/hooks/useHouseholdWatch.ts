@@ -25,25 +25,20 @@ export function useHouseholdWatch() {
   }, [])
 
   useEffect(() => {
-    let retry: number | undefined
-    let stopped = false
     const check = () => {
-      window.clearTimeout(retry)
-      if (document.hidden) return
-      // A failed check changes nothing; a save checks again. Until one has
-      // succeeded, try again soon: the sooner the page reloads, the less it
-      // can throw away.
-      void isSameHousehold().catch(() => {
-        if (stopped || knownId.current) return
-        retry = window.setTimeout(check, 5000)
-      })
+      // A failed check changes nothing; a save checks again.
+      if (!document.hidden) void isSameHousehold().catch(() => {})
     }
+    // Until one has succeeded, try again soon: the sooner the page reloads,
+    // the less it can throw away.
+    const retry = window.setInterval(() => {
+      if (!knownId.current) check()
+    }, 5000)
     check()
     window.addEventListener('focus', check)
     document.addEventListener('visibilitychange', check)
     return () => {
-      stopped = true
-      window.clearTimeout(retry)
+      window.clearInterval(retry)
       window.removeEventListener('focus', check)
       document.removeEventListener('visibilitychange', check)
     }
