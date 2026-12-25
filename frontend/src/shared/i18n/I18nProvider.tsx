@@ -41,7 +41,8 @@ export function I18nProvider({
       let message: string = messages[locale][key]
 
       for (const [name, paramValue] of Object.entries(params)) {
-        message = message.replaceAll(`{${name}}`, String(paramValue))
+        // A function, so `$` in a name is not read as a replacement pattern.
+        message = message.replaceAll(`{${name}}`, () => String(paramValue))
       }
 
       return message

@@ -12,6 +12,8 @@ import { ToastProvider } from '#/components/primitives'
 import { getSessionHint } from '#/features/auth/session-hint'
 import { I18nProvider, getLocaleFromPathname, useI18n } from '#/shared/i18n'
 
+// The browser may offer to install on any page, and only once.
+import '#/features/landing/install-prompt'
 import appCss from '../app/styles.css?url'
 
 const THEME_COLOR = '#F8F8F8' // must match --color-theme in shared/styles/design-tokens.css

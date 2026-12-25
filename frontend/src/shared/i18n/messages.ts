@@ -533,7 +533,7 @@ export const messages = {
     'onboarding.generate': 'Generate my first menu',
     'onboarding.addMore': 'Add more recipes',
     'onboarding.doneEditNote':
-      'You can edit your recipes any time in Preferences.',
+      'You can edit your recipes any time with “Add recipes” in the planner.',
     'recipeForm.editTitle': 'Edit recipe',
     'recipeForm.saveChanges': 'Save changes',
     'onboarding.editRecipe': 'Edit {name}',
@@ -1241,7 +1241,7 @@ export const messages = {
     'onboarding.generate': 'Generar mi primer menú',
     'onboarding.addMore': 'Añadir más recetas',
     'onboarding.doneEditNote':
-      'Puedes editar tus recetas cuando quieras desde Preferencias.',
+      'Puedes editar tus recetas cuando quieras con «Añadir recetas», en el planificador.',
     'recipeForm.editTitle': 'Editar receta',
     'recipeForm.saveChanges': 'Guardar cambios',
     'onboarding.editRecipe': 'Editar {name}',
