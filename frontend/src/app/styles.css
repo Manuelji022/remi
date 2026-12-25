@@ -117,13 +117,6 @@
     margin-inline: auto;
     padding-block: clamp(var(--spacing-6), 3vw, var(--spacing-10))
       clamp(var(--spacing-12), 5vw, var(--spacing-16));
-    padding-inline: max(
-        clamp(var(--spacing-4), 4vw, var(--spacing-6)),
-        env(safe-area-inset-left, 0px)
-      )
-      max(
-        clamp(var(--spacing-4), 4vw, var(--spacing-6)),
-        env(safe-area-inset-right, 0px)
-      );
+    padding-inline: var(--page-gutter-start) var(--page-gutter-end);
   }
 }

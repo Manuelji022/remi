@@ -150,11 +150,11 @@
      --stagger apart. `transform` stacks on the note's own `rotate`, so the
      drawn tilt stays. The button is left alone: press feedback is only for
      presses. Hidden only under `data-motion` (see LandingPage). */
-  @media (prefers-reduced-motion: no-preference) {
-    .landing[data-motion] .landing-cta-note:not([data-inview]) {
-      opacity: 0;
-    }
+  .landing[data-motion] .landing-cta-note:not([data-inview]) {
+    opacity: 0;
+  }
 
+  @media (prefers-reduced-motion: no-preference) {
     .landing-cta-note[data-inview] {
       animation: landing-cta-pin var(--duration-gesture) backwards;
     }
@@ -170,10 +170,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .landing[data-motion] .landing-cta-note:not([data-inview]) {
-      opacity: 0;
-    }
-
     .landing-cta-note[data-inview] {
       animation: landing-fade var(--duration-fade) var(--ease-out) backwards;
     }

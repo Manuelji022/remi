@@ -16,7 +16,7 @@ export function LandingTagline() {
     <section className="landing-section landing-tagline" data-reveal>
       <p className="landing-tagline-line">
         {/* Read as one sentence; the words below are for the eye only. */}
-        <span className="landing-tagline-said">{line}</span>
+        <span className="landing-tagline-said visually-hidden">{line}</span>
         <span
           aria-hidden="true"
           style={{ '--count': words.length } as CSSProperties}

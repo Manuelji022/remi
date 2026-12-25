@@ -23,7 +23,7 @@ export function Header() {
       <div className="header-inner">
         <LocalizedLink
           aria-label={t('nav.home')}
-          className="header-logo"
+          className="header-logo wordmark"
           locale={locale}
           to="/"
           translate="no"
@@ -38,7 +38,7 @@ export function Header() {
             {landingSections.map(({ hash, label }) => (
               // A bare hash would resolve against the pending address.
               <a
-                className="header-section-link"
+                className="section-link"
                 href={`${pathname}${searchStr}#${hash}`}
                 key={hash}
               >

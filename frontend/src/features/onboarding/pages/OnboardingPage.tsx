@@ -87,7 +87,7 @@ export function OnboardingPage({
   } else {
     content = (
       <div className="onboarding-notice" role="status">
-        <span className="onboarding-hidden-text">
+        <span className="visually-hidden">
           {t('preferences.recipesLoading')}
         </span>
         <Skeleton />

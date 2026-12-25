@@ -95,16 +95,6 @@
     visibility: hidden;
   }
 
-  /* Read out, not shown: the ghost week is what sighted people see. */
-  .planner-loading-status {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   @media (min-width: 40rem) {
     .planner-week-nav {
       justify-self: start;

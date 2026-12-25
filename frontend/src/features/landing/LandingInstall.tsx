@@ -9,28 +9,9 @@ import {
   useDetectedPlatform,
   useIsInstalled,
 } from './install-prompt'
+import { Glyph } from './Glyph'
 import type { InstallPlatform } from './install-prompt'
 import './landing-install.css'
-
-/* Drawings of the buttons each step asks for, so people can match them to
-   their screen. Lucide's shapes; the icon set does not carry them. */
-function Glyph({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className="icon"
-      data-size="md"
-      fill="none"
-      focusable="false"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      viewBox="0 0 24 24"
-    >
-      {children}
-    </svg>
-  )
-}
 
 const COMPASS = (
   <Glyph>

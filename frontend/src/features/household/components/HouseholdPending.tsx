@@ -12,7 +12,7 @@ export function HouseholdPending() {
         eyebrow={t('household.eyebrow')}
         title={
           <>
-            <span className="household-hidden-text">{t('common.loading')}</span>
+            <span className="visually-hidden">{t('common.loading')}</span>
             <Skeleton shape="block" tone="page" width="12rem" height="1em" />
           </>
         }

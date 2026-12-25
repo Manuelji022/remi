@@ -26,16 +26,6 @@
     display: inline-block;
   }
 
-  /* The sentence as words, for screen readers only. */
-  .landing-tagline-said {
-    position: absolute;
-    overflow: hidden;
-    inline-size: 1px;
-    block-size: 1px;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   @media (min-width: 40rem) {
     .landing-tagline {
       padding: 120px var(--spacing-16) 112px;

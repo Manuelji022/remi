@@ -53,7 +53,7 @@ function OnboardingPending({ step }: { step: OnboardingStep }) {
         />
       </div>
       <main className="onboarding-main" id="main">
-        <p className="onboarding-hidden-text" role="status">
+        <p className="visually-hidden" role="status">
           {t('preferences.recipesLoading')}
         </p>
       </main>

@@ -56,7 +56,7 @@ export function DoneStep({
             key={recipe.id}
           >
             {recipe.name}
-            <span className="onboarding-hidden-text">
+            <span className="visually-hidden">
               {` (${t(`slots.${recipeSlotLabel(recipe)}`)})`}
             </span>
           </li>
