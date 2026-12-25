@@ -155,7 +155,7 @@ function Planner({
 
   return (
     <main className="planner-page" id="main">
-      <section className="planner-shell" aria-labelledby="planner-title">
+      <section className="planner-shell">
         <PlannerHeader
           weekRange={weekRange}
           weekOffset={displayedWeekOffset}

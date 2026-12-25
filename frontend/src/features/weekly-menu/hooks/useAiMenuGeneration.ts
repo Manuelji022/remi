@@ -109,6 +109,7 @@ type Action =
       source: ScheduleSource
       replacesSavedMenu: boolean
       preview?: AiPreview
+      originalPreview?: AiPreview
     }
   | { type: 'draft'; draft: Preferences; invalidatePreview?: boolean }
   | { type: 'update-meals'; day: Day; meals: DayMeals }
@@ -294,6 +295,8 @@ export function useAiMenuGeneration({
         mode?: 'new' | 'edit'
         preferences?: Preferences
         preview?: AiPreview
+        /** A proposal this schedule may replace: cancelling brings it back. */
+        originalPreview?: AiPreview
       } = {},
     ) => {
       const requester = identityRef.current
@@ -345,6 +348,7 @@ export function useAiMenuGeneration({
           mode,
           ...start,
           replacesSavedMenu: week.hasSavedMenu,
+          originalPreview: options.originalPreview,
         })
       } catch {
         if (current())
@@ -355,6 +359,7 @@ export function useAiMenuGeneration({
               userId: requester,
               targetWeekStart: target,
               reason: 'prepare',
+              preview: options.originalPreview,
             },
           })
       } finally {
@@ -545,6 +550,7 @@ export function useAiMenuGeneration({
       await openSchedule({
         targetWeekStart: state.expectedTargetWeekStart,
         mode: 'new',
+        originalPreview: state.preview,
       })
       return
     }
@@ -552,6 +558,7 @@ export function useAiMenuGeneration({
       await openSchedule({
         targetWeekStart: state.targetWeekStart,
         mode: 'new',
+        originalPreview: state.preview,
       })
       return
     }

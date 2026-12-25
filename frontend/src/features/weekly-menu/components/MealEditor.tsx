@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { sortByName } from '#/features/recipes/recipe'
 import {
   Button,
   DismissButton,
@@ -57,9 +58,10 @@ export function MealEditor({
       menu.days[other][field] !== previousId,
   )
   const canMove = previousId !== null && destinations.length > 0
-  const alternatives = recipes
-    .filter((r) => r.slots.includes(slot) && r.id !== previousId)
-    .sort((a, b) => a.name.localeCompare(b.name, locale))
+  const alternatives = sortByName(
+    recipes.filter((r) => r.slots.includes(slot) && r.id !== previousId),
+    locale,
+  )
 
   async function save(recipeId: string | null, swapDay?: Day) {
     if (isWriting) return

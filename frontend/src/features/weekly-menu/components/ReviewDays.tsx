@@ -6,6 +6,7 @@ import {
   MenuDivider,
   MenuItem,
 } from '#/components/primitives'
+import { sortByName } from '#/features/recipes/recipe'
 import { DAYS } from '#/features/weekly-menu/constants'
 import type { Day } from '#/features/weekly-menu/constants'
 import { dateFromWeekStart } from '#/features/weekly-menu/planner-view'
@@ -36,12 +37,7 @@ export function ReviewDays({
   onUpdateRecipe,
 }: ReviewDaysProps) {
   const { t, locale, formatShortDate } = useI18n()
-  const collator = new Intl.Collator(locale, {
-    sensitivity: 'base',
-    numeric: true,
-  })
-  const sorted =
-    recipes && [...recipes].sort((a, b) => collator.compare(a.name, b.name))
+  const sorted = recipes && sortByName(recipes, locale)
   const monday = dateFromWeekStart(menu.weekStart)
   const now = new Date()
 

@@ -177,3 +177,15 @@ function recipeValidationMessage(error: z.ZodError): string {
   if (issue.path[0] === 'ingredients') return 'Ingredient name is required'
   return issue.message
 }
+
+/** By name, as people count: "Pizza 2" before "Pizza 10", case aside. */
+export function sortByName<T extends { name: string }>(
+  recipes: readonly T[],
+  locale: string,
+) {
+  const collator = new Intl.Collator(locale, {
+    sensitivity: 'base',
+    numeric: true,
+  })
+  return [...recipes].sort((a, b) => collator.compare(a.name, b.name))
+}
