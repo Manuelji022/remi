@@ -1,4 +1,0 @@
-{
-  "err": "Uncaught Error: DismissButton needs a <Dialog>, <Sheet> or <Drawer> above it.",
-  "rootEmpty": true
-}
