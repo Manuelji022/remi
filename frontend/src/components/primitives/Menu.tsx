@@ -33,8 +33,6 @@ export interface MenuTriggerProps {
 export interface MenuProps {
   /** Renders the trigger. Spread the props on a `Button`. */
   trigger: (props: MenuTriggerProps) => ReactNode
-  /** Names the menu for assistive tech when there is no `header`. */
-  label?: string
   /** Names what the menu acts on ("Thursday dinner"), never a second title.
    *  Not focusable. It also names the menu. */
   header?: string
@@ -71,14 +69,7 @@ function items(menu: HTMLElement | null) {
 /** Anchored popover with actions or choices. Paper: Design System / Menu.
  *  Native popover for the top layer, Esc and outside click; the position is
  *  computed here because CSS anchor positioning is not baseline yet. */
-export function Menu({
-  trigger,
-  label,
-  header,
-  identity,
-  wide,
-  children,
-}: MenuProps) {
+export function Menu({ trigger, header, identity, wide, children }: MenuProps) {
   const id = useId()
   const headerId = `${id}-header`
   const menuRef = useRef<HTMLDivElement>(null)
@@ -194,7 +185,6 @@ export function Menu({
         data-wide={wide || undefined}
         popover="auto"
         role="menu"
-        aria-label={header || identity ? undefined : label}
         aria-labelledby={header || identity ? headerId : undefined}
         onBeforeToggle={onBeforeToggle}
         onToggle={(event) => setOpen(event.nativeEvent.newState === 'open')}

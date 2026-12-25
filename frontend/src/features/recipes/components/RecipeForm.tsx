@@ -103,7 +103,6 @@ export function RecipeForm({ autoFocus, form, isSaving }: RecipeFormProps) {
       <div className="recipe-form-submit">
         <Button
           className="recipe-form-save"
-          data-testid="panel-add-recipe"
           disabled={!form.canSave && !isSaving}
           leadingIcon={form.isEditing ? 'done' : 'add'}
           pending={isSaving}

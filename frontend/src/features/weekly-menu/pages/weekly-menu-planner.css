@@ -443,10 +443,6 @@
     /* Slides in from the inline-start edge, so the rounded cap stays round. */
     transform: translateX(calc((var(--progress, 0) - 1) * 100%));
     transition: transform var(--duration-base) var(--ease-out);
-
-    &:dir(rtl) {
-      transform: translateX(calc((1 - var(--progress, 0)) * 100%));
-    }
   }
 
   .shopping-ticket-list {

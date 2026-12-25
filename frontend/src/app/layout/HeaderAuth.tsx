@@ -100,7 +100,6 @@ function AccountMenu({ user }: { user: SessionUser }) {
   return (
     <Menu
       identity={{ name: user.name, detail: user.email }}
-      label={t('nav.account')}
       trigger={(props) => (
         <button
           {...props}

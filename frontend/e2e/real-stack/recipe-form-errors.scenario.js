@@ -4,7 +4,7 @@ export default async function scenario({ assert, browser, evaluate, wait, sql, u
   const fill = (label, value) => browser(['find', 'label', label, 'fill', value, '--exact'])
   const errorShown = (text) =>
     wait(`[...document.querySelectorAll('.recipe-ingredients .field-error')].some(e => e.textContent.includes(${JSON.stringify(text)}) && e.querySelector('svg'))`)
-  const save = `document.querySelector('[data-testid="panel-add-recipe"]')`
+  const save = `document.querySelector('.recipe-form-save')`
 
   await browser(['open', `${base}/api/auth/get-session`])
   await useSession(userId)

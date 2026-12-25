@@ -23,7 +23,6 @@
   }
 
   .review-heading h2 {
-    margin: 0;
     font-family: var(--font-display);
     font-size: 30px;
     font-weight: var(--font-weight-extrabold);
@@ -84,7 +83,6 @@
       flex: 0 0 20rem;
       margin: 0;
       padding: var(--spacing-6);
-      background: var(--color-bg-page);
     }
   }
 }

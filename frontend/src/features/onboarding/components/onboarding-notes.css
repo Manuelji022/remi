@@ -216,7 +216,6 @@
     .onboarding-note-field,
     .onboarding-note-answer {
       padding: var(--spacing-4);
-      font-size: 20px;
       line-height: var(--leading-title);
     }
 

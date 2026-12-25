@@ -104,7 +104,6 @@
   }
 
   .plan-week-heading h2 {
-    margin: 0;
     font-family: var(--font-display);
     font-size: 30px;
     font-weight: var(--font-weight-extrabold);
@@ -211,10 +210,6 @@
     color: var(--color-text-dimmed);
     font-size: var(--text-caption);
     line-height: 16px;
-  }
-
-  .plan-week-lunch {
-    padding-inline-end: var(--spacing-4);
   }
 
   /* Segments: the shared control, made compact, with meal colors for home. */
@@ -351,12 +346,6 @@
 
     .plan-week-table .segmented-control > button {
       inline-size: 36px;
-    }
-
-    /* Qualified: the table cell reset (.plan-week-table td) would win over
-       a bare .plan-week-lunch. */
-    .plan-week-table .plan-week-lunch {
-      padding-inline-end: var(--spacing-3);
     }
 
     .plan-week-summary {

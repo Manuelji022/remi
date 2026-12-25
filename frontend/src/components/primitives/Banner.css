@@ -17,11 +17,6 @@
     line-height: var(--leading-callout);
   }
 
-  .banner-info {
-    --banner-bg: var(--color-status-info-bg);
-    --banner-fg: var(--color-status-info-text);
-  }
-
   .banner-success {
     --banner-bg: var(--color-status-success-bg);
     --banner-fg: var(--color-status-success-text);

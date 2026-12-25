@@ -3,8 +3,6 @@ import { z } from 'zod'
 export const localeSchema = z.enum(['en', 'es'])
 export type Locale = z.infer<typeof localeSchema>
 
-export const LOCALES = localeSchema.options
-
 export const messages = {
   en: {
     'app.title': 'Remi - Your weekly meal planner',
@@ -135,17 +133,12 @@ export const messages = {
     'footer.legal': '© {year} Remi · One less thing to think about.',
     'nav.weeklyMenu': 'Weekly menu',
     'nav.home': 'Remi, home',
-    'nav.account': 'Account menu',
     'nav.emailLanguage': 'Email language',
     'nav.emailLanguageSaved': 'Email language saved.',
     'nav.emailLanguageError': "Couldn't save email language.",
     'nav.household': 'Household',
     'nav.householdCreate': 'Share recipes and menus',
     'nav.accountNamed': 'Account, {name}',
-    'about.kicker': 'About',
-    'about.title': 'A small starter with room to grow.',
-    'about.body':
-      'TanStack Start gives you type-safe routing, server functions, and modern SSR defaults. Use this as a clean foundation, then layer in your own routes, styling, and add-ons.',
     'household.eyebrow': 'Household',
     'household.createTitle': 'Create your household',
     'household.createCopy':
@@ -284,8 +277,6 @@ export const messages = {
     'planner.loadErrorBody':
       'We could not load your menu or recipes. Retry loading before making changes.',
     'planner.retryLoad': 'Retry loading',
-    'planner.generateError':
-      'Could not finish generating and saving your menu. Your last loaded menu is still shown. Retry to save again.',
     'planner.retryGenerate': 'Retry generation',
     'planner.menuSaved': 'Weekly Menu saved.',
     'planner.aiPreparingSchedule': 'Loading next week’s schedule',
@@ -359,8 +350,6 @@ export const messages = {
       'This schedule needs dinners at home, but you have no dinner recipes. Add dinner recipes or mark those days as eating out.',
     'planner.aiMissingBothRecipes':
       'This schedule needs lunches and dinners at home, but you have no lunch or dinner recipes. Add recipes or mark those days as eating out.',
-    'planner.aiSignInRequired':
-      'Sign in to generate a menu. Guest planning stays available here.',
     'planner.generateMenu': 'Generate menu',
     'review.title': 'Your menu for the week',
     'review.hint':
@@ -418,7 +407,6 @@ export const messages = {
     'planner.shoppingEmptyTitle': 'Nothing to buy yet.',
     'meal.unplannedName': 'No home-planned meal',
     'meal.outsideScope': 'Outside the current planning scope.',
-    'preferences.subtitle': 'Tailor the weekly menu to your week',
     'preferences.newRecipe': 'New recipe',
     'preferences.discardRecipeTitle': 'Discard this recipe?',
     'preferences.discardRecipeBody': "What you typed won't be saved.",
@@ -554,15 +542,12 @@ export const messages = {
     'units.plural.tsp': 'tsp',
     'units.plural.can': 'cans',
     'units.plural.pack': 'packs',
-    // landing: nav
     'landing.navLogin': 'Log in',
     'landing.navSections': 'Sections',
     'landing.navHowItWorks': 'How it works',
     'landing.navWhatYouGet': 'What you get',
     'landing.navInstall': 'Install the app',
     'landing.navFaq': 'Questions',
-    // landing: hero
-    'landing.heroEyebrow': 'Your week’s menu in 2 minutes',
     'landing.heroTitle': 'What’s for dinner? Already sorted.',
     'landing.heroCopy':
       'Jot down the dishes you already cook. Remi spreads them across your week and hands you the shopping list, done.',
@@ -575,9 +560,7 @@ export const messages = {
     'landing.heroMealPaella': 'Veggie paella',
     'landing.heroMealLentils': 'Lentils',
     'landing.heroMealGoatCheese': 'Goat cheese salad',
-    // landing: tagline
     'landing.tagline': 'One less thing to think about.',
-    // landing: how it works
     'landing.howEyebrow': 'How it works',
     'landing.howTitle': 'Three steps.\nNot one more.',
     'landing.howStep1Title': 'Jot down your usual dishes',
@@ -629,7 +612,6 @@ export const messages = {
     'landing.howUnitPiece': 'pc',
     'landing.howUnitCans': 'cans',
     'landing.howCopied': 'List copied',
-    // landing: what you get
     'landing.featuresEyebrow': 'What you get',
     'landing.featuresTitle': 'Everything you used to stick on the fridge.',
     'landing.featuresLede':
@@ -649,7 +631,6 @@ export const messages = {
     'landing.featuresDevicesTitle': 'On your phone and computer',
     'landing.featuresDevicesBody':
       'Plan on the sofa on Sunday, check the list at the shop. With your account, your recipes and saved menus are on both.',
-    // landing: install
     'landing.installEyebrow': 'Install the app',
     'landing.installTitle': 'Remi, one tap from your home screen.',
     'landing.installLede':
@@ -690,10 +671,8 @@ export const messages = {
     'landing.installComputer3Title': 'Click “Install”',
     'landing.installComputer3Body':
       'Remi opens in its own window. Pin it to the taskbar or Dock to keep it handy.',
-    // landing: statement
     'landing.statementLead': 'The cooking is still yours.',
     'landing.statementPop': 'Deciding what to cook isn’t.',
-    // landing: faq
     'landing.faqEyebrow': 'Questions',
     'landing.faqTitle': 'What people usually ask',
     'landing.faqCostQuestion': 'How much does it cost?',
@@ -702,7 +681,6 @@ export const messages = {
     'landing.faqRecipesQuestion': 'Do I have to find new recipes?',
     'landing.faqRecipesAnswer':
       'No. Remi works with the dishes you already cook. One lunch and one dinner are enough to start, and with five or more your week gets more variety.',
-    // landing: final cta
     'landing.ctaTitle': 'Your first week, in 2\u00a0minutes.',
     'landing.ctaLine': 'Free. No card. No diets.',
     'landing.ctaStart': 'Create account',
@@ -839,17 +817,12 @@ export const messages = {
     'footer.legal': '© {year} Remi · Una cosa menos en la que pensar.',
     'nav.weeklyMenu': 'Menú semanal',
     'nav.home': 'Remi, inicio',
-    'nav.account': 'Menú de la cuenta',
     'nav.emailLanguage': 'Idioma de los correos',
     'nav.emailLanguageSaved': 'Idioma de correos guardado.',
     'nav.emailLanguageError': 'No se pudo guardar el idioma.',
     'nav.household': 'Hogar',
     'nav.householdCreate': 'Comparte recetas y menús',
     'nav.accountNamed': 'Cuenta, {name}',
-    'about.kicker': 'Acerca de',
-    'about.title': 'Un pequeño punto de partida con espacio para crecer.',
-    'about.body':
-      'TanStack Start ofrece rutas con tipos seguros, funciones de servidor y valores modernos de SSR. Úsalo como una base limpia y añade tus propias rutas, estilos y mejoras.',
     'household.eyebrow': 'Hogar',
     'household.createTitle': 'Crea tu hogar',
     'household.createCopy':
@@ -988,8 +961,6 @@ export const messages = {
     'planner.loadErrorBody':
       'No se pudieron cargar tu menú o tus recetas. Vuelve a cargar antes de hacer cambios.',
     'planner.retryLoad': 'Volver a cargar',
-    'planner.generateError':
-      'No se pudo completar la generación y el guardado del menú. Se sigue mostrando el último menú cargado. Reintenta para guardarlo de nuevo.',
     'planner.retryGenerate': 'Reintentar generación',
     'planner.menuSaved': 'Menú Semanal guardado.',
     'planner.aiPreparingSchedule': 'Cargando la agenda de la próxima semana',
@@ -1063,8 +1034,6 @@ export const messages = {
       'Esta agenda necesita cenas en casa, pero no tienes recetas de cena. Añade recetas de cena o marca esos días como comer fuera.',
     'planner.aiMissingBothRecipes':
       'Esta agenda necesita comidas y cenas en casa, pero no tienes recetas de comida ni de cena. Añade recetas o marca esos días como comer fuera.',
-    'planner.aiSignInRequired':
-      'Inicia sesión para generar un menú. Aquí puedes seguir planificando como invitado.',
     'planner.generateMenu': 'Generar menú',
     'review.title': 'Tu menú para la semana',
     'review.hint':
@@ -1123,7 +1092,6 @@ export const messages = {
     'planner.shoppingEmptyTitle': 'Nada que comprar todavía.',
     'meal.unplannedName': 'Sin comida planificada en casa',
     'meal.outsideScope': 'Fuera del alcance de planificación actual.',
-    'preferences.subtitle': 'Adapta el menú semanal a tu semana',
     'preferences.newRecipe': 'Nueva receta',
     'preferences.discardRecipeTitle': '¿Descartar esta receta?',
     'preferences.discardRecipeBody': 'Lo que has escrito no se guardará.',
@@ -1262,15 +1230,12 @@ export const messages = {
     'units.plural.tsp': 'cucharaditas',
     'units.plural.can': 'latas',
     'units.plural.pack': 'paquetes',
-    // landing: nav
     'landing.navLogin': 'Entrar',
     'landing.navSections': 'Secciones',
     'landing.navHowItWorks': 'Cómo funciona',
     'landing.navWhatYouGet': 'Qué incluye',
     'landing.navInstall': 'Instala la app',
     'landing.navFaq': 'Preguntas',
-    // landing: hero
-    'landing.heroEyebrow': 'Tu menú de la semana, en 2 minutos',
     'landing.heroTitle': '¿Qué comemos hoy? Ya está pensado.',
     'landing.heroCopy':
       'Apunta los platos que ya cocinas. Remi los reparte en tu semana y te deja la lista de la compra hecha.',
@@ -1283,9 +1248,7 @@ export const messages = {
     'landing.heroMealPaella': 'Paella de verduras',
     'landing.heroMealLentils': 'Lentejas',
     'landing.heroMealGoatCheese': 'Ensalada de queso de cabra',
-    // landing: tagline
     'landing.tagline': 'Una cosa menos en la que pensar.',
-    // landing: how it works
     'landing.howEyebrow': 'Cómo funciona',
     'landing.howTitle': 'Tres pasos.\nNi uno más.',
     'landing.howStep1Title': 'Apunta tus platos de siempre',
@@ -1337,7 +1300,6 @@ export const messages = {
     'landing.howUnitPiece': 'ud',
     'landing.howUnitCans': 'latas',
     'landing.howCopied': 'Lista copiada',
-    // landing: what you get
     'landing.featuresEyebrow': 'Qué incluye',
     'landing.featuresTitle': 'Todo lo que pegabas en la nevera.',
     'landing.featuresLede':
@@ -1357,7 +1319,6 @@ export const messages = {
     'landing.featuresDevicesTitle': 'En el móvil y en el ordenador',
     'landing.featuresDevicesBody':
       'Planeas el domingo en el sofá y consultas la lista en el súper. Con tu cuenta, tus recetas y menús guardados están en los dos.',
-    // landing: install
     'landing.installEyebrow': 'Instala la app',
     'landing.installTitle': 'Remi, a un toque desde tu pantalla de inicio.',
     'landing.installLede':
@@ -1399,10 +1360,8 @@ export const messages = {
     'landing.installComputer3Title': 'Haz clic en «Instalar»',
     'landing.installComputer3Body':
       'Remi se abre en su propia ventana. Fíjala en la barra de tareas o en el Dock para tenerla a mano.',
-    // landing: statement
     'landing.statementLead': 'Cocinar sigue siendo cosa tuya.',
     'landing.statementPop': 'Pensar qué, ya no.',
-    // landing: faq
     'landing.faqEyebrow': 'Preguntas',
     'landing.faqTitle': 'Lo que suele preguntarse',
     'landing.faqCostQuestion': '¿Cuánto cuesta?',
@@ -1411,7 +1370,6 @@ export const messages = {
     'landing.faqRecipesQuestion': '¿Tengo que buscar recetas nuevas?',
     'landing.faqRecipesAnswer':
       'No. Remi trabaja con los platos que ya cocinas. Para empezar basta con uno de comida y otro de cena, y con cinco o más tu semana será más variada.',
-    // landing: final cta
     'landing.ctaTitle': 'Tu primera semana, en 2 minutos.',
     'landing.ctaLine': 'Gratis. Sin tarjeta. Sin dietas.',
     'landing.ctaStart': 'Crear cuenta',

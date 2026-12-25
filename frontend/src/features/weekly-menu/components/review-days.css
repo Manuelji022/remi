@@ -130,10 +130,6 @@
       gap: var(--spacing-1-5);
     }
 
-    .review-day {
-      align-items: stretch;
-    }
-
     .review-day-name {
       flex-wrap: wrap;
       align-content: center;

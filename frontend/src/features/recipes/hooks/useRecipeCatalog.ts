@@ -12,7 +12,6 @@ export function useRecipeCatalog({ userId }: { userId: string | undefined }) {
   const [actionFailed, setActionFailed] = useState(false)
   const [isAddingRecipe, setIsAddingRecipe] = useState(false)
   const addingRecipe = useRef(false)
-  const deletingIds = useRef(new Set<string>())
 
   useEffect(() => {
     if (!userId) {
@@ -66,10 +65,6 @@ export function useRecipeCatalog({ userId }: { userId: string | undefined }) {
     try {
       const recipe = await request()
       setRecipes((current) => merge(current ?? [], recipe))
-      setActionFailed(false)
-    } catch (error) {
-      setActionFailed(true)
-      throw error
     } finally {
       addingRecipe.current = false
       setIsAddingRecipe(false)
@@ -78,23 +73,15 @@ export function useRecipeCatalog({ userId }: { userId: string | undefined }) {
 
   /** Resolves true once the recipe is deleted. */
   async function deleteRecipeFromCatalog(recipeId: string) {
-    if (deletingIds.current.has(recipeId)) return false
-
-    deletingIds.current.add(recipeId)
-
     try {
       await deleteRecipe({ data: { id: recipeId } })
       setRecipes(
         (current) =>
           current?.filter((recipe) => recipe.id !== recipeId) ?? null,
       )
-      setActionFailed(false)
       return true
     } catch {
-      setActionFailed(true)
       return false
-    } finally {
-      deletingIds.current.delete(recipeId)
     }
   }
 

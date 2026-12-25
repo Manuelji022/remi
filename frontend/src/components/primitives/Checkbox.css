@@ -207,9 +207,6 @@
     pointer-events: none;
     clip-path: inset(0 100% 0 0);
   }
-  .checkbox-strike:dir(rtl) {
-    clip-path: inset(0 0 0 100%);
-  }
   .checkbox-shopping input:checked ~ .checkbox-content .checkbox-strike {
     clip-path: inset(0);
     /* The delay lets the tick lead. */
