@@ -21,6 +21,8 @@ export default async function scenario({ assert, browser, click, evaluate, open,
   for (const meal of ['lunch', 'dinner']) {
     await click(`Edit Synthetic ${meal}`)
     await click('Delete recipe')
+    // The confirmation opens over the sheet a moment after the click.
+    await wait(`[...document.querySelectorAll('dialog[open] button')].some(b => b.textContent.trim() === 'Delete')`)
     await click('Delete')
     await wait(`!document.querySelector('dialog[open]') && !${recipeList}.includes('Synthetic ${meal}')`)
   }
