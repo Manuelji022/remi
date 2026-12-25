@@ -155,6 +155,19 @@ function getResetPasswordEmailHtml({
   })
 }
 
+// Resend reports a rejected email in its result instead of throwing.
+async function deliver(
+  label: string,
+  email: { to: string; subject: string; text: string; html: string },
+) {
+  if (!resend || !otpEmailFrom) {
+    throw new Error('Missing RESEND_API_KEY or OTP_EMAIL_FROM')
+  }
+
+  const { error } = await resend.emails.send({ from: otpEmailFrom, ...email })
+  if (error) throw new Error(`${label} email failed: ${error.message}`)
+}
+
 export async function sendOtpEmail({
   appName,
   otp,
@@ -166,12 +179,7 @@ export async function sendOtpEmail({
   to: string
   locale: Locale
 }) {
-  if (!resend || !otpEmailFrom) {
-    throw new Error('Missing RESEND_API_KEY or OTP_EMAIL_FROM')
-  }
-
-  await resend.emails.send({
-    from: otpEmailFrom,
+  await deliver('Login code', {
     to,
     subject: emailCopy[locale].otpSubject(appName),
     text: emailCopy[locale].otpText(appName, otp),
@@ -190,12 +198,7 @@ export async function sendResetPasswordEmail({
   url: string
   locale: Locale
 }) {
-  if (!resend || !otpEmailFrom) {
-    throw new Error('Missing RESEND_API_KEY or OTP_EMAIL_FROM')
-  }
-
-  await resend.emails.send({
-    from: otpEmailFrom,
+  await deliver('Reset password', {
     to,
     subject: emailCopy[locale].resetSubject(appName),
     text: emailCopy[locale].resetText(url),
@@ -214,7 +217,6 @@ function plainName(value: string) {
     .trim()
 }
 
-/** Unlike the senders above, reports a delivery error to the caller. */
 export async function sendHouseholdInvitationEmail({
   appName,
   to,
@@ -230,10 +232,6 @@ export async function sendHouseholdInvitationEmail({
   inviterName: string
   householdName: string
 }) {
-  if (!resend || !otpEmailFrom) {
-    throw new Error('Missing RESEND_API_KEY or OTP_EMAIL_FROM')
-  }
-
   const copy = emailCopy[locale]
   // By code point, so the cut does not split a character.
   const inviter = Array.from(plainName(inviterName))
@@ -242,8 +240,7 @@ export async function sendHouseholdInvitationEmail({
   const household = plainName(householdName)
   const heading = copy.invitationHeading(inviter, household)
 
-  const { error } = await resend.emails.send({
-    from: otpEmailFrom,
+  await deliver('Invitation', {
     to,
     subject: copy.invitationSubject(inviter, household),
     text: `${heading}\n\n${url}\n\n${copy.invitationExpiry} ${copy.ignore}`,
@@ -255,5 +252,4 @@ export async function sendHouseholdInvitationEmail({
               <p style="margin:24px 0 0;font-size:13px;line-height:1.4;color:#6e6e73;">${escapeHtml(copy.invitationExpiry)} ${escapeHtml(copy.ignore)}</p>`,
     }),
   })
-  if (error) throw new Error(`Invitation email failed: ${error.message}`)
 }
