@@ -335,8 +335,8 @@ export async function acceptInvitation(userId: string, id: string) {
       kinds.set(organizationId, locked?.kind)
     }
     // Lock the invitation, then check again: it may have changed meanwhile.
-    await tx
-      .select({ id: invitation.id })
+    const [{ email }] = await tx
+      .select({ email: invitation.email })
       .from(invitation)
       .where(eq(invitation.id, id))
       .for('update')
@@ -374,6 +374,17 @@ export async function acceptInvitation(userId: string, id: string) {
       .update(invitation)
       .set({ status: 'accepted' })
       .where(eq(invitation.id, id))
+    // A re-invite may still be on its way: it must not outlive the join.
+    await tx
+      .update(invitation)
+      .set({ status: 'canceled' })
+      .where(
+        and(
+          eq(invitation.organizationId, householdId),
+          eq(invitation.email, email),
+          eq(invitation.status, 'pending'),
+        ),
+      )
   })
 
   return householdId

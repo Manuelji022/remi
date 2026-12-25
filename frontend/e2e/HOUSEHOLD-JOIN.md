@@ -18,6 +18,7 @@ Accepting:
 - Accepting twice, or two concurrent accepts, adds two memberships or succeeds twice.
 - A full household accepts a ninth member.
 - A refused accept changes any data.
+- Another invitation of the same address to the household stays pending.
 
 Leaving and removing:
 

@@ -22,6 +22,7 @@ UI failure cases (written before the UI steps):
 - The account menu's Household entry does not name a created household, shows a name renamed elsewhere until reload, or does not lead to `/household`.
 - A 60 character name overflows the menu or a 320px screen.
 - A reload forgets the household.
+- Renaming after creating announces the new name as created.
 - Spanish pages show English copy.
 - A name of only zero-width characters submits and reports a failed save instead of asking for a name.
 - After creating, focus falls to the page body and nothing is announced.
