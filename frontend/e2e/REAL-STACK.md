@@ -48,7 +48,7 @@ than a success artifact. Artifacts contain synthetic data and no session token.
 
 ## Coverage and safety
 
-Unlike `AI-WEEKLY-MENU.md`'s intercepting harness, this exercises the actual
+This exercises the actual
 TanStack server functions, Better Auth session lookup, migrations, recipe catalog,
 menu persistence. Application responses are never intercepted or replaced with HTTP fixtures. The browser domain allowlist blocks non-local requests. Without a mock parameter, generation runs the deterministic planner with no provider transport. The development-only flag enables failure/empty scenarios. Concurrent generations are read-only and have no server lease or request quota.
 

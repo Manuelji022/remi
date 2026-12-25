@@ -190,7 +190,8 @@
     }
   }
 
-  // Built ids; refresh as the comment in planner-reliability.init.js describes.
+  // Built ids. To refresh them, run `pnpm build` from frontend/, search
+  // `.output/server` for `name: "<function>"` and copy the adjacent `id`.
   const serverFunctions = {
     authenticatedUser:
       '/_serverFn/cec29a391dbfcafeae4c90dab847bd81fcbf9754e077080779f41ec6a0711216',
