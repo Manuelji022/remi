@@ -3,7 +3,6 @@ import '@tanstack/react-start/server-only'
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
-import { organization } from 'better-auth/plugins/organization'
 import { twoFactor } from 'better-auth/plugins/two-factor'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { db, schema } from '#/shared/db'
@@ -147,32 +146,6 @@ export const auth = betterAuth({
         },
       },
     }),
-    organization({
-      allowUserToCreateOrganization: false,
-      disableOrganizationDeletion: true,
-      schema: {
-        organization: {
-          additionalFields: {
-            kind: {
-              type: ['personal', 'household'],
-              defaultValue: 'personal',
-              input: false,
-            },
-          },
-        },
-      },
-    }),
-    {
-      id: 'server-only-organization',
-      async onRequest(request, ctx) {
-        const basePath = new URL(ctx.baseURL).pathname.replace(/\/+$/, '')
-        if (
-          new URL(request.url).pathname.startsWith(`${basePath}/organization/`)
-        ) {
-          return { response: new Response(null, { status: 404 }) }
-        }
-      },
-    },
     tanstackStartCookies(),
   ],
 })
